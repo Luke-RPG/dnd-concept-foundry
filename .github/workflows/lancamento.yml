@@ -16,7 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm test && npm run typecheck && npm run build   # o teste do instalador usa PowerShell do Windows e não roda aqui
       - name: Conferir que a etiqueta é a versão do pacote
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
       - run: node scripts/release/montar-zip.mjs
