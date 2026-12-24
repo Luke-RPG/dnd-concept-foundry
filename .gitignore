@@ -39,3 +39,7 @@ Livros/
 # Compêndios montados (trazem o texto dos livros): decisão de publicação pendente (Q-008). Montar com scripts/packs/montar-compendios.mjs.
 
 /release/
+
+# Compêndios montados: os arquivos do banco (.ldb/.log) precisam ir para o Git (as regras acima os ignorariam).
+!/packs/**/*.ldb
+!/packs/**/*.log
