@@ -1,0 +1,13 @@
+<section class="dnd-concept concept-check-card">
+  <header class="concept-check-head"><h3>{{title}}</h3><p class="concept-caption">{{actorName}}</p></header>
+  <div class="concept-native-dice">{{{diceHTML}}}</div>
+  {{#if hasOutcome}}<p class="concept-check-outcome"><strong>{{localize outcomeLabel}}</strong>{{#if hasDc}} · {{localize "DNDCONCEPT.Dc"}} {{dc}}{{/if}}</p>{{else}}{{#if hasDc}}<p class="concept-check-outcome">{{localize "DNDCONCEPT.Dc"}}: {{dc}}</p>{{/if}}{{/if}}
+  <details class="concept-check-more" name="concept-check-more"><summary>{{localize "DNDCONCEPT.Check.Details"}}</summary>
+    <p class="concept-caption">{{localize modeLabel}} · {{reference}}</p>
+    <p>{{localize "DNDCONCEPT.Dice"}}: {{dice}} · {{localize "DNDCONCEPT.KeptDie"}}: <strong>{{kept}}</strong></p>
+    <ul>{{#each parts}}<li>{{localize labelKey}}: {{value}}</li>{{/each}}</ul>
+    <p class="concept-roll-total">{{localize "DNDCONCEPT.Total"}} <strong>{{total}}</strong></p>
+    {{#if manualSkill}}<p class="concept-note">{{localize "DNDCONCEPT.ManualSkillChatHelp"}}</p>{{/if}}
+  </details>
+  {{#if canForce}}<button type="button" class="concept-chat-force" data-chat-force>{{localize "DNDCONCEPT.Check.Force"}}</button>{{/if}}
+</section>

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "contentId": "demo.weapon.espada-do-carrasco",
+  "kind": "weapon",
+  "origin": "homebrew-demo",
+  "automationStatus": "partial",
+  "format": "proposed-not-executable",
+  "name": "Espada do Carrasco (exemplo fictício)",
+  "weapon": {
+    "baseDamage": "1d8",
+    "damageType": "slashing",
+    "critical": {
+      "min": 19,
+      "multiplier": 2
+    }
+  },
+  "activities": [
+    {
+      "id": "strike",
+      "kind": "attack",
+      "attackMode": "melee"
+    }
+  ],
+  "rules": [
+    {
+      "id": "enhance",
+      "kind": "Modifier",
+      "phase": "check",
+      "selector": "activity.strike",
+      "params": {
+        "bonusType": "enhancement",
+        "value": {
+          "op": "literal",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "undead-extra",
+      "kind": "DamageDice",
+      "phase": "damage",
+      "predicate": {
+        "op": "hasTag",
+        "subject": "target",
+        "value": "undead"
+      },
+      "params": {
+        "dice": "1d6",
+        "damageType": "pending",
+        "criticalPolicy": "pending"
+      }
+    },
+    {
+      "id": "bleed-on-crit",
+      "kind": "Trigger",
+      "event": "attack.criticalConfirmed",
+      "actions": [
+        {
+          "kind": "ApplyCondition",
+          "target": "target",
+          "conditionId": "pending-verified-bleed-id",
+          "duration": "pending"
+        }
+      ]
+    }
+  ],
+  "pending": [
+    "Exemplo não consta nos livros.",
+    "Definir tipo de dano adicional, duração e regra de sangramento, imunidades, política crítica e sintonia antes de uso."
+  ]
+}

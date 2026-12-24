@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "bookId": "player",
+      "title": "Livro do Jogador",
+      "revision": "R95",
+      "filename": "Livro do Jogador - D&D Concept_R95.pdf",
+      "pageCount": 523,
+      "sha256": "c8aecf6e7629f160499dd2595821071910cccaf9e7372c31ffc75db60d14064e",
+      "receivedDate": "2026-12-14",
+      "rightsStatus": "unconfirmed",
+      "reviewStatus": "partial"
+    },
+    {
+      "bookId": "magic-items",
+      "title": "Livro dos Itens Mágicos",
+      "revision": "R09",
+      "filename": "Livro dos Itens Mágicos - D&D Concept_R09.pdf",
+      "pageCount": 109,
+      "sha256": "0c814f4cbc9a36a9408216530068795adc1a770bf07372ff9a75b636d9626fc5",
+      "receivedDate": "2026-12-14",
+      "rightsStatus": "unconfirmed",
+      "reviewStatus": "partial"
+    },
+    {
+      "bookId": "arcane-spells",
+      "title": "Livro das Magias Arcanas",
+      "revision": "R22",
+      "filename": "Livro das Magias Arcanas - R_22(1).pdf",
+      "pageCount": 104,
+      "sha256": "5a323d5be2fd01f387550c97fa640337a601ea83060a2be7fd94e4ea64f16b4f",
+      "receivedDate": "2026-12-14",
+      "rightsStatus": "unconfirmed",
+      "reviewStatus": "partial"
+    }
+  ]
+}

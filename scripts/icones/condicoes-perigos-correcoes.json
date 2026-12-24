@@ -1,0 +1,48 @@
+{
+ "slots": {
+  "condicao-02": {
+   "11": 10,
+   "12": 11,
+   "13": 12
+  },
+  "perigo-02": {
+   "9": 12,
+   "10": 9,
+   "11": 10,
+   "12": 11
+  },
+  "runa-01": {
+   "9": 11,
+   "10": 9,
+   "11": 10
+  },
+  "runa-02": {
+   "10": 12,
+   "11": 10,
+   "12": 11
+  },
+  "runa-03": {
+   "2": 3,
+   "3": 4,
+   "4": 5,
+   "5": 6,
+   "6": 7,
+   "7": 10,
+   "8": 9,
+   "9": 8
+  }
+ },
+ "extras": {
+  "surpreso": "cp2/ref-c1/surpreso-a.png",
+  "vapor-de-pesadelo": "cp2/ref-p1/vapor-de-pesadelo-a.png",
+  "folha-de-cicuta": "cp2/ref-p1/cicuta-flor-a.png",
+  "vorpal": "rn/vorpal/vorpal-a.png"
+ },
+ "apelidos": {
+  "intempéries ambientais": "Intemperes Ambientais",
+  "refinação": "Refinação +1 á +5"
+ },
+ "genericos": {
+  "background": "rn/antecedente-livro.png"
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "node": "v22.22.3",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor              ",
+  "warmups": 5,
+  "samples": 20,
+  "ceilingBytes": 262144,
+  "effects256Bytes": 213379,
+  "receipts256Bytes": 116004,
+  "validation256Effects": {
+    "medianMs": 82.08860000000095,
+    "p95Ms": 90.20790000000034
+  },
+  "validation256Receipts": {
+    "medianMs": 19.9408999999996,
+    "p95Ms": 24.96479999999974
+  },
+  "planning256Effects": {
+    "medianMs": 161.88680000000022,
+    "p95Ms": 169.1885999999995
+  },
+  "note": "Tetos simultâneos também sujeitos a bytes/nós. Apenas memória; sem meta de latência aprovada ou prova nativa."
+}

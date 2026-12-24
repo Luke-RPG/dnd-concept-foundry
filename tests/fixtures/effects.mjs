@@ -1,0 +1,5 @@
+import {coreEntry} from './core.mjs';
+export function effect(id='demo.effect',value=2,duration={kind:'manual'}){return {effectId:id,definition:{id:'demo.definition',revision:'demo.v1',groupKey:'demo.group',policy:'refresh',reference:{kind:'demo',contentId:'demo.rule'}},origin:{kind:'actor',actorId:'demo.actor'},sourceInstanceId:'demo.source',target:{kind:'actor',actorId:'demo.actor'},intensity:value,state:'active',duration,createdEventId:'demo.created',revision:'demo.rev',contributions:[coreEntry('ac',value,'morale',id+'.bonus').contribution]};}
+export const clockEvent=(next,previous=0)=>({eventId:'demo.time',operationId:'demo.operation',kind:'time.advanced',occurrence:1,sourceRef:{kind:'actor',actorId:'demo.actor'},contextRevision:'demo.rev',payload:{previous,next,authorized:true,clockId:'demo.clock',clockRevision:'demo.clock.rev'}});
+// Revisões injetadas pelo harness de planejamento; não são confirmações de persistência.
+export const expirationProofs=effects=>({revisions:effects.map(e=>({effectId:e.effectId,expectedRevision:e.revision,revision:e.revision+'.expired'}))});

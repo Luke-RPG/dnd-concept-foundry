@@ -1,0 +1,34 @@
+<div class="concept-dialog-fields concept-rolldlg" data-base="{{baseTotal}}">
+  <p><strong>{{label}}</strong></p>
+  {{#if isSkill}}
+  <label>{{localize "DNDCONCEPT.Attribute"}}<select name="ability">{{#each abilities}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}</select></label>
+  {{/if}}
+  <table class="concept-roll-mods">
+    <thead><tr><th>{{localize "DNDCONCEPT.RollUi.Mod"}}</th><th>{{localize "DNDCONCEPT.RollUi.Type"}}</th><th></th><th></th></tr></thead>
+    <tbody>
+      {{#each baseParts}}<tr class="concept-roll-base"><td>{{localize label}}</td><td><span class="concept-roll-tag">{{localize typeLabel}}</span></td><td class="concept-roll-val">{{valueText}}</td><td></td></tr>{{/each}}
+      {{#each mods}}<tr class="concept-roll-mod" data-id="{{id}}" data-value="{{value}}" data-type="{{bonusType}}"><td>{{label}}{{#if situationLabel}}<small> · {{situationLabel}}</small>{{/if}}</td><td><span class="concept-roll-tag">{{typeLabel}}</span></td><td class="concept-roll-val">{{valueText}}</td><td><label class="concept-switch"><input type="checkbox" name="mod_{{id}}" {{#if on}}checked{{/if}}><span>{{localize "DNDCONCEPT.RollUi.On"}}</span></label></td></tr>{{/each}}
+    </tbody>
+    <tbody class="concept-roll-custom"></tbody>
+  </table>
+  <div class="concept-roll-add">
+    <input type="text" class="concept-add-label" placeholder="{{localize 'DNDCONCEPT.RollUi.ModName'}}" maxlength="40" aria-label="{{localize 'DNDCONCEPT.RollUi.ModName'}}">
+    <input type="number" class="concept-add-value" step="1" value="1" aria-label="{{localize 'DNDCONCEPT.RollUi.Value'}}">
+    <select class="concept-add-type" aria-label="{{localize 'DNDCONCEPT.RollUi.Type'}}">{{#each bonusTypes}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+    <button type="button" class="concept-add-btn">{{localize "DNDCONCEPT.RollUi.Add"}}</button>
+  </div>
+  <div class="concept-roll-keep" role="radiogroup" aria-label="{{localize 'DNDCONCEPT.RollUi.ModeLabel'}}">
+    <label class="concept-keep concept-keep-dis"><input type="radio" name="mode" value="disadvantage" {{#if disSelected}}checked{{/if}}><span class="concept-keep-face"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><strong>{{localize "DNDCONCEPT.RollUi.DisShort"}}</strong><small>{{localize "DNDCONCEPT.RollUi.DisHint"}}</small></span></label>
+    <label class="concept-keep concept-keep-norm"><input type="radio" name="mode" value="normal" {{#unless advSelected}}{{#unless disSelected}}checked{{/unless}}{{/unless}}><span class="concept-keep-face"><i class="fa-solid fa-dice-d20" aria-hidden="true"></i><strong>{{localize "DNDCONCEPT.RollUi.KeepNormal"}}</strong><small>{{localize "DNDCONCEPT.RollUi.NormHint"}}</small></span></label>
+    <label class="concept-keep concept-keep-adv"><input type="radio" name="mode" value="advantage" {{#if advSelected}}checked{{/if}}><span class="concept-keep-face"><i class="fa-solid fa-angles-up" aria-hidden="true"></i><strong>{{localize "DNDCONCEPT.RollUi.AdvShort"}}</strong><small>{{localize "DNDCONCEPT.RollUi.AdvHint2"}}</small></span></label>
+  </div>
+  {{#if advHints}}<p class="concept-note">{{localize "DNDCONCEPT.RollUi.AdvHint"}}: {{advHints}}</p>{{/if}}
+  {{#if disSources}}<p class="concept-note">{{localize "DNDCONCEPT.Conditions.DisFrom"}}: {{disSources}}</p>{{/if}}
+  {{#if condWarn}}<p class="concept-note">{{condWarn}}</p>{{/if}}
+  {{#if advSources}}<p class="concept-note">{{localize "DNDCONCEPT.RollUi.AdvFrom"}}: {{advSources}}</p>{{/if}}
+  <div class="concept-fields">
+    <label>{{localize "DNDCONCEPT.Visibility"}}<select name="messageMode">{{#each messages}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}</select></label>
+    <label>{{localize "DNDCONCEPT.OptionalDc"}}<input name="dc" type="number" step="1" value="" data-dtype="Number"></label>
+  </div>
+  <input type="hidden" name="situational" value="0">
+</div>

@@ -1,0 +1,19 @@
+kit-de-disfarce|a small open wooden box with a fake beard, a wig, little pots of face paint and a hand mirror inside, no faces, no heads
+tocha|a wooden torch with a bright orange flame burning on top
+mithril|a bar-shaped ingot of mithril metal, bright silvery with a pale blue-white shine
+aco-rubi|a bar-shaped polished steel ingot with a deep ruby-red glossy finish
+trajes-normais|a neatly folded stack of plain everyday cloth clothes: a tunic, trousers and a belt
+prata-liquida|a small glass vial with a cork filled with bright mirror-like liquid silver mercury
+bala-desconcertante|a single metal bullet painted with a bright rainbow spiral pattern
+bala-mata-magia|a single metal bullet marked with a purple arcane rune crossed out by a red line
+minerio-de-aco-reforcado|a large steel ingot wrapped with thick extra steel plates and big rivets
+recobrir-com-cesio|a small ceramic jar full of soft shiny pale golden paste with a brush, no symbols, no crosses
+recobrir-com-fosforo|a small dark glass jar of pale yellow-white waxy paste with a faint green glow and a brush, no symbols, no crosses
+recobrir-com-litio|a small round tin container of soft light silver paste with a brush, no symbols, no crosses
+recobrir-com-niquel|a small clay pot full of smooth grey-silver metallic paste with a brush, no symbols, no crosses
+recobrir-com-nitrogenio|a small frosted glass jar of icy white-blue frozen paste with cold vapor rising and a brush, no symbols, no crosses
+recobrir-com-prata|a small jar of mirror-shiny silver metallic paste with a brush, no symbols, no crosses
+recobrir-com-sodio|a small sealed glass jar of oil with a soft silvery waxy lump inside and a tiny spark, with a brush, no symbols, no crosses
+recobrir-com-titanio|a small steel jar of bright steel-blue metallic paste with a brush, no symbols, no crosses
+recobrir-com-zinco|a small jar of dull blue-grey metallic paste with a brush, no symbols, no crosses
+recobrir-com-astato|a small dark glass jar of glossy deep purple-black paste with a faint glowing violet aura and a brush, no symbols, no crosses

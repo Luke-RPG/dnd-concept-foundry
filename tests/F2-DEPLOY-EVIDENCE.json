@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "releaseCommit": "0309019",
+  "filesVerified": 8,
+  "installedMatchesBuild": true,
+  "laboratoryFilesUnchangedBeforeLaunch": true,
+  "buildZipBytes": 84797,
+  "buildZipSHA256": "787355c51983ce58a0a9d24bc7c4a2c7be5f54b708ce31fe44bb2438a9018974",
+  "pilotGate": "inactive",
+  "pilotActorCreated": false
+}

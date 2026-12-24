@@ -1,0 +1,4 @@
+import {demoData} from './actor.mjs';
+export function coreData(){const d=demoData();d.identity.level=5;d.bbaMode='auto';d.abilities.con.base=18;Object.assign(d.bases,{armor:0,shield:0,naturalArmor:0,deflection:0,luck:0,hp:20,hitDice:5});d.hp.current=17;d.skills=[{id:'demo.skill',name:'Demo',ability:'dex',ranks:3,base:0,notes:'demo'}];return d;}
+export function coreEntry(selector,value,bonusType='enhancement',id='demo.modifier',extra={}){const phase=selector.startsWith('check.')?'check':'stat';return {contribution:{id,definitionId:'demo.definition',instanceId:'demo.instance',ruleId:'demo.rule',label:'Demo',selector,phase,value,bonusType,activation:{state:'active'},policy:{mode:'default'},reference:{kind:'demo',contentId:'demo.rule'}},context:{phase,selector,subjectId:'demo.actor',facts:{}},partition:'separate',...extra};}
+export const coreOptions=(...entries)=>({subjectId:'demo.actor',entries});

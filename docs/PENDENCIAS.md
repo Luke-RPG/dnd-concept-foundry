@@ -1,0 +1,732 @@
+# Pendências de automação (backlog vivo)
+
+Fonte: `node .local/aut/audit.mjs` → `.local/aut/audit.json` (listas `.local/aut/p-*.txt`, nomes apenas aqui; texto dos livros fica fora do Git).
+Definição de PRONTO: todo item abaixo está **[x] automatizado** (tabela `.local/aut/tbl-*.txt` + teste), **[i] interpretativo** (só efeito não mecânico) ou **[f] fora de escopo** (teleporte, ordem de iniciativa, crafting). Itens com contador sem número no livro: **[?] pendente do Lucas**.
+Linhas só-contador não contam como automatizadas.
+
+Método por item: `node .local/aut/desc.cjs "Nome"` → modelar em `tbl-r*.txt` (ou criar motor em `src/`) → `gen-table.cjs` → `chk-table.cjs` → teste → marcar aqui.
+Lote: ~30 itens por rodada; a cada lote: `npm run check`, subir versão, instalar (scripts/install-system.ps1, Foundry fechado), testar no Foundry real o que der, CHANGELOG/STATUS, commit local (sem push).
+
+## Talentos (feat) (115)
+Mecânicos ainda sem dados estruturados.
+
+- [x] Ajuste Perspicaz
+- [x] Alma da Mãe Natureza Aprimorada
+- [i] Arma Improvisada — só efeito narrativo/mundano
+- [x] Arma Natural Aprimorada
+- [x] Armadilha Energética — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Ataque Brutal Poderoso (0.51.1: motor feito)
+- [x] Ataque Incisivo (0.51.9)
+- [x] Ataque Poderoso
+- [x] Auréola
+- [x] Canibalismo Tribal
+- [x] Canonizar em Sangue
+- [x] Combustível Corporal — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Conjurador Sortudo
+- [x] Constituição de Panda Aprimorada
+- [x] Cura Assegurada
+- [x] Dança de Guerra
+- [x] Defesa Arcana
+- [x] Defesa no Susto Maior
+- [x] Descanso de Urso (0.51.2)
+- [x] Despertar Heroico (0.51.6)
+- [x] Despertar Sangue Mágico (0.51.6)
+- [x] Determinação Humana
+- [x] Devoto de Truques (0.51.11)
+- [x] Dom Celestial (0.51.3)
+- [x] Duelista dos Sete Mares Aprimorado
+- [x] Eclético
+- [x] Enfrentar Inimigos Numéricos (0.51.5)
+- [x] Entrada Triunfal
+- [x] Enxerto de Carne (0.51.7)
+- [x] Escaramuça Aprimorada
+- [x] Escaramuça Sábia
+- [x] Escolha Estranha e Macabra (0.51.5)
+- [x] Especialização em Combate
+- [x] Esquiva Psiônica — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Estandarte Adicional (0.51.9: o sistema não limita quantos estandartes ficam ativos, então o talento não precisa de motor)
+- [x] Estilo da Tribo Mokolé
+- [x] Estrondo Potente
+- [i] Estudo Dedicado Aprimorado — só efeito narrativo/mundano
+- [i] Estudo Mecânico — só efeito narrativo/mundano
+- [x] Finalização Esmagadora (0.52.0)
+- [x] Fintar Aprimorado
+- [x] Formidável Língua (0.52.0)
+- [x] Força Cadavérica (0.51.7)
+- [x] Garras Animalescas
+- [x] Giro da Morte
+- [x] Glândulas Super Venenosas
+- [i] Golpe Desarmado — só efeito narrativo/mundano
+- [x] Golpe de Herói
+- [x] Hibernar (0.51.2)
+- [f] Iniciativa Presunçosa — crafting/teleporte/iniciativa
+- [x] Iniciativa de Evasão Aprimorada (0.51.6)
+- [x] Intuição da Flecha Curva (0.51.5)
+- [i] Investida Montada — só efeito narrativo/mundano
+- [x] Investida no Torso
+- [x] Livre Arbítrio
+- [x] Magia Acolhedora
+- [x] Magia Corrompida
+- [x] Magia Ecoante
+- [x] Magia Envenenada
+- [x] Magia Explosiva
+- [x] Magia Guardiã
+- [x] Magia Perturbadora
+- [x] Magia Temporária Vital
+- [x] Magia de Antidefesa
+- [x] Magia de Enredamento
+- [x] Magia de Lentidão
+- [i] Manter Afastado — só efeito narrativo/mundano
+- [i] Materializar Guia Prolongado — só efeito narrativo/mundano
+- [x] Membros de Adamante
+- [x] Mente Inabalável (0.51.5)
+- [i] Mente Protegida pelo Caos — só efeito narrativo/mundano
+- [x] Mente sobre Matéria — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Mestre do Broquel
+- [x] Mestre em Alquimia
+- [x] Médico Terapeuta
+- [x] Na Mosca
+- [x] Necromântico
+- [x] Obsessão Gnômica — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Ossos Velozes (0.51.7)
+- [x] Pacto com o Sobrenatural (0.51.6)
+- [x] Passos Cautelosos
+- [i] Pirata Azarão — só efeito narrativo/mundano
+- [x] Pisotear
+- [x] Pisotear Inimigo Caído
+- [x] Pixie Tagarela
+- [x] Pontos de Vida Ofensivos (0.51.5)
+- [x] Potência Abjuradora (0.51.1: motor feito)
+- [x] Potência Sanguínea (0.51.5)
+- [x] Potência contra Mortos-Vivos (0.51.5)
+- [x] Profeta do Caos — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Proteção Metamágica (0.51.1: motor feito)
+- [x] Quebrar a Forma Aprimorada
+- [x] Raciocínio Apurado
+- [x] Recodificar Proteção Química (0.51.5)
+- [x] Recuperação de Vida Matemática (0.51.12)
+- [x] Reputação a Cima de Tudo
+- [x] Resistência Mágica Melhorada (0.51.6)
+- [x] Ritual Macabro (0.51.6)
+- [x] Sabedoria sobre Matéria — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Saltar e Golpear (0.51.6)
+- [x] Sangue Astral Resistente (0.51.5)
+- [x] Saúde de um Urso (0.51.5)
+- [x] Selo Elemental
+- [x] Selo da Terra
+- [x] Selo da Vegetação
+- [x] Selo do Magma
+- [i] Sucesso atrai Sucesso — só efeito narrativo/mundano
+- [x] Super Concentração (0.51.6)
+- [x] Tiro Preparado
+- [x] Tiro de Imobilização
+- [x] Tolerante ao Clima
+- [f] Torreta de Bombas — crafting/teleporte/iniciativa
+- [f] Torreta de Flechas — crafting/teleporte/iniciativa
+- [x] Travar Escudo
+- [x] Varinha com Vontade Própria (0.51.5)
+
+## Habilidades (feature) (56)
+
+
+- [i] Alteração no Carbono — só efeito narrativo/mundano
+- [i] Aritmética Curativa — Múltiplo de 5 automático (0.51.8); o excesso de cura distribuído aos aliados é manual
+- [x] Astúcia Diabólica (0.51.6)
+- [x] Benção Plena do Oculto
+- [x] Bushido
+- [f] Caminhar entre Possibilidades — crafting/teleporte/iniciativa
+- [x] Canção da Interrupção (0.51.11)
+- [f] Comida Secreta — crafting/teleporte/iniciativa
+- [x] Conjuração Livre (0.51.10)
+- [f] Criação Mágica — crafting/teleporte/iniciativa
+- [i] Código de Cavaleiro — só efeito narrativo/mundano
+- [x] Dança Macabra
+- [f] Demonstração Ácida — crafting/teleporte/iniciativa
+- [i] Destino das Cartas — sorteio da carta e teste de Vontade automáticos (0.51.11); os efeitos das 20 cartas (aliado/oponente, 1 semana) são aplicados pelo Mestre
+- [x] Distanciamento Matemático
+- [x] Equilíbrio Natural
+- [x] Especialidade em Ferramentas
+- [x] Evasão
+- [x] Evasão Aprimorada
+- [i] Excluir Aliados — só efeito narrativo/mundano
+- [f] Fabricar — crafting/teleporte/iniciativa
+- [f] Forjar Balas — crafting/teleporte/iniciativa
+- [x] Forma Selvagem (0.51.2)
+- [x] Fórmula Mágica (0.51.2)
+- [i] Improviso — só efeito narrativo/mundano
+- [f] Infudir Item — crafting/teleporte/iniciativa
+- [i] Kaizel — só efeito narrativo/mundano
+- [x] Leal Além da Morte (0.51.5)
+- [f] Livro de Fórmulas — crafting/teleporte/iniciativa
+- [f] Livro de Receitas — crafting/teleporte/iniciativa
+- [x] Maestria em Terreno
+- [x] Memória dos Ofícios
+- [i] Mimetismo Vocal — só efeito narrativo/mundano
+- [x] Modelagem Reativa
+- [x] Máquina
+- [x] Múltiplo de
+- [x] Novo Estandarte
+- [x] Núvem de Temperos
+- [x] Olhos de Falcão
+- [i] Pacto — só efeito narrativo/mundano
+- [x] Perito em Duelo (0.51.11)
+- [x] Poder Psiônico — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Poder de Linhagem (0.51.2)
+- [i] Profecia Final — só efeito narrativo/mundano
+- [x] Propriedades Arcanas
+- [x] Redenção
+- [x] Reserva de Éter
+- [x] Resoluto
+- [x] Ritual Sombrio (0.51.10)
+- [i] Ritual da Pós Vida — só efeito narrativo/mundano
+- [i] Ritual dos Ressurgidos — só efeito narrativo/mundano
+- [x] Sobrecarregar Arma Modelada
+- [x] Totem Primal (0.51.5)
+- [x] Táticas de Guerra — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Técnica Arcana — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+- [x] Unir Elemento — motor a criar (ver Motores) (AUT-12 lote 3: motor feito)
+
+## Equipamento (59)
+
+
+- [i] Algemas — só efeito narrativo/mundano
+- [i] Aljava para Flechas — só efeito narrativo/mundano
+- [x] Amuleto da Proteção Corporal
+- [x] Anel da Feitiçaria
+- [x] Anel de Absorver Magias
+- [x] Anel do Amigo Mágico
+- [i] Anel do Controle Mágico — só efeito narrativo/mundano
+- [x] Anel do Crescimento Vital
+- [x] Anel do General Necromante (0.51.5)
+- [i] Anel do Sustento — só efeito narrativo/mundano
+- [x] Anel dos Três Desejos
+- [x] Bandolim da Morte
+- [i] Baú médio — só efeito narrativo/mundano
+- [i] Baú pequeno — só efeito narrativo/mundano
+- [x] Botas do Refinamento Curativo
+- [x] Bracelete de Vida Divina Temporária
+- [x] Bracelete do Sopro Dracônico
+- [x] Braceletes do Refinamento Ofensivo
+- [x] Braçadeira dos Ataques Brutais
+- [x] Capa da Absorção Elemental
+- [x] Capa do Lobo Solitário
+- [i] Cavalo — só efeito narrativo/mundano
+- [x] Cobertor de Inverno
+- [x] Colar do Amigo Secreto (0.51.4)
+- [i] Corda (15m) — só efeito narrativo/mundano
+- [i] Corrente com Cadeado (3m) — só efeito narrativo/mundano
+- [x] Códice do Multiverso (0.51.11)
+- [x] Escaravelho de Proteção
+- [i] Estrepes (4 quadrados) — só efeito narrativo/mundano
+- [i] Flecha comum — só efeito narrativo/mundano
+- [x] Harpa Harmônica
+- [i] Lanterna — só efeito narrativo/mundano
+- [i] Luneta — só efeito narrativo/mundano
+- [x] Luvas Silvestres de Minérios (0.52.0)
+- [x] Manopla da Bruxa
+- [x] Manopla do Primeiro Ferimento
+- [x] Manopla para Refinamentos (0.51.5)
+- [x] Manto da Resistência Duvidosa
+- [x] Manto do Ferro Arcano
+- [x] Ombreira de Quinquilharias (0.51.4)
+- [x] Proteção Elemental Crítica Maior
+- [x] Proteção Elemental Crítica Menor
+- [i] Pé de Cabra — só efeito narrativo/mundano
+- [i] Pólvora (500 g) — só efeito narrativo/mundano
+- [i] Pônei — só efeito narrativo/mundano
+- [i] Recobrir com Césio — só efeito narrativo/mundano
+- [x] Recobrir com Lítio
+- [x] Recobrir com Titânio
+- [x] Recobrir com Ástato
+- [x] Robe Pulo de Gato
+- [x] Rosário de Orações
+- [i] Sela/Freio/Rédea — só efeito narrativo/mundano
+- [x] Tambor de Guerra
+- [x] Terceiro Olho da Cura Elemental
+- [x] Terceiro Olho da Vida Extra
+- [i] Tocha — só efeito narrativo/mundano
+- [i] Vestimenta da Sanguessuga — só efeito narrativo/mundano
+- [x] Vestimenta da Simbiose
+- [i] Virote Comum — só efeito narrativo/mundano
+
+## Contadores sem mecânica (276)
+Habilidades só com contador de usos.
+
+- [i] A Profecia deve se Cumprir [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Absorver Vida [2/dia] (feature)
+- [i] Acelerar Engrenagens [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Acelerar Habilidade [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Adrenalina Concentrada [mod:con/dia] (feature)
+- [x] Adrenalina Pura [mod:con/dia] (feature)
+- [i] Agilidade Felina [mod:des/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Ainda Não [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Ajudar Tendência [3/dia] (feature)
+- [x] Ajustes Mecânicos [mod:int/dia] (feature) (0.52.1)
+- [x] Alma da Mãe Natureza [1/dia] (feature)
+- [x] Alta Magia Drow [3/dia] (feat)
+- [x] Ama-no-Murakumo [3/dia] (feature)
+- [x] Ameaçar [4/dia] (feature) (0.51.5)
+- [x] Amigo dos Animais [1/dia] (feat)
+- [x] Amnésia Severa [1/dia] (feature)
+- [x] Amplificar Violência [mod:con/dia] (feature)
+- [i] Andar na Prancha [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Anfíbio (0.51.4)
+- [i] Aprendendo com o Erro [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Aprendizado Ilitide (0.51.4)
+- [i] Aprendizagem Precoce [2/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Aprimorar Auras [mod:car/dia] (feature)
+- [x] Aprimorar Inspiração [mod:car/dia] (feature)
+- [x] Armamento Melhorado [mod:int/dia] (feature)
+- [x] Arrancada Demolidora [mod:con/dia] (feature) (0.51.12)
+- [x] Arsenal Modelado [1/dia] (feature) (0.51.5)
+- [x] Asas de Pássaro [1/dia] (feat)
+- [x] Ashura [3/dia] (feature)
+- [i] Assovio Provocante [2/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Ataque Mágico [1/dia] (feat)
+- [i] Atirar no Peito [mod:des/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Audácia [1/dia] (feat)
+- [x] Aura Ofensiva Mágica (0.51.2)
+- [i] Bicada Oportunista [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Biologia Arcana [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Bis [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [f] Blinkar Guia Espiritual [mod:car/dia] (feat) — teleporte/crafting
+- [x] Caminho do Vento [3/dia] (feat)
+- [x] Canalizar Fé (0.51.2)
+- [x] Canto Monástico [mod:car/dia] (feat)
+- [x] Casco Giratório [mod:des/dia] (feat)
+- [x] Casco de Cobertura [mod:con/dia] (feat)
+- [x] Cauda Ágil [mod:des/dia] (feat)
+- [i] Cavaleiro e Montaria, Um Só [mod:car/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Cegueira [2/dia] (feature)
+- [x] Chamado Enganador [mod:car/dia] (feat)
+- [x] Chirijiraden [3/dia] (feature)
+- [x] Combustão Infernal [3/dia] (feat)
+- [f] Comida de Graça [1/dia] (feature) — teleporte/crafting
+- [x] Concentrar [mod:des/dia] (feature)
+- [i] Confabulador [mod:car/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Controle de Marionetes [1/dia] (feature) (0.51.11)
+- [x] Convergência Arcano-Divina [4/dia] (feat)
+- [x] Convergência Divino-Arcano [4/dia] (feat)
+- [i] Convidar [mod:car/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Coro da Aldeia [mod:con/dia] (feat)
+- [x] Corpinho de Sapo [mod:des/dia] (feature)
+- [x] Corpo Gasoso [1/dia] (feature)
+- [x] Corrupção [2/dia] (feature)
+- [x] Couraça Espessa [1/dia] (feat)
+- [f] Criar Manuscritos Secretos [1/dia] (feat) — teleporte/crafting
+- [x] Cuspe Ácido [1+mod:con/dia] (feature)
+- [f] Dança das Sombras [1/dia] (feature) — teleporte/crafting
+- [x] Dedicação [3/dia] (feature)
+- [x] Defesa no Susto [mod:con/dia] (feature)
+- [x] Delírio [3/dia] (feature)
+- [f] Desaparecer [mod:des/dia] (feature) — teleporte/crafting
+- [x] Desbravecer [2/dia] (feature)
+- [x] Descanso Mágico [1/dia] (feature)
+- [i] Desconcentrar [3/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Desejo Diabólico [3/dia] (feat)
+- [i] Desencantar [3/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Destino Favorável [1/dia] (feat)
+- [i] Destino da Balança [7/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Detectar o Mal [1/dia] (spell) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Discernimento Kitsune [1/dia] (feature)
+- [x] Dizer não para a Morte [1/dia] (feature)
+- [x] Domínio [1/dia] (feature) (0.51.5)
+- [x] Drenar Vontade [2/dia] (feature)
+- [x] Duas Chances [2/dia] (feat)
+- [x] Duro de Ferir [mod:con/dia] (feat)
+- [x] Dádiva do Pacto [3/dia] (feature) (0.51.5)
+- [x] Ego Inflado [1+mod:car/dia] (feat)
+- [x] Elogiar [4/dia] (feature)
+- [i] Empurrar com Escudo [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Energizar Magia [3/dia] (feat)
+- [x] Escolhido do Destino [3/dia] (feat)
+- [i] Esconder Armas [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Escândalo [1/dia] (feature)
+- [i] Especialista em Mercado Negro [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Espreitar [3/dia] (feat)
+- [x] Espírito Peregrino [1/dia] (feature)
+- [x] Essência Primal [1/dia] (feature) (0.51.5)
+- [i] Estrategista Brilhante [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Ferocidade Imortal [mod:con/dia] (feat)
+- [x] Ferramentas Diferenciadas (0.51.2)
+- [x] Fervor Divino [mod:car/dia] (feat)
+- [x] Filho da Magia [2/dia] (feat)
+- [x] Fim da Vida [1/dia] (feature)
+- [x] Fios Quânticos [mod:sab/dia] (feat)
+- [x] Fonte de Energia Infinita [1/dia] (feature)
+- [x] Força Descomunal [mod:con/dia] (feature)
+- [x] Força Violenta [mod:con/dia] (feature)
+- [x] Força Violentíssima [mod:con/dia] (feature)
+- [x] Fé Mística [3/dia] (feature)
+- [x] Fé Verdadeira [3/dia] (feat)
+- [x] Fórmula Secreta [1/dia] (feature) (0.51.5)
+- [x] Glamour Faérico [1/dia] (feat)
+- [x] Glória Domini [1/dia] (feature)
+- [i] Grande Fortitude Maior [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Graça Real [3/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Grito Camazotz [mod:con/dia] (feat)
+- [x] Guarda-Costas [1/dia] (feat)
+- [x] Habilidade Arcana (1° círculo) (0.51.2)
+- [x] Habilidade Arcana (2° círculo) (0.51.2)
+- [x] Habilidade Arcana (3° círculo) (0.51.2)
+- [x] Habilidade Arcana (4° círculo) (0.51.2)
+- [x] Habilidade Arcana (5° círculo) (0.51.2)
+- [x] Habilidade Arcana (6° círculo) (0.51.2)
+- [x] Habilidade Divina (0.51.2)
+- [x] Habilidade Divina (5° círculo) (0.51.2)
+- [x] Habilidade Sombria (0.51.2)
+- [i] Halfling Sortudo [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Harmonizar [3/dia] (feature)
+- [x] Hesitar [1/dia] (feature)
+- [x] Hiper Golpe [1/dia] (feat)
+- [i] Homens Mortos Não Contam História [mod:des/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Ideia Fixa [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Ignorar Magia [3/dia] (feat)
+- [x] Instante de Epifania [2/dia] (feat)
+- [i] Instruído em Segredos [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Insultar [4/dia] (feature)
+- [i] Interagir com as Summons [mod:car/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [f] Inverter Espíritos [5/dia] (feature) — teleporte/crafting
+- [x] Investida Atroz [1/dia] (feat)
+- [x] Invocar Elemental Menor [2/dia] (feature)
+- [x] Invocar Elemental Superior [2/dia] (feature)
+- [x] Invocar o Totem [mod:sab/dia] (feature) (0.51.5)
+- [i] Jogar-se no Chão [mod:des/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Juramento [1/dia] (feature) (0.51.5)
+- [i] Já Presenciei Isso [2/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Kiku-Ichimonji [3/dia] (feature)
+- [x] Kiyomori [3/dia] (feature)
+- [x] Kotetsu [3/dia] (feature)
+- [x] Linhagem Sanguínea Divina [3/dia] (feat)
+- [i] Lutar Sujo [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Luz dos Memoriais [mod:sab/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Líder Autoritário de Bando [mod:car/dia] (feat)
+- [x] Lógica Vedalkeana [1/dia] (feature)
+- [x] Magia Perfeita [9/dia] (feat) (0.51.12)
+- [x] Magia Sacrificadora [mod:sab/dia] (feat)
+- [x] Magia Tritônica [3/dia] (feat)
+- [x] Magia de Pacto [1/dia] (feature) (0.51.5)
+- [x] Manafonte [2/dia] (feature)
+- [x] Manipular Ar [2/dia] (feature)
+- [x] Manipular Eletricidade [2/dia] (feature)
+- [x] Manipular Fogo [3/dia] (feature)
+- [x] Manipular Madeira [2/dia] (feature)
+- [x] Manipular Metal [2/dia] (feature)
+- [x] Manipular Plantas [3/dia] (feature)
+- [x] Manipular Rochas [3/dia] (feature)
+- [x] Manipular Água [2/dia] (feature)
+- [i] Manusear Varinha Morta [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Materializar Guia [mod:sab/dia] (feature)
+- [i] Meditar no Futuro [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Memória de Corvo [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Memória de Elefante [mod:sab/dia] (feat)
+- [x] Mentalidade Ofensiva [mod:int/dia] (feat)
+- [x] Mira Aguçada [3/dia] (feat)
+- [x] Mira Apurada [3/dia] (feat)
+- [x] Modelar Arma [mod:int/dia] (feature) (0.51.12)
+- [x] Modelar para Aniquilar [mod:int/dia] (feat)
+- [x] Muramasa [3/dia] (feature)
+- [x] Murasame [3/dia] (feature)
+- [x] Murasamune [3/dia] (feature)
+- [i] Máscara dos Viajantes [mod:car/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Músculos de Pedra [4/dia] (feat)
+- [i] Olhos de Oráculo [mod:sab/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Opositar Tendência [3/dia] (feature)
+- [i] Os Outros [mod:sab/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Osafune [3/dia] (feature)
+- [x] Ousadia [mod:car/dia] (feat)
+- [x] Pacto Ritualístico [1/dia] (feature) (0.51.5)
+- [i] Parem! [mod:car/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Parente Famoso [1/dia] (feat)
+- [i] Passos entre as Folhas [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Pensamento Multidisciplinar [2/dia] (feat)
+- [i] Pensamento Profundo [mod:int/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Persistência Divina [3/dia] (feat)
+- [x] Piada Infame [1/dia] (feature)
+- [x] Pirata Temível [3/dia] (feature)
+- [i] Pirueta Primata [mod:des/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Poder Celeste [1/dia] (feature)
+- [x] Poder Oculto Adormecido [6/dia] (feat)
+- [x] Poderes Oratórios [mod:int/dia] (feature)
+- [x] Poderes Psiônicos (0.51.2)
+- [x] Posição da Rocha Curativa [6/dia] (feat)
+- [x] Postura das Rochas [mod:sab/dia] (feat)
+- [x] Potência Ofensiva [mod:car/dia] (feature)
+- [i] Precisão Científica [1/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Pregar [4/dia] (feature)
+- [x] Prestígio Divino [3/dia] (feature)
+- [i] Profanar Item [6/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Proteger Terreno [3/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Proteção Elemental [2/dia] (feature)
+- [x] Proteção da Vanguarda [mod:car/dia] (feature)
+- [x] Proteção do Guia [3/dia] (feature) (0.51.12)
+- [x] Prototipagem Modular [mod:int/dia] (feature) (0.51.12)
+- [i] Provocar [2/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Pulinho de Susto [mod:des/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Punho do Último Dragão [5/dia] (feat)
+- [i] Punhos Intensos [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Pólvora Modificada I (0.51.2)
+- [x] Pólvora Modificada II (0.51.2)
+- [x] Pólvora Modificada III (0.51.2)
+- [x] Rajada de Flechas Abissal (0.51.2)
+- [x] Rajada de Flechas Maior (0.51.2)
+- [x] Rajada de Flechas Menor (0.51.2)
+- [x] Rajada de Flechas Superior (0.51.2)
+- [x] Rato Urbano [1/dia] (feat)
+- [x] Reação Mística [1/dia] (feature) (0.51.6)
+- [i] Recorrer a Sorte Vazia [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Recuperar Matéria (0.51.3)
+- [x] Recurso Final [1/dia] (feat) (0.51.6)
+- [i] Reflexos Rápidos Aprimorado [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Reinventar Varinha [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Religar Espírito [1/dia] (feature) (0.51.8)
+- [x] Repousar [1/dia] (feature)
+- [x] Respirar e Mirar [mod:con/dia] (feature) (0.51.5)
+- [i] Resposta Empírica [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Rogar Profecia [3/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Rosnar e Atacar [3/dia] (feat)
+- [x] Rugido Dracônico [mod:car/dia] (feat)
+- [x] Rugido do Rei [mod:car/dia] (feature)
+- [i] Sacrificar-se [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Salto Etéreo [1/dia] (feat)
+- [x] Sangue de Pedra [1/dia] (feat)
+- [x] Se passar por Bruxo [mod:car/dia] (feat)
+- [x] Sedução Provocante [2/dia] (feat)
+- [f] Senso de Inovação [1/dia] (feat) — teleporte/crafting
+- [i] Senso do Perigo [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Sensores Aprimorados [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Sentinela Implacável [mod:des/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Serenidade dos Anciões [mod:sab/dia] (feat)
+- [x] Sobrecarga [mod:int/dia] (feature) (0.51.5)
+- [x] Solução [4/dia] (feature)
+- [x] Soprar como um Dragão [1/dia] (feat)
+- [x] Sorte Diária [2/dia] (feat)
+- [i] Super Golpe [mod:des/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Talento Nato [1/dia] (feature)
+- [x] Tatuagem Mágica (0.51.2)
+- [i] Tenacidade do Carvalho [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Tenho Certeza [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Tese Arcana [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Teste de Coragem [mod:car/dia] (feature)
+- [i] Tiro Inesperado [mod:des/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Tiro na Cabeça [1/dia] (feature)
+- [x] Tradição dos Santuários [1/dia] (feature)
+- [f] Travessia dos Santuários [mod:sab/dia] (feat) — teleporte/crafting
+- [x] Treinamento Militar [1/dia] (feat)
+- [f] Troca do Instante [1/dia] (feat) — teleporte/crafting
+- [f] Truque do Tronco [1/dia] (feature) — teleporte/crafting
+- [i] Três Chances [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Táticas de Guerra Secretas (0.51.2)
+- [x] Varinha como Canal [5/dia] (feat) (0.51.6)
+- [i] Veneno Entorpecente [mod:con/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Vigor Renovado [1/dia] (feature)
+- [x] Vigor Renovado Maior [2/dia] (feature)
+- [i] Visão do Passado [4/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Vitalidade Impenetrável [3/dia] (feature)
+- [i] Vontade de Ferro Aprimorada [1/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Vontade de Viver [1/dia] (feat)
+- [i] persuadir [4/dia] (feature) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [i] Ágil como o Vento [3/dia] (feat) — contador de uso; efeito narrativo/reroll/ação, sem número a automatizar
+- [x] Ímpeto Orc [mod:con/dia] (feat)
+
+## Magias (124)
+Maioria rola dano/cura próprios; modelar o numérico na tabela de magias (tbl-sp.txt).
+
+- [x] A Confiança
+- [x] Abraço de Energia
+- [x] Adesão Arcana
+- [x] Adesão Divina
+- [x] Adesão Silvestre
+- [x] Agigantar
+- [x] Amortecer Aprimoramentos
+- [x] Andar na Água
+- [x] Aperto do Demônio
+- [x] Apresar o Futuro
+- [x] Aprisionamento Espiritual
+- [x] Arco Furacão
+- [x] Arrombar
+- [x] As Três Estações
+- [x] Ataque Certeiro
+- [x] Atrasar a Morte
+- [x] Aura da Vitalidade
+- [x] Benção de Baal
+- [x] Braços de Madeira
+- [x] Casulo de Trepadeiras
+- [x] Começar do Zero
+- [x] Comunhão com a Natureza
+- [x] Confinamento de Duraluz
+- [x] Coração de Terra
+- [x] Corrente Mística
+- [x] Cova Rasa
+- [x] Criar Sementes
+- [x] Cura Extraordinária
+- [x] Cura Xamânica
+- [x] Curar pela Fé
+- [x] Círculo Mágico contra Magias
+- [x] Data para Morrer
+- [x] Decreto de Purificação
+- [x] Deduzir
+- [x] Deflexão
+- [x] Descansar como a Vida
+- [x] Desejo Arcano
+- [x] Destino do Próprio Corpo
+- [x] Devorar Essência
+- [x] Elo de Disciplina
+- [x] Emendar
+- [x] Epifania do Arcanista
+- [x] Escudo Afótico
+- [x] Escultura de Mana
+- [x] Esfera Protetiva
+- [x] Estabilizar
+- [x] Estrela Luminosa
+- [x] Evolução Forçada
+- [x] Forma Celeste
+- [x] Fortalecer
+- [x] Golpe Horrendo
+- [x] Golpe do Abismo
+- [x] Halo de Luz
+- [x] Harmonizar Resistência
+- [x] Hipergênese
+- [x] Hora da Revelação
+- [x] Irmãos na Fé
+- [x] Lança Mística
+- [x] Lanças Elementais
+- [x] Levante Animador
+- [x] Linha do Terror Sombrio
+- [x] Luz da Promessa
+- [x] Manto de Baal
+- [x] Martelo de Impacto Revelador
+- [x] Martirizar-se
+- [x] Medo de Morrer
+- [x] Momento Temporal
+- [x] Montaria Fantasma
+- [x] Mão Espectral
+- [x] Nascer do Sol
+- [x] Oratório Santificado
+- [x] Orbes de Vida
+- [x] Ordem Natural
+- [x] Pacto da Morte
+- [x] Pacto da Negação
+- [x] Pacto de Renovação
+- [x] Palavra de Poder: Atordoar
+- [x] Palavra de Poder: Cegar
+- [x] Paradigma Silvestre
+- [x] Passo Nebuloso
+- [x] Pelo Bem Comum
+- [x] Perímetro Curativo
+- [x] Preencher com Madeira
+- [x] Primogênito do Caos
+- [x] Purificar Sementes
+- [x] Puxar do Amanhã
+- [x] Puxar para o Nada
+- [x] Rajada Apertada
+- [x] Rajada Aterradora
+- [x] Rajada Enfeitiçadora
+- [x] Rajada Impactante
+- [x] Rajada Nociva
+- [x] Rajada do Tamanho
+- [x] Rajada do Trovão
+- [x] Refletir Magia
+- [x] Regenerar Membro
+- [x] Relance da Natureza
+- [x] Restauração Maior
+- [x] Restauração Menor
+- [x] Restauração Êntica
+- [x] Revelação da Esfinge
+- [x] Riqueza de Espírito
+- [x] Ritmo dos Selvagens
+- [x] Roubo de Realidade
+- [x] Salvar pelo Sangue
+- [x] Sangue e Carne Elemental
+- [x] Santíssimo Sacramento
+- [x] Selvageria Acelerada
+- [x] Semear o Coração
+- [x] Solenidade
+- [x] Sugar Força Vital
+- [x] Supernova
+- [x] Surto Revigorante
+- [x] Tempestade Glacial
+- [x] Toca da Besta
+- [x] Tomar Coragem
+- [x] Tranca Arcana
+- [x] Troca Sombria
+- [x] Trocar de Vida
+- [x] Trégua da Aurora
+- [x] Virar a Sorte
+- [x] Vitalidade Falsa
+- [x] Voto Druídico
+- [x] Zona de Emergência
+
+
+## Motores conhecidos por criar
+- [x] Magia Necromântica (perda de 1d6 de atributo) (AUT-12 lote 3: motor feito)
+- [x] Técnica Arcana (reserva arcana com custos), Unir Elemento, Táticas de Guerra, Poder Psiônico (escolhas por uso) (AUT-12 lote 3: motor feito)
+- [x] Mente/Sabedoria sobre Matéria (PV do 1º nível), Obsessão Gnômica, Profeta do Caos (AUT-12 lote 3: motor feito)
+- [x] Dano da arma por tamanho (tabelas de armas, coluna Dano G): Grande ou maior usa a coluna G (0.51.1; Enorme+ também usa G, o livro não lista mais colunas)
+
+## Ferimentos e estamina (0.62.0, ADR-079)
+- [x] Machucado/Ferido/Ferido Gravemente automáticos (p.10), com falha de conjuração e deslocamento
+- [x] Estamina Reduzida (metade) e Exausto IV ao zerar (p.12)
+- [x] Espaços de magia adicionais pelo atributo (p.5–7)
+- [ ] Gatilhos de perda de estamina (correr, ataque total ferido, 6 testes físicos…) e recuperação de 1 ponto por 20 min de descanso (p.12)
+- [ ] Gastos de estamina (p.13): CA, resistências, perícia, iniciativa, acerto, dano crítico, dano duplo/mágico, livramentos
+- [ ] «Determinação» (p.8): criaturas que ignoram os redutores de pouca vida
+- [ ] Manobras físicas com redutor de ferimento (Agarrar etc.) — hoje só informativo
+
+## Calendário, Ferramentas do Mestre, estamina e visão (0.63.0, ADR-080)
+- [x] Gastos de estamina da p.13 (janela com todas as opções)
+- [x] Recuperação de estamina: descanso longo devolve tudo (1 ponto/20 min do livro não tem botão próprio por decisão de Lucas)
+- [x] Calendário do mundo com eventos, relógio avançável e 6 s por rodada
+- [x] Aba «Ferramentas do Mestre» (relógio, resumo da cena, descanso do grupo, visão, painel de combate)
+- [x] Visão da ficha → token
+- [?] Gasto de estamina: confirmar +1 por ponto nos «bônus de sorte» e +2/+5% a cada 2 pontos nos de «proporção de 2»
+- [ ] Gatilhos de perda de estamina (p.12), tag «determinação» (p.8) e redutor de ferimento em manobras físicas continuam pendentes
+- [ ] Ferramentas do Mestre: próximas ideias (rolagens secretas em grupo, iniciativa em lote, notas da cena) — Lucas escolhe
+- [x] Relógio rodando (rodar/pausar, pausar com o Foundry, velocidade) e faixa do relógio no chat (0.63.1)
+- [x] Aba do Mestre agrupada por pasta de ator, com Party primeiro e jogadores em destaque (0.63.1)
+- [x] Iniciativa em lote dos inimigos da cena (0.63.2)
+- [x] Lembrete de evento em sussurro com som; visão padrão 12 m; relógio só em tempo real (0.63.2)
+
+## Sugestões da leitura do Livro do Jogador (21/12/2026) — Lucas escolhe antes da fase visual
+Leitura dos caps. 1 (p.10), 7 (p.346–355) e 8 (p.374–378) comparada com o código por busca de palavras (não é auditoria completa).
+- [x] Morrendo e teste de morte (p.10) — feito na 0.64.0: em −1 PV a criatura fica indefesa; no início do turno d20, 18–20 estanca, senão perde 1 PV; morte em −10 − estamina total; quem cai negativo perde os bônus ativos. Hoje o estado de vida é calculado (`lifeState`), mas não há condição «Morrendo» nem teste automático.
+- [x] (0.64.0) Consequências biológicas com o relógio do mundo (p.374): fome/sede a cada 4 h (Fortitude natural CD 15, +1 a cada teste, exaustão), privação de sono (6 h seguidas), cansaço de aventura (exaustão após 10, 14, 15, 18 e 22 h fora da cidade), morte em 7 dias. Lembretes ao Mestre em sussurro + botões de teste, na aba Ferramentas do Mestre.
+- [x] (0.64.0) Venenos e doenças (p.376–378): teste de Fortitude ao ser atingido e a cada 1 h com CD +2, Medicina antes do teste (+3, só 2 vezes ao dia), sequelas, veneno em arma (some em 12 h). Casa com o relógio (próximo teste agendado).
+- [x] Benefícios de equipe (p.348–352): 1 por grupo nos níveis 3, 5, 7… com líder de tarefa e graduações mínimas; estado do grupo na aba do Mestre. — 0.67.0: pré-requisitos conferidos de verdade, efeitos nas fichas e arrastar do item (não testado no Foundry real).
+- [ ] Cobertura (+2/+6), flanquear (+2 moral) e rodada surpresa como botões/marcadores no combate; ataque a item específico (CA + Reflexo + ajuste por parte do corpo) e dano em item com dureza (p.354–355).
+
+## 0.64.0 — Grupo, posturas, flanco, oportunidade, venenos, necessidades, morrendo (21/12/2026)
+- [x] Morrendo e teste de morte (p.10); [?] estamina «total» = máxima; [?] estabilizar (Medicina CD 18, F3-R-48) = sem mais testes até receber cura
+- [x] Necessidades do grupo com o relógio (p.374); [?] sono: primeiro teste em 24 h e depois a cada 24 h (o livro não diz); [?] Fortitude «natural» usa o bônus total da ficha
+- [x] Venenos e doenças (pp.377–378) com os itens «perigo» do mundo; [?] número de testes = horas de duração; [ ] consumir o veneno do inventário ao usar; [ ] imunidade depois de curado
+- [x] Ficha do Grupo (4 abas); [x] benefícios de equipe: efeitos aplicados nas fichas (0.84.6: ligam sozinhos quando o livro só exige presença na cena; os condicionais por situação ficam como caixa na rolagem); [ ] ração/cantil sem duração na descrição valem 24 h (marcado «estimado»)
+- [x] Flanquear automático (+2 moral); [ ] imunes a flanqueio (Bárbaro, Ladino…), bônus extras de talento/estandarte; [ ] ameaça por alcance só aproxima o alcance da arma
+- [x] Aviso de ataque de oportunidade (movimento, conjurar, lista de ações); [ ] não limita 1 por rodada nem faz o ataque sozinho
+- [x] Defesa Parcial (Lutar na Defensiva), Lutar na Ofensiva, Defesa Total; [ ] limite diário de horas das posturas e interrupção por perícia física; [ ] -2 em manobras físicas da ofensiva
+- [x] Cobertura Leve/Média/Total como condições
+- [ ] HUD do sistema (modelo PF2e HUD): aguardando respostas de Lucas
+- [x] Divindade e posição social na aba Geral (itens com tabela própria, escolha livre, removíveis) — 0.66.0; [?] bônus de perícia social e custo de vida só informativos
+- [x] Tabelas de crítico e de erro crítico rolláveis (pp.364–368) com tipo de dano, efeito na ficha, dano extra no golpe e Trauma I→II→III cumulativo; recuperação manual — 0.66.0; [x] ataque de magia rola a tabela (0.66.1, não testado ao vivo); [ ] tabelas condicionais (ex.: «+6d10 se armadura de metal») ficam como lembrete
+
+## 0.65.0 — HUD e ajustes (22/12/2026)
+- [x] HUD fixa substituindo a hotbar (retrato, PV/estamina/CA, atributos, resistências, ataques, magias, itens, perícias, posturas, efeitos, atalhos de macro, cadeado, troca automática do Mestre)
+- [x] Botão «Explorando» liga/desliga os lembretes; iniciativa dos inimigos no painel de Combate; Ficha do Grupo na pasta Party; benefícios de equipe por espaços
+- [ ] HUD: valores das perícias, magias de ficha sem preparo com custo de espaço, arrastar item da ficha para o slot, páginas de macros além de 1–5 — não feitos
+- [ ] Testar no Foundry real: troca do Mestre ao clicar em token de jogador, atalhos de macro (arrastar/executar), cadeado com jogador
+
+## 0.85.0 — Boneco, carga, RD (23/12/2026)
+- [x] Carga média/pesada automáticas (p. 375); exaustão por hora de carga pesada continua manual
+- [x] Várias RD na ficha (regra de escolha = [?], ADR-085)
+- [x] Boneco de equipamentos no inventário; PV temporário editável; comida 4 h / água 9 h
+
+## 0.87.0 — Aprimoramentos (23/12/2026)
+- [x] Aba Aprimoramentos: refinação, minério, propriedades, apelido, nome composto, valor e raridade (ADR-086)
+- [x] Refinação soma ataque e dano das armas; propriedades com motor: Afiada, Comandante, Congelante, Flamejante, Trovejante, Malévola, Sagrada, Explosões, Impactante, Ruína, Célere, Translúcida, Brisas, Resistência a Energia/Magia
+- [x] Preços da refinação e das propriedades pela tabela do livro (0.87.1); [?] só o degrau mais alto cobra (ADR-086)
+- [ ] Propriedades ainda manuais (sem motor): Agravante, Armazenar Magia, Dançarina, Defensora, Disruptora, Energia Brilhante, Espectral, Estrondosa, Ruína de outros tipos, Velocidade, Vorpal, e as de armadura restantes
+
+## Revisão final (23/12/2026, 0.87.2 → 0.87.5) — detalhes em docs/revisao-final/
+- [x] Carga com Força 27+ = ×13 / ×19 (ADR-087); conferida 104/104 no Foundry real para Força 1–26
+- [x] Selo contra dano adulterado pelo jogador (S-01); dano em alvo Imenso; magia por item sem modificador; Explosões por multiplicador; «constructo»; magia pessoal mira o conjurador
+- [ ] Propriedades manuais de arma/armadura: avaliadas (esforço por item em 06-itens-e-aprimoramentos.md), não automatizadas
+- [ ] Achados P1/P2 abertos dos auditores: ver docs/revisao-final/ACHADOS.md e DECISOES-PENDENTES.md

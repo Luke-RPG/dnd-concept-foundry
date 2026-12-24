@@ -1,0 +1,126 @@
+<div class="concept-shell concept-npc" data-mode="play">
+  <header class="concept-npc-head">
+    <button type="button" class="concept-npc-portrait" data-npc-portrait aria-label="{{localize 'DNDCONCEPT.ChoosePortrait'}}" data-tooltip="{{localize 'DNDCONCEPT.ChoosePortrait'}}" {{#unless editable}}disabled{{/unless}}><img data-portrait src="{{actor.img}}" alt="{{actor.name}}"></button>
+    <div class="concept-npc-id">
+      <div class="concept-npc-line1">
+        <input class="concept-npc-name" type="text" data-npc-text="name" value="{{actor.name}}" aria-label="{{localize 'DNDCONCEPT.Name'}}">
+        <label class="concept-npc-level"><span>{{localize "DNDCONCEPT.Npc.Level"}}</span><input type="text" inputmode="numeric" data-npc="level" value="{{npc.level}}" aria-label="{{localize 'DNDCONCEPT.Npc.Level'}}"></label>
+      </div>
+      <div class="concept-npc-line2">
+        <label><span>{{localize "DNDCONCEPT.Npc.Size"}}</span><select data-npc-text="system.identity.size">{{#each sizeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span>{{localize "DNDCONCEPT.Npc.Race"}}</span><input type="text" data-npc-text="system.identity.race" value="{{saved.identity.race}}"></label>
+        <label><span>{{localize "DNDCONCEPT.Npc.Subtype"}}</span><input type="text" data-npc-text="system.identity.subtype" value="{{saved.identity.subtype}}"></label>
+        <label><span>{{localize "DNDCONCEPT.Alignment"}}</span><input type="text" data-npc-text="system.identity.alignment" value="{{saved.identity.alignment}}"></label>
+        <label class="concept-npc-wide"><span>{{localize "DNDCONCEPT.Npc.Traits"}}</span><input type="text" data-npc-text="system.identity.tags" value="{{saved.identity.tags}}" placeholder="{{localize 'DNDCONCEPT.Npc.TraitsHint'}}"></label>
+      </div>
+    </div>
+    <div class="concept-npc-tools">
+      <button type="button" data-action="openFullSheet" data-tooltip="{{localize 'DNDCONCEPT.Npc.FullTip'}}"><i class="fa-solid fa-scroll" aria-hidden="true"></i> {{localize "DNDCONCEPT.Npc.Full"}}</button>
+      {{#if canLink}}<button type="button" data-action="linkToken" data-tooltip="{{localize 'DNDCONCEPT.Link.Tip'}}"><i class="fa-solid fa-link" aria-hidden="true"></i> {{localize "DNDCONCEPT.Link.Button"}}</button>{{/if}}
+    </div>
+  </header>
+
+  <div class="concept-npc-body">
+    <aside class="concept-npc-side">
+      <div class="concept-npc-pair">
+        <label class="concept-npc-box" data-tooltip="{{localize 'DNDCONCEPT.Npc.ACTip'}}"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{localize "DNDCONCEPT.Stat.ac"}}</span><input type="text" inputmode="numeric" data-npc="ac" value="{{npc.ac}}"></label>
+        <label class="concept-npc-box concept-npc-small" data-tooltip="{{localize 'DNDCONCEPT.Npc.TouchTip'}}"><span>{{localize "DNDCONCEPT.Stat.touchAC"}}</span><input type="text" inputmode="numeric" data-npc="touchAC" value="{{npc.touch}}"></label>
+      </div>
+      <div class="concept-npc-hp" data-resource-maximum="{{hpMaximum}}">
+        <div class="concept-npc-hprow"><span><i class="fa-solid fa-heart" aria-hidden="true"></i> {{localize "DNDCONCEPT.Npc.HP"}}</span>
+          <span class="concept-npc-hpvals"><input type="text" inputmode="numeric" data-npc="hpCurrent" value="{{npc.hp}}" aria-label="{{localize 'DNDCONCEPT.Current'}}"> / <input type="text" inputmode="numeric" data-npc="hpMax" value="{{npc.hpMax}}" aria-label="{{localize 'DNDCONCEPT.Npc.HPMax'}}"></span></div>
+        <div class="concept-meter" aria-hidden="true"><span style="width: {{hpMeter.percent}}%"></span></div>
+        <div class="concept-npc-temp"><span>{{localize "DNDCONCEPT.Combat.TempHp"}}:</span> {{#each tempHp}}<span class="concept-chip">{{sourceId}} {{amount}} <button type="button" data-action="removeTempHp" data-source-id="{{sourceId}}" aria-label="{{localize 'DNDCONCEPT.RemoveRow'}}">×</button></span>{{else}}<span class="concept-npc-dash">—</span>{{/each}} <button type="button" class="concept-npc-mini" data-action="grantTempHp">+</button></div>
+      </div>
+      <div class="concept-npc-row"><button type="button" class="concept-npc-roll" data-action="rollInitiative"><i class="fa-solid fa-dice-d20" aria-hidden="true"></i> {{localize "DNDCONCEPT.Stat.initiative"}}</button><input type="text" inputmode="numeric" data-npc="initiative" value="{{npc.initiative}}"></div>
+
+      <h3 class="concept-npc-h">{{localize "DNDCONCEPT.SavingThrows"}}</h3>
+      {{#each npc.saves}}<div class="concept-npc-row"><button type="button" class="concept-npc-roll" data-action="rollSave" data-save="{{id}}">{{localize label}}</button><input type="text" inputmode="numeric" data-npc="save" data-id="{{id}}" value="{{value}}"></div>{{/each}}
+
+      <div class="concept-npc-row"><span class="concept-npc-lbl">{{localize "DNDCONCEPT.Stat.bba"}}</span><input type="text" inputmode="numeric" data-npc="bba" value="{{npc.bba}}"></div>
+      <div class="concept-npc-row"><span class="concept-npc-lbl">{{localize "DNDCONCEPT.Stat.speed"}}</span><input type="text" inputmode="decimal" data-npc="speed" value="{{npc.speed}}"></div>
+      <div class="concept-npc-row"><span class="concept-npc-lbl">{{localize "DNDCONCEPT.Stat.rm"}}</span><input type="text" inputmode="numeric" data-npc="rm" value="{{npc.rm}}"></div>
+      <div class="concept-npc-row"><span class="concept-npc-lbl">{{localize "DNDCONCEPT.Stat.grapple"}}</span><strong>{{grappleText}}</strong></div>
+
+      <h3 class="concept-npc-h">{{localize "DNDCONCEPT.Npc.Defenses"}}</h3>
+      <label class="concept-npc-text"><span>{{localize "DNDCONCEPT.Npc.Immune"}}</span><input type="text" data-npc-text="system.combat.immune" value="{{saved.combat.immune}}"></label>
+      <label class="concept-npc-text"><span>{{localize "DNDCONCEPT.Npc.Vulnerable"}}</span><input type="text" data-npc-text="system.combat.vulnerable" value="{{saved.combat.vulnerable}}"></label>
+      <label class="concept-npc-text"><span>{{localize "DNDCONCEPT.Npc.Resist"}}</span><input type="text" data-npc-text="system.combat.resist" value="{{saved.combat.resist}}"></label>
+      <div class="concept-npc-row"><span class="concept-npc-lbl">{{localize "DNDCONCEPT.Npc.DR"}}</span><input type="text" inputmode="numeric" data-npc-num="system.combat.rdAmount" value="{{saved.combat.rdAmount}}"><input type="text" class="concept-npc-grow" data-npc-text="system.combat.rdExcept" value="{{saved.combat.rdExcept}}" placeholder="{{localize 'DNDCONCEPT.Npc.DRExcept'}}"></div>
+    </aside>
+
+    <main class="concept-npc-main">
+      <nav class="concept-npc-tabs tabs" role="tablist">{{#each tabs}}<button type="button" class="{{cssClass}}" data-action="tab" data-group="primary" data-tab="{{id}}" role="tab" aria-selected="{{active}}">{{localize label}}</button>{{/each}}</nav>
+      <div class="concept-npc-panes concept-content">
+
+        <section class="tab {{tabs.main.cssClass}}" data-group="primary" data-tab="main" role="tabpanel">
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.Attributes"}}</h3>
+            <div class="concept-npc-abil">{{#each npc.abilities}}<div><button type="button" data-action="rollAbility" data-ability="{{id}}" data-tooltip="{{localize label}}">{{localize short}} <small>{{mod}}</small></button><input type="text" inputmode="numeric" data-npc="ability" data-id="{{id}}" value="{{score}}" aria-label="{{localize label}}"></div>{{/each}}</div>
+          </div>
+
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.Npc.Attacks"}} <button type="button" class="concept-npc-mini" data-action="npcAddAttack" data-tooltip="{{localize 'DNDCONCEPT.Npc.AddAttack'}}">+</button></h3>
+            {{#each npc.attacks}}<div class="concept-npc-atk draggable" data-item-id="{{id}}">
+              <button type="button" class="concept-npc-hit" data-action="attackWeapon" data-item-id="{{id}}" data-tooltip="{{localize 'DNDCONCEPT.Combat.Attack'}}"><img src="{{img}}" alt=""> <b>{{name}}</b></button>
+              <label><span>{{localize "DNDCONCEPT.Npc.WeaponBonus"}}</span><input type="text" inputmode="numeric" data-item-id="{{id}}" data-item-num="system.weapon.attackBonus" value="{{attackBonus}}"></label>
+              <span class="concept-npc-dice"><input type="text" inputmode="numeric" data-item-id="{{id}}" data-item-num="system.weapon.count" value="{{count}}" aria-label="{{localize 'DNDCONCEPT.Npc.DiceCount'}}">d<input type="text" inputmode="numeric" data-item-id="{{id}}" data-item-num="system.weapon.sides" value="{{sides}}" aria-label="{{localize 'DNDCONCEPT.Npc.DiceSides'}}">+<input type="text" inputmode="numeric" data-item-id="{{id}}" data-item-num="system.weapon.flat" value="{{flat}}" aria-label="{{localize 'DNDCONCEPT.Npc.DiceFlat'}}"></span>
+              <input class="concept-npc-type" type="text" data-item-id="{{id}}" data-item-text="system.weapon.damageType" value="{{damageType}}" placeholder="{{localize 'DNDCONCEPT.Npc.DamageType'}}">
+              <span class="concept-npc-acts"><button type="button" data-action="editItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Edit'}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" data-action="deleteItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Inventory.Delete'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span>
+            </div>{{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.Combat.NoAttacks"}} {{localize "DNDCONCEPT.Npc.DropHint"}}</p>{{/each}}
+          </div>
+
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.TabSkills"}} <span class="concept-npc-hbtns">{{#if npc.hiddenSkills}}<button type="button" class="concept-npc-mini" data-action="npcToggleSkills">{{#if npc.allSkills}}{{localize "DNDCONCEPT.Npc.SkillsLess"}}{{else}}{{localize "DNDCONCEPT.Npc.SkillsAll" n=npc.hiddenSkills}}{{/if}}</button>{{/if}}<button type="button" class="concept-npc-mini" data-action="npcAddSkill" data-tooltip="{{localize 'DNDCONCEPT.Npc.AddSkill'}}">+</button></span></h3>
+            <div class="concept-npc-skills">{{#each npc.skills}}<span class="concept-npc-skill"><button type="button" data-action="rollSkill" data-row-id="{{id}}" data-tooltip="{{abilityLabel}}">{{name}}</button><input type="text" inputmode="numeric" data-npc="skill" data-id="{{id}}" value="{{total}}"><button type="button" class="concept-npc-x" data-action="npcDelSkill" data-row-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.RemoveRow'}}">×</button></span>{{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.Npc.NoSkills"}}</p>{{/each}}</div>
+          </div>
+
+          <div class="concept-npc-card concept-npc-two">
+            <label><span>{{localize "DNDCONCEPT.Npc.Senses"}}</span><input type="text" data-npc-text="system.senses" value="{{saved.senses}}" placeholder="{{sensesLabel}}"></label>
+            <label><span>{{localize "DNDCONCEPT.Languages"}}</span><input type="text" data-npc-text="system.languages" value="{{saved.languages}}"></label>
+          </div>
+
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.Npc.Features"}} <button type="button" class="concept-npc-mini" data-action="browseItems" data-kind="feature" data-tooltip="{{localize 'DNDCONCEPT.Browse.Open'}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button></h3>
+            {{#each features}}<div class="concept-npc-feat draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><button type="button" class="concept-npc-fname" data-action="itemInfo" data-item-id="{{id}}">{{name}}</button>{{#if usesText}}<span class="concept-npc-uses {{#if usesEmpty}}is-empty{{/if}}">{{usesText}}</span>{{/if}}<span class="concept-npc-acts">{{#if usable}}<button type="button" class="concept-npc-go" data-action="useItem" data-item-id="{{id}}">{{localize "DNDCONCEPT.Npc.Use"}}</button>{{/if}}<button type="button" data-action="itemToChat" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Npc.ToChat'}}"><i class="fa-solid fa-comment" aria-hidden="true"></i></button><button type="button" data-action="editItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Edit'}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" data-action="deleteItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Inventory.Delete'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></div>{{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.Npc.NoFeatures"}} {{localize "DNDCONCEPT.Npc.DropHint"}}</p>{{/each}}
+          </div>
+        </section>
+
+        <section class="tab {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory" role="tabpanel">
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.Coins.Title"}}</h3>
+            <div class="concept-npc-coins">{{#each coinFields}}<label><span>{{localize label}}</span><input type="text" inputmode="numeric" data-npc-num="system.coins.{{id}}" value="{{saved}}"></label>{{/each}}</div>
+          </div>
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.TabInventory"}} <button type="button" class="concept-npc-mini" data-action="browseItems" data-kind="equipment" data-tooltip="{{localize 'DNDCONCEPT.Browse.Open'}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button></h3>
+            {{#each equipment}}<div class="concept-npc-feat draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><button type="button" class="concept-npc-fname" data-action="itemInfo" data-item-id="{{id}}">{{name}}</button><label class="concept-npc-qty"><span>×</span><input type="text" inputmode="numeric" data-item-id="{{id}}" data-item-num="system.quantity" value="{{quantity}}"></label><span class="concept-npc-acts">{{#if equippable}}<button type="button" data-action="toggleEquip" data-item-id="{{id}}" class="{{#if equipped}}is-on{{/if}}" data-tooltip="{{localize 'DNDCONCEPT.Inventory.Equip'}}"><i class="fa-solid fa-shirt" aria-hidden="true"></i></button>{{/if}}<button type="button" data-action="editItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Edit'}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" data-action="deleteItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Inventory.Delete'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></div>{{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.Npc.NoItems"}} {{localize "DNDCONCEPT.Npc.DropHint"}}</p>{{/each}}
+          </div>
+        </section>
+
+        <section class="tab {{tabs.spells.cssClass}}" data-group="primary" data-tab="spells" role="tabpanel">
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.TabSpells"}} <button type="button" class="concept-npc-mini" data-action="browseItems" data-kind="spell" data-tooltip="{{localize 'DNDCONCEPT.Browse.Open'}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button> <button type="button" class="concept-npc-mini" data-action="concentration" data-tooltip="{{localize 'DNDCONCEPT.Spell.ConcBtn'}}"><i class="fa-solid fa-brain" aria-hidden="true"></i></button></h3>
+            {{#each spellGroups}}<h4 class="concept-npc-circle">{{localize "DNDCONCEPT.Spell.CircleN" n=circle}}{{#if hasSlots}} <span class="concept-chip">{{left}} / {{total}}</span>{{/if}}</h4>
+              {{#each items}}<div class="concept-npc-feat draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><button type="button" class="concept-npc-fname" data-action="itemInfo" data-item-id="{{id}}">{{name}}</button><span class="concept-npc-acts"><button type="button" class="concept-npc-go" data-action="castSpell" data-item-id="{{id}}">{{localize "DNDCONCEPT.Spell.Cast"}}</button><button type="button" data-action="editItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Edit'}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" data-action="deleteItem" data-item-id="{{id}}" aria-label="{{localize 'DNDCONCEPT.Inventory.Delete'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></div>{{/each}}
+            {{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.EmptySpells"}} {{localize "DNDCONCEPT.Npc.DropHint"}}</p>{{/each}}
+          </div>
+        </section>
+
+        <section class="tab {{tabs.effects.cssClass}}" data-group="primary" data-tab="effects" role="tabpanel">
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.TabEffects"}} <button type="button" class="concept-npc-mini" data-action="addCondition" data-tooltip="{{localize 'DNDCONCEPT.ItemUse.AddCondition'}}">+</button></h3>
+            {{#if stateChips.length}}<p>{{#each stateChips}}<span class="concept-chip" title="{{title}}">{{label}}</span> {{/each}}</p>{{/if}}
+            {{#each spellFxRows}}<div class="concept-fx-card concept-fx-{{state}}"><strong>{{name}}</strong> <small>{{from}}</small>{{#each lines}}<p>{{this}}</p>{{/each}}<button type="button" data-action="endSpellFx" data-fx-id="{{id}}">{{localize "DNDCONCEPT.Npc.EndEffect"}}</button></div>{{else}}<p class="concept-npc-empty">{{localize "DNDCONCEPT.SpellFx.None"}}</p>{{/each}}
+          </div>
+        </section>
+
+        <section class="tab {{tabs.notes.cssClass}}" data-group="primary" data-tab="notes" role="tabpanel">
+          <div class="concept-npc-card">
+            <h3>{{localize "DNDCONCEPT.Npc.Notes"}}</h3>
+            <textarea rows="14" data-npc-text="system.biography" placeholder="{{localize 'DNDCONCEPT.Npc.NotesHint'}}">{{saved.biography}}</textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

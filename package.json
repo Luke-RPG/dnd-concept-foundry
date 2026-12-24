@@ -1,0 +1,21 @@
+{
+  "name": "dnd-concept",
+  "version": "0.90.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.22.3 <23", "npm": ">=10.9.8 <11" },
+  "packageManager": "npm@10.9.8",
+  "scripts": {
+    "test": "tsc --noEmit false --outDir .local-tests/compiled && node --test prototypes/rules.test.mjs tests/catalog-plan.test.mjs tests/package.test.mjs tests/seal.test.mjs tests/spell-multi-damage.test.mjs tests/browse-panel.test.mjs tests/npc-overrides.test.mjs tests/models.test.mjs tests/stats.test.mjs tests/checks.test.mjs tests/roll-adapter.test.mjs tests/sheets.test.mjs tests/sheet-stabilization.test.mjs tests/modifiers-contract.test.mjs tests/modifiers-resolver.test.mjs tests/predicates.test.mjs tests/modifiers-integration.test.mjs tests/formulas.test.mjs tests/formula-selectors.test.mjs tests/formulas-integration.test.mjs tests/events.test.mjs tests/effects.test.mjs tests/resources.test.mjs tests/explanations.test.mjs tests/projection.test.mjs tests/core-adapter.test.mjs tests/inspector.test.mjs tests/core-security.test.mjs tests/f2-audit-identities.test.mjs tests/f2-audit-revisions.test.mjs tests/f2-audit-results.test.mjs tests/f2-audit-context-proof.test.mjs tests/persistence-contract.test.mjs tests/persistence-authority.test.mjs tests/persistence-operations.test.mjs tests/persistence-vertical.test.mjs tests/persistence-native-semantics.test.mjs tests/persistence-native-port.test.mjs tests/persistence-laboratory.test.mjs tests/combat-targets.test.mjs tests/combat-attack.test.mjs tests/combat-damage.test.mjs tests/combat-tables.test.mjs tests/combat-actions.test.mjs tests/combat-operations.test.mjs tests/combat-sheet.test.mjs tests/passive-items.test.mjs tests/content-io.test.mjs tests/progression.test.mjs tests/combat-runtime.test.mjs tests/combat-kit.test.mjs tests/spells.test.mjs tests/rich-text.test.mjs tests/grants.test.mjs tests/traits.test.mjs tests/proficiency.test.mjs tests/choices.test.mjs tests/unarmed.test.mjs tests/target-tags.test.mjs tests/condition-rules.test.mjs tests/item-effects.test.mjs tests/spell-extract.test.mjs tests/area.test.mjs tests/area-figure.test.mjs tests/summon-stat-block.test.mjs tests/hit-dice.test.mjs tests/feat-prereq.test.mjs tests/spell-dispel.test.mjs tests/spell-rules.test.mjs tests/spell-defense.test.mjs tests/item-automation.test.mjs tests/item-table.test.mjs tests/talent-slots.test.mjs tests/spell-fx-table.test.mjs tests/fx-lines.test.mjs tests/spell-prepared.test.mjs tests/subtypes.test.mjs tests/second-effects.test.mjs tests/container.test.mjs tests/ability-slots.test.mjs tests/vitals.test.mjs tests/calendar.test.mjs tests/opportunity.test.mjs tests/needs.test.mjs tests/hazards.test.mjs tests/party.test.mjs tests/equip-doll.test.mjs tests/stances.test.mjs tests/dying.test.mjs tests/crit-tables.test.mjs tests/scene-groups.test.mjs tests/stamina-spend.test.mjs tests/vision.test.mjs tests/icon-rule.test.mjs tests/upgrades.test.mjs",
+    "test:installer": "powershell.exe -NoProfile -File tests/install-system.test.ps1",
+    "preview:sheets": "node scripts/preview-sheets.mjs",
+    "test:ui": "tsc --noEmit false --outDir .local-tests/compiled && npm run preview:sheets && node tests/verify-sheets-browser.mjs",
+    "test:core-ui": "tsc --noEmit false --outDir .local-tests/compiled && node tests/verify-inspector-browser.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node scripts/validate-dist.mjs",
+    "dev": "vite build --watch",
+    "validate:dist": "node scripts/validate-dist.mjs",
+    "check": "npm test && npm run typecheck && npm run build && npm run test:installer"
+  },
+  "devDependencies": { "typescript": "7.0.2", "vite": "8.4.3" }
+}

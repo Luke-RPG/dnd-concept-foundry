@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';
+import {validateTable as val,lookup,criticalCandidates,traumaAfterCritical as trauma} from '../.local-tests/compiled/engine/combat/tables.js';
+const mk=(die=4,o={})=>({id:'demo.tbl',kind:'critical',key:'slashing',die,origin:'demo',entries:Array.from({length:die},(_,i)=>({roll:i+1,text:`efeito ${i+1}`,duration:i%2?null:'permanente'})),...o});
+test('F3-04-01 tabela completa é aceita (d4/d6/d10/d20)',()=>{for(const d of [4,6,10,20])assert.equal(val(mk(d)).status,'ok');});
+test('F3-04-02 cobertura incompleta, fora de ordem ou duplicada é rejeitada',()=>{const t=mk(4);t.entries.pop();assert.equal(val(t).status,'invalid');const u=mk(4);u.entries[1].roll=1;assert.equal(val(u).status,'invalid');const v=mk(4);v.entries.reverse();assert.equal(val(v).status,'invalid');});
+test('F3-04-03 dado inválido, tipo e origem desconhecidos',()=>{assert.equal(val(mk(4,{die:8})).status,'invalid');assert.equal(val(mk(4,{kind:'x'})).status,'invalid');assert.equal(val(mk(4,{origin:'copiado'})).status,'invalid');});
+test('F3-04-04 consulta por resultado do dado',()=>{const t=val(mk(10)).value;assert.equal(lookup(t,3).value.text,'efeito 3');assert.equal(lookup(t,10).value.roll,10);for(const r of [0,11,1.5,'3'])assert.equal(lookup(t,r).status,'invalid');});
+test('F3-04-05 arma com dois tipos de dano oferece as duas tabelas',()=>{const a=val(mk(20,{id:'a',key:'slashing'})).value,b=val(mk(10,{id:'b',key:'fire'})).value,c=val(mk(20,{id:'c',key:'piercing'})).value;assert.deepEqual(criticalCandidates([a,b,c],['slashing','fire']).map(t=>t.id),['a','b']);assert.deepEqual(criticalCandidates([a],['acid']),[]);});
+test('F3-04-06 erro crítico não entra como candidato de crítico',()=>{const f=val(mk(10,{id:'f',kind:'fumble',key:'bows'})).value;assert.deepEqual(criticalCandidates([f],['bows']),[]);});
+test('F3-04-07 trauma escala I→II→III e trava em III',()=>{assert.equal(trauma(0),1);assert.equal(trauma(1),2);assert.equal(trauma(2),3);assert.equal(trauma(3),3);});
+test('F3-04-08 texto vazio ou campos extras são rejeitados',()=>{const t=mk(4);t.entries[0].text=' ';assert.equal(val(t).status,'invalid');assert.equal(val({...mk(4),x:1}).status,'invalid');});

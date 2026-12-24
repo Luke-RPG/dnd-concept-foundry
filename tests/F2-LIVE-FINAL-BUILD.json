@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "sourceCommit": "278f2b6",
+  "purpose": "correção LIVE-ISSUE-01; sem mudança de versão/schema ou migração",
+  "files": [
+    {
+      "path": "lang/pt-BR.json",
+      "bytes": 19058,
+      "sha256": "d67e40278140a9777503ebf438dc0773193eb0c845849493f878d86541e3e1a6"
+    },
+    {
+      "path": "scripts/dnd-concept.js",
+      "bytes": 264909,
+      "sha256": "f2877ca83ab47943f1cdecf021714b56e1f9c25992c019206c45b218c7694bce"
+    },
+    {
+      "path": "styles/dnd-concept.css",
+      "bytes": 23774,
+      "sha256": "7b5caedb7a03d4b7ddd70ba07e976240f1557f9e0047b5f01436a9688044ddfc"
+    },
+    {
+      "path": "system.json",
+      "bytes": 778,
+      "sha256": "ea22c9db942623235bfa3da94d961c846de2a8fe216a6b16e4348644d5b59862"
+    },
+    {
+      "path": "templates/ui/actor.hbs",
+      "bytes": 23301,
+      "sha256": "7327d7697b252fb065e00c39ab4de92ef26594feaa31eee531c49e1d01fea514"
+    },
+    {
+      "path": "templates/ui/check-chat.hbs",
+      "bytes": 741,
+      "sha256": "af5f73ce6ee6d9daddf0014e8deb5c60c2208e4f40352fa8d5db3ba143962a82"
+    },
+    {
+      "path": "templates/ui/item.hbs",
+      "bytes": 3108,
+      "sha256": "3916b9d4b599eb8fe4bb9494c635a45fc272d8a0713d52d3b663a02354807636"
+    },
+    {
+      "path": "templates/ui/roll-dialog.hbs",
+      "bytes": 1220,
+      "sha256": "586413cc49146b1086f8fb42c710cc2615a54a8ebc064dda067f77e6e883a61c"
+    }
+  ]
+}

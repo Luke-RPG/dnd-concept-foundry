@@ -1,0 +1,72 @@
+{
+  "id": "dnd-concept",
+  "title": "DnD Concept",
+  "description": "Sistema de RPG em português (Brasil) para o Foundry VTT, baseado nos livros do D&D Concept: fichas de personagem e NPC, combate, magias, talentos, inventário, descanso, calendário do mundo e um catálogo completo de classes, raças, talentos, magias e equipamentos. Sem IA durante o jogo.",
+  "version": "0.90.0",
+  "type": "system",
+  "authors": [
+    {
+      "name": "Luke-RPG",
+      "url": "https://github.com/Luke-RPG"
+    }
+  ],
+  "url": "https://github.com/Luke-RPG/dnd-concept-foundry",
+  "manifest": "https://github.com/Luke-RPG/dnd-concept-foundry/releases/latest/download/system.json",
+  "download": "https://github.com/Luke-RPG/dnd-concept-foundry/releases/download/v0.90.0/dnd-concept-0.90.0.zip",
+  "license": "https://github.com/Luke-RPG/dnd-concept-foundry/blob/main/LICENSE",
+  "readme": "https://github.com/Luke-RPG/dnd-concept-foundry#readme",
+  "bugs": "https://github.com/Luke-RPG/dnd-concept-foundry/issues",
+  "changelog": "https://github.com/Luke-RPG/dnd-concept-foundry/blob/main/CHANGELOG.md",
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14.371"
+  },
+  "esmodules": [
+    "scripts/dnd-concept.js"
+  ],
+  "styles": [
+    "styles/dnd-concept.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {},
+      "creature": {}
+    },
+    "Item": {
+      "basic": {}
+    }
+  },
+  "packs": [
+    {
+      "name": "catalogo",
+      "label": "Catálogo DnD Concept",
+      "path": "packs/catalogo",
+      "type": "Item",
+      "system": "dnd-concept",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "invocacoes",
+      "label": "Invocações DnD Concept",
+      "path": "packs/invocacoes",
+      "type": "Actor",
+      "system": "dnd-concept",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "media": [],
+  "socket": false
+}

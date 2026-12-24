@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';
+import {collectNumericContext,selectNumericReference,evaluateFormulaForQuery as evaluate} from '../.local-tests/compiled/engine/formulas/selectors.js';
+import {NUMERIC_CATALOG} from '../.local-tests/compiled/engine/formulas/catalog.js';
+import {deriveActor} from '../.local-tests/compiled/engine/stats.js';import {coreData} from './fixtures/core.mjs';
+const lit=value=>({op:'literal',value}),ref=key=>({op:'ref',key});const query={subjectId:'demo.actor',phase:'stat'};
+const collect=(extra={})=>{const d=coreData();d.identity.level=10;d.abilities.cha.base=18;return collectNumericContext(d,deriveActor(d),{...query,snapshotRevision:'demo.revision',classId:'demo.bard',...extra});};
+const song={op:'add',args:[lit(10),ref('source.ability.cha.mod'),{op:'div',left:ref('source.classLevel'),right:lit(2)}]};
+test('F02-27 classe7, total10 e CAR4 produz17',()=>{const r=evaluate(song,collect({classLevel:7}),{...query,classId:'demo.bard'});assert.equal(r.status,'ok');assert.equal(r.value,17);});
+test('F02-28 classe ausente não herda total',()=>{const c=collect();assert.equal(evaluate(song,c,query).status,'pending');assert.equal(selectNumericReference(c,'source.level',query).value,10);});
+test('F02-29 estágio11 regeneração demo fórmula6',()=>{const c=collect();c.values['source.level']={state:'known',value:11,origin:'demo.snapshot'};const r=evaluate({op:'add',args:[lit(1),{op:'div',left:ref('source.level'),right:lit(2)}]},c,query);assert.equal(r.value,6);});
+test('F02-30 fase/identidade/classe incompatíveis',()=>{for(const q of [{...query,subjectId:'other'},{...query,phase:'check'},{...query,classId:'other'}])assert.equal(evaluate(song,collect({classLevel:7}),q).status,'invalid');assert.throws(()=>collect({classId:undefined,classLevel:7}));});
+test('catálogo finito com unidades e disponibilidade, sem paths livres',()=>{assert.equal(NUMERIC_CATALOG.length,29);assert(Object.isFrozen(NUMERIC_CATALOG[0].phases));assert.throws(()=>selectNumericReference(collect(),'source.ability.*.mod',query));const c=collect({classLevel:0});assert.equal(selectNumericReference(c,'source.classLevel',query).value,0);assert.notEqual(selectNumericReference(c,'source.ability.con.base',query).value,selectNumericReference(c,'source.ability.con.mod',query).value);});
+test('nulls e getter em query não recebem defaults nem executam',()=>{const d=coreData();d.abilities.str.base=null;const c=collectNumericContext(d,deriveActor(d),{...query,snapshotRevision:'demo'});assert.equal(c.values['source.ability.str.base'].state,'unknown');let called=0;assert.equal(evaluate(song,c,{...query,get classId(){called++;return 'demo';}}).status,'invalid');assert.equal(called,0);});

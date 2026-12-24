@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "note": "Fixtures ilustrativas, não estatísticas oficiais de personagem. Protótipos isolados; futuras especificações não executadas.",
+  "executable": [
+    {
+      "id": "T-STA-001",
+      "ruleRef": "R-STA-001",
+      "function": "stamina",
+      "input": {
+        "size": "medium",
+        "con": 3,
+        "fortBase": 4,
+        "willBase": 2,
+        "bba": 5,
+        "abilityMods": [
+          4,
+          2,
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 23
+    },
+    {
+      "id": "T-STA-002",
+      "ruleRef": "R-STA-001",
+      "function": "stamina",
+      "input": {
+        "size": "small",
+        "con": 4,
+        "fortBase": 2,
+        "willBase": 1,
+        "bba": 3,
+        "abilityMods": [
+          1,
+          0,
+          4,
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "id": "T-AC-001",
+      "ruleRef": "R-AC-001",
+      "function": "touchAC",
+      "input": {
+        "dex": 3,
+        "size": -1,
+        "deflection": 2,
+        "luck": 3,
+        "armor": 8,
+        "shield": 2,
+        "naturalArmor": 5
+      },
+      "expected": 17
+    },
+    {
+      "id": "T-BRU-001",
+      "ruleRef": "R-COM-001",
+      "function": "brutalBaseExtra",
+      "input": {
+        "count": 2,
+        "faces": 6
+      },
+      "expected": "1d6"
+    },
+    {
+      "id": "T-BRU-002",
+      "ruleRef": "R-COM-001",
+      "function": "brutalBaseExtra",
+      "input": {
+        "count": 1,
+        "faces": 8
+      },
+      "expected": "1d8"
+    },
+    {
+      "id": "T-MAG-001",
+      "ruleRef": "R-MAG-001",
+      "function": "ataqueCerteiroLuck",
+      "input": {
+        "transmutationSpecialist": false
+      },
+      "expected": 1
+    },
+    {
+      "id": "T-MAG-002",
+      "ruleRef": "R-MAG-001",
+      "function": "ataqueCerteiroLuck",
+      "input": {
+        "transmutationSpecialist": true
+      },
+      "expected": 2
+    },
+    {
+      "id": "T-SKL-001",
+      "ruleRef": "R-SKL-002",
+      "function": "skillTrainingLevel",
+      "input": {
+        "level": 13
+      },
+      "expected": true
+    },
+    {
+      "id": "T-SKL-002",
+      "ruleRef": "R-SKL-002",
+      "function": "skillTrainingLevel",
+      "input": {
+        "level": 12
+      },
+      "expected": false
+    },
+    {
+      "id": "T-FOR-001",
+      "ruleRef": "R-SKL-003",
+      "function": "canForce",
+      "input": {
+        "failed": true,
+        "alreadyForced": false,
+        "automaticSuccess": false
+      },
+      "expected": true
+    },
+    {
+      "id": "T-FOR-002",
+      "ruleRef": "R-SKL-003",
+      "function": "canForce",
+      "input": {
+        "failed": true,
+        "alreadyForced": true,
+        "automaticSuccess": false
+      },
+      "expected": false
+    },
+    {
+      "id": "T-FOR-003",
+      "ruleRef": "R-SKL-003",
+      "function": "canForce",
+      "input": {
+        "failed": false,
+        "alreadyForced": false,
+        "automaticSuccess": true
+      },
+      "expected": false
+    },
+    {
+      "id": "T-DIV-001",
+      "ruleRef": "R-CORE-001",
+      "function": "halfFloor",
+      "input": {
+        "value": 15
+      },
+      "expected": 7
+    }
+  ],
+  "future": [
+    {
+      "id": "T-FOR-004",
+      "ruleRef": "R-SKL-004",
+      "scenario": "Falha social ao Forçar; acumular -2 em perícias sociais e Vontade; remover no descanso completo.",
+      "status": "planned"
+    },
+    {
+      "id": "T-MOD-001",
+      "ruleRef": "R-MOD-001",
+      "scenario": "Sorte +2 e +3 cumulativos; total +5. Verificar política para outros tipos após auditoria.",
+      "status": "planned"
+    },
+    {
+      "id": "T-SYN-001",
+      "ruleRef": "R-ITM-001",
+      "scenario": "Item fixado no corpo: antes de 1h não recebe benefício; ao atingir 1h vestido recebe, com base no relógio.",
+      "status": "planned"
+    },
+    {
+      "id": "T-DMG-001",
+      "ruleRef": "R-ITM-006",
+      "scenario": "Absorção Cinética: rolagem de chance com resultado de sucesso/falha; sem excedente de cura como PV temporários; ordem de eventos a validar.",
+      "status": "planned"
+    },
+    {
+      "id": "T-MAG-003",
+      "ruleRef": "R-MAG-002",
+      "scenario": "Brilho: Fortitude sucesso anula; falha aplica cegueira e, se especialista evocação, 2 de energia.",
+      "status": "planned"
+    },
+    {
+      "id": "T-MULTI-001",
+      "ruleRef": null,
+      "scenario": "Mesmo operationId duas vezes: PV e custo aplicados uma única vez.",
+      "status": "planned"
+    },
+    {
+      "id": "T-PERM-001",
+      "ruleRef": null,
+      "scenario": "Jogador sem autorização tenta mutação de alvo; rejeitar ou exigir GM.",
+      "status": "planned"
+    },
+    {
+      "id": "T-UNDO-001",
+      "ruleRef": null,
+      "scenario": "Desfazer após mudança posterior incompatível: apresentar conflito e não sobrescrever PV.",
+      "status": "planned"
+    },
+    {
+      "id": "T-SECRET-001",
+      "ruleRef": null,
+      "scenario": "Jogador não consegue obter descrição secreta via documentos, socket ou chat.",
+      "status": "planned"
+    },
+    {
+      "id": "T-MIG-001",
+      "ruleRef": null,
+      "scenario": "Atualização de entrada oficial preserva alteração homebrew e versão anterior.",
+      "status": "planned"
+    }
+  ]
+}

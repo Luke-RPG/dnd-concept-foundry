@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "contentId": "concept.arcane.spell.ataque-certeiro",
+  "kind": "spell",
+  "origin": "official-source-sample",
+  "source": {
+    "bookId": "arcane-spells",
+    "revision": "R22",
+    "printedPage": 3,
+    "section": "Ataque Certeiro",
+    "pdfPage": 8
+  },
+  "automationStatus": "partial",
+  "format": "proposed-not-executable",
+  "name": "Ataque Certeiro",
+  "circle": 0,
+  "tradition": "arcane",
+  "school": "transmutation",
+  "tags": [
+    "modification"
+  ],
+  "activation": {
+    "action": "standard",
+    "components": [
+      "verbal",
+      "semantic",
+      "material"
+    ],
+    "material": "uma flecha"
+  },
+  "target": {
+    "rangeMeters": 9,
+    "mode": "single"
+  },
+  "duration": {
+    "kind": "instant"
+  },
+  "activities": [
+    {
+      "id": "cast-attack",
+      "kind": "attack",
+      "attackMode": "ranged",
+      "defense": "pending-general-rules",
+      "damage": [
+        {
+          "dice": "1d4",
+          "modifier": {
+            "op": "ref",
+            "path": "actor.derived.abilities.dex.mod"
+          },
+          "type": "energy"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "luck-specialization",
+      "kind": "Modifier",
+      "phase": "check",
+      "selector": "activity.cast-attack",
+      "params": {
+        "bonusType": "luck",
+        "value": {
+          "op": "if",
+          "condition": {
+            "op": "hasSpecialization",
+            "subject": "actor",
+            "value": "transmutation"
+          },
+          "then": {
+            "op": "literal",
+            "value": 2
+          },
+          "else": {
+            "op": "literal",
+            "value": 1
+          }
+        }
+      }
+    }
+  ],
+  "ruleRefs": [
+    "R-MAG-001"
+  ],
+  "pending": [
+    "Validar defesa e cálculo de ataque à distância nas regras gerais.",
+    "Validar custo, usos, componente e seleção de especialização.",
+    "IDs internos e schema ainda não congelados."
+  ]
+}

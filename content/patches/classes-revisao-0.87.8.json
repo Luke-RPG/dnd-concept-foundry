@@ -1,0 +1,6 @@
+{
+  "nota": "Correções de dados de classe do mundo conferidas com o Livro do Jogador R95 (p.194, 261, 265). Aplicadas no mundo de teste em 23/12/2026; reaplicar em outro mundo.",
+  "senhor-da-guerra": { "reflex": [0,0,0,1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,7,7], "livro": "p.261; nível 19 impresso como +7 de Reflexos e +8 de BBA/Fort/Von" },
+  "xama": { "reflex": [0,0,0,1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6], "livro": "p.265" },
+  "monge": { "chi": "pool [Chi: N] com N = nível, do 2º ao 20º (antes só do 10º ao 20º)", "livro": "p.194" }
+}

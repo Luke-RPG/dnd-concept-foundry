@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "sourceCommit": "278f2b6",
+  "installedFilesVerified": 8,
+  "buildZipBytes": 85098,
+  "buildZipSHA256": "35f0242388b1c7331bd9df9961bbed294fc8394c3a3ccc54eba8df982a7844a3",
+  "scriptSHA256": "f2877ca83ab47943f1cdecf021714b56e1f9c25992c019206c45b218c7694bce",
+  "backupProof": ".local/f2-live-final-backup-proof.json",
+  "gateState": "closed; stale callback blocked; zero pilot windows after animation",
+  "nativeReceipts": 10,
+  "resource": 8,
+  "effect4": "expired; intensity4; anchor7; deadline17"
+}

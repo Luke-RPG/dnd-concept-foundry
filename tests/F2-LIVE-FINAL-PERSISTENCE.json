@@ -1,0 +1,14 @@
+{
+  "sourceCodeCommit": "278f2b6",
+  "foundryClosedVerified": true,
+  "storageEvidence": "cópia descartável do banco actors após saída completa; sem escrita no original",
+  "contractValid": true,
+  "receiptCount": 10,
+  "resource": 8,
+  "pilotRevisionSHA256": "accb576a5f1603de492d4395b27f6d62d29ee102e8b88c8fdf3900d33b464ec7",
+  "previousF1RecordsByteEqual": 3,
+  "effect2": "active +2",
+  "effect4": "expired +4; start7/deadline17",
+  "gate": "closed; stale callback blocked",
+  "clientAfterLastRestart": "aguardando login humano para releitura final"
+}

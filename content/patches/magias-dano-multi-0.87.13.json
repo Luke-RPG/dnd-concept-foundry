@@ -1,0 +1,891 @@
+{
+ "Arco Voltaico": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 6,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "eletrico",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 13,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "O raio salta para a primeira criatura grande ou menor a 3 m do alvo: 3d6+1 por nível (máx. +13) elétrico (especialista 4d6), com teste de Reflexo próprio."
+ },
+ "Atrair Relâmpago": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 4,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 4,
+   "type": "eletrico",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "keep": true,
+  "note": "Quem falhar no teste de Fortitude fica paralisado por 1 rodada."
+ },
+ "Cone de Lâminas": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 1,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 3,
+   "type": "cortante",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 2,
+    "type": "perfurante",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "Queimando um espaço de magia: 3 jogadas de d20; 18 a 20 em qualquer uma permite a tabela de crítico (cortante ou perfurante) contra todos na área."
+ },
+ "Corrente de Gelo": {
+  "atk": "none",
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 6,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "frio",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 15,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "A corrente salta até 5 criaturas (sem repetir), a 4,5 m uma da outra, com 3d4+1 por nível (máx. +11) no 2º alvo; quem falhar perde 3 m de deslocamento até o fim do próximo turno."
+ },
+ "Corrente de Relâmpagos": {
+  "atk": "none",
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 5,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "eletrico",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 20,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Os saltos seguintes (4d8, depois 3d8, 2d8 e 1d8, sempre +1 por nível, máx. +20) são resolvidos à mão."
+ },
+ "Desfabricar": {
+  "save": "will",
+  "eff": "negates",
+  "d": {
+   "count": 4,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "concussivo",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 2,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "energia",
+    "category": "other",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "Só afeta constructos; a chance de perder a ação de movimento (20% +40% se o dano total for 16 ou mais; especialista 30% + 60%) é à mão."
+ },
+ "Espinho Mental": {
+  "save": "will",
+  "eff": "negates",
+  "d": {
+   "count": 1,
+   "sides": 12,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "energia",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Pela duração, cada magia que o alvo conjurar causa antes 4d4 de energia (especialista 6d4): à mão."
+ },
+ "Fogo Negro": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 12,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "fogo",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 16,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Quem falhar também perde 1d12 de Força e de Constituição por 24 h (à mão). Especialista: +2 por nível em vez de +1."
+ },
+ "Grito": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 5,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "sonico",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 12,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 3,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "sonico",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": "especialista"
+   }
+  ],
+  "note": "Quem falhar faz um segundo teste de Fortitude para não ficar surdo por 4 rodadas (à mão)."
+ },
+ "Grito da Banshee": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 6,
+   "sides": 10,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "sonico",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 16,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 3,
+    "sides": 10,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "sonico",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": "especialista"
+   }
+  ],
+  "note": "Todos fazem um segundo teste de Fortitude; quem falhar recebe -6 em Fortitude por 1 hora (à mão)."
+ },
+ "Gêiser": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 4,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "concussivo",
+   "category": "physical",
+   "flatPerLevel": 1,
+   "flatCap": 13,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 8,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "fogo",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "Quem estiver a 1,5 m do quadrado sofre 1d6 de fogo (Reflexo); o alvo faz teste de Força para não ser arremessado 9 m (12 m com especialista); criaturas grandes ou maiores são imunes: à mão."
+ },
+ "Meteoritos Momentâneos": {
+  "atk": "rangedTouch",
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 4,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 4,
+   "type": "concussivo",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "fogo",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "São 3 meteoritos: os arremessos seguintes (ação rápida, alcance 18 m) repetem o mesmo dano, à mão. Especialista: o dano de fogo é 1d6."
+ },
+ "Meteoro": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 20,
+   "sides": 10,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 20,
+   "type": "fogo",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 12,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 12,
+    "type": "concussivo",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   },
+   {
+    "count": 8,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 8,
+    "type": "perfurante",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "spDc": 6,
+  "note": "Criaturas com Constituição 20 ou menos ficam atordoadas por 6 rodadas sem teste (à mão)."
+ },
+ "Mordida Congelante": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 2,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 2,
+   "type": "frio",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Enquanto durar: 1d4 de frio no início de cada turno, perde metade da Destreza na CA, -2 na CA, sem deslocamento e sem ação padrão (à mão). Especialista: 2d6+2 inicial e alcance 12 m."
+ },
+ "Pedra Mágica": {
+  "atk": "rangedTouch",
+  "save": "none",
+  "eff": "negates",
+  "d": {
+   "count": 1,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 1,
+   "type": "energia",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 1,
+    "type": "concussivo",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ]
+ },
+ "Pedra Mágica Maior": {
+  "atk": "rangedTouch",
+  "save": "none",
+  "eff": "negates",
+  "d": {
+   "count": 4,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 4,
+   "type": "energia",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 2,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 2,
+    "type": "concussivo",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ]
+ },
+ "Pox": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 0,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 10,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "necrotico",
+    "category": "other",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": "especialista"
+   }
+  ],
+  "note": "Quem falhar perde 1d8+3 de Constituição permanentemente (à mão); mortos-vivos não são afetados."
+ },
+ "Raio Polar": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 1,
+   "sides": 6,
+   "perLevel": 1,
+   "fromLevel": 1,
+   "cap": 20,
+   "flat": 0,
+   "type": "frio",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  }
+ },
+ "Raio da Bruxa": {
+  "atk": "rangedTouch",
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 1,
+   "sides": 12,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "necrotico",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Se o alvo sofreu dano necrótico na última rodada, +4d4 necrótico (especialista 6d4): à mão."
+ },
+ "Raiz Esmagadora": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 3,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 8,
+   "type": "concussivo",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Se o alvo principal falhar, criaturas médias ou menores a 1,5 m dele sofrem 1d8 cortante sem teste (à mão)."
+ },
+ "Rajada de Espinhos": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 3,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 3,
+   "type": "cortante",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 3,
+    "sides": 8,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "perfurante",
+    "category": "physical",
+    "flatPerLevel": 1,
+    "flatCap": 15,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ]
+ },
+ "Relâmpago": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 1,
+   "sides": 6,
+   "perLevel": 1,
+   "fromLevel": 1,
+   "cap": 10,
+   "flat": 0,
+   "type": "eletrico",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "keep": true,
+  "note": "Especialista: 2d4 por nível (em vez de 1d6), à mão."
+ },
+ "Retalhar": {
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 8,
+   "sides": 8,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "cortante",
+   "category": "physical",
+   "flatPerLevel": 1,
+   "flatCap": 16,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 4,
+    "sides": 8,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "cortante",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": "especialista"
+   }
+  ]
+ },
+ "Retorcer a Mente": {
+  "save": "will",
+  "eff": "negates",
+  "d": {
+   "count": 3,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "energia",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Pela duração, cada teste de Vontade do alvo causa antes 4d4 de energia: à mão."
+ },
+ "Rochas Colidentes": {
+  "atk": "rangedTouch",
+  "save": "reflex",
+  "eff": "half",
+  "d": {
+   "count": 20,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 20,
+   "type": "concussivo",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 6,
+    "sides": 8,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 6,
+    "type": "concussivo",
+    "category": "physical",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "Criatura grande ou menor fica atordoada por 1d4 rodadas sem teste (à mão). O livro não dá tipo ao primeiro dano; usado o padrão concussivo."
+ },
+ "Ruptura na Pele": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 2,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 6,
+   "type": "cortante",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "note": "Não afeta mortos-vivos. Por 6 rodadas, se o alvo se mover, recebe 1d12 cortante a cada 1,5 m (à mão)."
+ },
+ "Sopro Congelante": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 6,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "frio",
+   "category": "elemental",
+   "flatPerLevel": 1,
+   "flatCap": 14,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 2,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "frio",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": "especialista"
+   }
+  ],
+  "note": "Quem falhar fica Congelado por 1 rodada (imóvel, sem ações, ataques acertam, -6 em Fortitude, falha em Reflexo, dureza 10): à mão."
+ },
+ "Sopro de Vapor Ácido": {
+  "save": "fortitude",
+  "eff": "half",
+  "d": {
+   "count": 1,
+   "sides": 6,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 2,
+   "type": "fogo",
+   "category": "elemental",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 8,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 2,
+    "type": "acido",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ],
+  "note": "Quem falhar fica cego até o fim dos seus próximos turnos (à mão)."
+ },
+ "Rajada de Baal": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 1,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "necrotico",
+   "category": "other",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  },
+  "x": [
+   {
+    "count": 1,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "acido",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   },
+   {
+    "count": 1,
+    "sides": 4,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "energia",
+    "category": "other",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   },
+   {
+    "count": 1,
+    "sides": 6,
+    "perLevel": 0,
+    "fromLevel": 0,
+    "cap": 0,
+    "flat": 0,
+    "type": "fogo",
+    "category": "elemental",
+    "flatPerLevel": 0,
+    "flatCap": 0,
+    "flatAttr": "",
+    "requireTag": ""
+   }
+  ]
+ },
+ "Rajada de Perfuratriz": {
+  "save": "fortitude",
+  "eff": "negates",
+  "d": {
+   "count": 4,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "perfurante",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  }
+ },
+ "Rajada dos 100 Cortes": {
+  "save": "reflex",
+  "eff": "negates",
+  "d": {
+   "count": 5,
+   "sides": 4,
+   "perLevel": 0,
+   "fromLevel": 0,
+   "cap": 0,
+   "flat": 0,
+   "type": "cortante",
+   "category": "physical",
+   "flatPerLevel": 0,
+   "flatCap": 0,
+   "flatAttr": "",
+   "requireTag": ""
+  }
+ }
+}

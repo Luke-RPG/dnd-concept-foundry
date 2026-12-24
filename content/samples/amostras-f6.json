@@ -1,0 +1,316 @@
+{
+  "format": "dnd-concept-item",
+  "formatVersion": 1,
+  "items": [
+    {
+      "name": "Mago (conjurador) (R95 p.179)",
+      "system": {
+        "category": "class",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "classData": {
+          "skillPointsBase": 5,
+          "skillPointsAbility": "int",
+          "classSkills": "Artes Mágicas, Conhecimento (Arcano), Conhecimento (Ciências), Conhecimento (Construção), Conhecimento (História), Conhecimento (Planos), Concentração, Linguística, Ofícios (Encadernação), Usar Instrumentos Mágicos",
+          "levels": {
+            "l1": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Idioma Adicional, Especialização; Magias por dia (0º/1º/…): 3/1",
+              "slots": "3/1"
+            },
+            "l2": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Magias por dia (0º/1º/…): 4/2",
+              "slots": "4/2"
+            },
+            "l3": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Criar Pergaminhos; Magias por dia (0º/1º/…): 4/2/1",
+              "slots": "4/2/1"
+            },
+            "l4": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Magias por dia (0º/1º/…): 4/3/2",
+              "slots": "4/3/2"
+            },
+            "l5": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/3/2/1",
+              "slots": "4/3/2/1"
+            },
+            "l6": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Magias por dia (0º/1º/…): 4/3/3/2",
+              "slots": "4/3/3/2"
+            },
+            "l7": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/3/2/1",
+              "slots": "4/4/3/2/1"
+            },
+            "l8": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/3/3/2",
+              "slots": "4/4/3/3/2"
+            },
+            "l9": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/3/2/1",
+              "slots": "4/4/4/3/2/1"
+            },
+            "l10": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/3/3/2",
+              "slots": "4/4/4/3/3/2"
+            },
+            "l11": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/3/2/1",
+              "slots": "4/4/4/4/3/2/1"
+            },
+            "l12": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/3/3/2",
+              "slots": "4/4/4/4/3/3/2"
+            },
+            "l13": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/4/4/3/2/1",
+              "slots": "4/4/4/4/4/3/2/1"
+            },
+            "l14": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/3/3/2",
+              "slots": "4/4/4/4/4/3/3/2"
+            },
+            "l15": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/3/2/1",
+              "slots": "4/4/4/4/4/4/3/2/1"
+            },
+            "l16": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/3/3/2",
+              "slots": "4/4/4/4/4/4/3/3/2"
+            },
+            "l17": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/3/2/1",
+              "slots": "4/4/4/4/4/4/4/3/2/1"
+            },
+            "l18": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/3/3/2",
+              "slots": "4/4/4/4/4/4/4/3/3/2"
+            },
+            "l19": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 6,
+              "will": 8,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/4/3/3",
+              "slots": "4/4/4/4/4/4/4/4/3/3"
+            },
+            "l20": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 6,
+              "will": 8,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/4/4/4",
+              "slots": "4/4/4/4/4/4/4/4/4/4"
+            }
+          },
+          "castAbility": "int"
+        }
+      }
+    },
+    {
+      "name": "Raio de Fogo (R23, amostra)",
+      "system": {
+        "category": "spell",
+        "quantity": null,
+        "description": "Amostra de demonstração: números do Livro de Magias (R23). Texto da magia não incluído — conferir com o livro. Especialista em evocação: o dado passa a d8 (altere o campo manualmente).",
+        "notes": "",
+        "tags": "magia",
+        "spellData": {
+          "circle": 0,
+          "school": "evocation",
+          "tradition": "arcane",
+          "descriptors": "fogo",
+          "castTime": "standard",
+          "verbal": true,
+          "semantic": true,
+          "material": false,
+          "range": "meters",
+          "rangeMeters": 12,
+          "areaShape": "none",
+          "areaMeters": 0,
+          "durationKind": "instant",
+          "durationValue": 0,
+          "durationPerLevel": false,
+          "durationSecret": false,
+          "attack": "rangedTouch",
+          "save": "none",
+          "saveEffect": "negates",
+          "spellResistance": false,
+          "damage": {
+            "count": 1,
+            "sides": 4,
+            "perLevel": 0,
+            "fromLevel": 0,
+            "cap": 0,
+            "flat": 0,
+            "type": "fogo",
+            "category": "elemental"
+          },
+          "specialistDc": 0,
+          "specialistDamage": 0
+        }
+      }
+    },
+    {
+      "name": "Bola de Fogo (R23, amostra)",
+      "system": {
+        "category": "spell",
+        "quantity": null,
+        "description": "Amostra de demonstração: números do Livro de Magias (R23). Texto da magia não incluído — conferir com o livro. Dano: 6d6 no nível mínimo da magia e +1d6 a cada nível acima dele (máx. 10d6); varinha e pergaminho usam o nível mínimo.",
+        "notes": "",
+        "tags": "magia",
+        "spellData": {
+          "circle": 3,
+          "school": "evocation",
+          "tradition": "arcane",
+          "descriptors": "fogo",
+          "castTime": "standard",
+          "verbal": true,
+          "semantic": true,
+          "material": true,
+          "range": "meters",
+          "rangeMeters": 42,
+          "areaShape": "burst",
+          "areaMeters": 6,
+          "durationKind": "instant",
+          "durationValue": 0,
+          "durationPerLevel": false,
+          "durationSecret": false,
+          "attack": "none",
+          "save": "reflex",
+          "saveEffect": "half",
+          "spellResistance": false,
+          "damage": {
+            "count": 6,
+            "sides": 6,
+            "perLevel": 1,
+            "fromLevel": 0,
+            "cap": 10,
+            "flat": 0,
+            "type": "fogo",
+            "category": "elemental"
+          },
+          "specialistDc": 2,
+          "specialistDamage": 0
+        }
+      }
+    },
+    {
+      "name": "Luz de Teste (demo)",
+      "system": {
+        "category": "spell",
+        "quantity": null,
+        "description": "Exemplo de magia com duração por nível (sem dano), inventado para teste (homebrew/demo).",
+        "notes": "",
+        "tags": "magia",
+        "spellData": {
+          "circle": 1,
+          "school": "transmutation",
+          "tradition": "arcane",
+          "descriptors": "",
+          "castTime": "standard",
+          "verbal": true,
+          "semantic": true,
+          "material": false,
+          "range": "touch",
+          "rangeMeters": 0,
+          "areaShape": "none",
+          "areaMeters": 0,
+          "durationKind": "minutes",
+          "durationValue": 10,
+          "durationPerLevel": true,
+          "durationSecret": false,
+          "attack": "none",
+          "save": "none",
+          "saveEffect": "negates",
+          "spellResistance": false,
+          "damage": {
+            "count": 0,
+            "sides": 6,
+            "perLevel": 0,
+            "fromLevel": 0,
+            "cap": 0,
+            "flat": 0,
+            "type": "",
+            "category": "other"
+          },
+          "specialistDc": 0,
+          "specialistDamage": 0
+        }
+      }
+    }
+  ]
+}

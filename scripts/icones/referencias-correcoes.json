@@ -1,0 +1,16 @@
+{
+ "slots": {
+  "equipe-02": {
+   "4": 5,
+   "5": 6
+  }
+ },
+ "extras": {
+  "emboscada-astuta": "refeitos1/emboscada-astuta-a.png",
+  "lider-de-escalada": "refeitos1/muralha-de-aco-a.png",
+  "muralha-de-aco": "refeitos3/muralha-de-aco-a.png",
+  "enxame": "refeitos4/enxame-a.png",
+  "apontar-o-alvo": "refeitos4/enxame-g.png",
+  "dominio-da-terra": "refeitos3/dominio-da-terra-a.png"
+ }
+}

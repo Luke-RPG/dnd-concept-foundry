@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "kind": "preliminary-rule-catalog",
+  "automationReady": false,
+  "note": "Amostra de regras. Não é compêndio nem implementação. Fonte prevalece.",
+  "rules": [
+    {
+      "id": "R-CORE-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 4,
+        "section": "Vantagem e Desvantagem; Arredonde para Baixo"
+      },
+      "category": "Rolagem",
+      "summary": "Dois d20: maior em vantagem, menor em desvantagem; divisões arredondadas para baixo.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Interação de vantagem e desvantagem simultâneas."
+      ]
+    },
+    {
+      "id": "R-STA-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 12,
+        "section": "Estamina"
+      },
+      "category": "Cálculo",
+      "summary": "Somar base por tamanho, mod CON, Fortitude base, Vontade base, BBA e maior modificador de atributo.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Auditar outras categorias de tamanho e limites."
+      ]
+    },
+    {
+      "id": "R-STA-002",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 12,
+        "section": "Estamina"
+      },
+      "category": "Tabela",
+      "summary": "Bases por tamanho: pequena 4, média 5, grande 7, enorme 14, imensa 29, colossal 66.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Categorias ausentes não inferir."
+      ]
+    },
+    {
+      "id": "R-STA-003",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 12,
+        "section": "Perdendo Pontos de Estamina"
+      },
+      "category": "Tempo",
+      "summary": "Recuperar um ponto exige ao menos 20 minutos de descanso; perdas e penalidades específicas.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Recuperação múltipla, limiar e precedência de efeitos."
+      ]
+    },
+    {
+      "id": "R-AC-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 14,
+        "section": "CA de Toque"
+      },
+      "category": "Cálculo",
+      "summary": "10 + mod DES + mod tamanho + bônus de deflexão + bônus de sorte.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Outras exceções condicionais e limite de DES."
+      ]
+    },
+    {
+      "id": "R-ATK-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 14,
+        "section": "Bônus Base de Ataque"
+      },
+      "category": "Rolagem",
+      "summary": "Ataques usam FOR ou DES + BBA; toque à distância usa DES + BBA.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Mapeamento por arma e circunstância."
+      ]
+    },
+    {
+      "id": "R-SKL-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 21,
+        "section": "Perícias e Antecedentes"
+      },
+      "category": "Rolagem",
+      "summary": "CD de perícia sem treino +1 a +4 conforme situação; natural 1/20 não garante falha/sucesso em perícia.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Inepto e tabela de graduações."
+      ]
+    },
+    {
+      "id": "R-SKL-002",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 21,
+        "section": "Perícias e Antecedentes"
+      },
+      "category": "Progressão",
+      "summary": "Treinamento em nova perícia nos níveis 2,5,7,10,11,13,14,17,19.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": []
+    },
+    {
+      "id": "R-SKL-003",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 36,
+        "section": "Forçar"
+      },
+      "category": "Rolagem",
+      "summary": "Ação livre, uma vez por teste falho, nova rolagem com +1d6; não usar quando sucesso automático.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": []
+    },
+    {
+      "id": "R-SKL-004",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 36,
+        "section": "Forçar"
+      },
+      "category": "Efeito",
+      "summary": "Falha: exaurido (física/Fort), estressado (mental/Refl), frustrado (social/Vont); -2, cumulativo, até descanso completo.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Outras interações com condições."
+      ]
+    },
+    {
+      "id": "R-ADV-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 156,
+        "section": "Guerreiro"
+      },
+      "category": "Progressão",
+      "summary": "Pontos de perícia 4+mod INT, proficiências e lista de perícias de classe.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Tabela completa, mínimos, ganho inicial."
+      ]
+    },
+    {
+      "id": "R-COM-001",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 353,
+        "section": "Ataques Brutais"
+      },
+      "category": "Dano",
+      "summary": "Acrescentar um dado puro da arma; 2d6 recebe +1d6, sem repetir modificadores.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Talentos e efeitos excepcionais."
+      ]
+    },
+    {
+      "id": "R-COM-002",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 353,
+        "section": "Ataques Brutais"
+      },
+      "category": "Rolagem",
+      "summary": "Alterar margem crítica altera margem brutal.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Tabela completa e interação de margens."
+      ]
+    },
+    {
+      "id": "R-COM-003",
+      "source": {
+        "bookId": "player",
+        "revision": "R95",
+        "printedPage": 354,
+        "section": "Complicações em Combate"
+      },
+      "category": "Ação",
+      "summary": "Manobras exigem verificações de movimento, tamanho e/ou testes resistidos.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Extrair todas as manobras e exceções."
+      ]
+    },
+    {
+      "id": "R-ITM-001",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 3,
+        "section": "Mecânica Básica dos Itens Mágicos"
+      },
+      "category": "Tempo",
+      "summary": "Benefícios de item mágico fixado no corpo após uma hora vestido.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Remover e ressintonizar."
+      ]
+    },
+    {
+      "id": "R-ITM-002",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 3,
+        "section": "Mecânica Básica dos Itens Mágicos"
+      },
+      "category": "Dado",
+      "summary": "Regra geral +4 dureza e +10 PV por ser mágico, com acréscimos de raridade; varinhas têm exceção.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Exceções e material."
+      ]
+    },
+    {
+      "id": "R-ITM-003",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 4,
+        "section": "Lugar dos Itens no Corpo do Personagem"
+      },
+      "category": "Inventário",
+      "summary": "Slots corporais; um anel em cada mão e até três bijuterias.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Combinações e exceções."
+      ]
+    },
+    {
+      "id": "R-MOD-001",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 5,
+        "section": "Soma de Bônus na mesma Coisa!?"
+      },
+      "category": "Modificador",
+      "summary": "Tipos diferentes acumulam; mesmo tipo geralmente não, exceto sorte e circunstância.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Política de seleção e penalidades."
+      ]
+    },
+    {
+      "id": "R-ITM-004",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 6,
+        "section": "Varinhas"
+      },
+      "category": "Atividade",
+      "summary": "Varinhas compradas têm 40 cargas; teste de Usar Instrumentos Mágicos CD 22 + nível em caso aplicável.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Restrições de círculo, classe e nível."
+      ]
+    },
+    {
+      "id": "R-ITM-005",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 6,
+        "section": "Pergaminhos"
+      },
+      "category": "Atividade",
+      "summary": "Restrições de conjuração; ação padrão; CD 21 + nível em caso aplicável.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Exceções e gasto de pergaminho."
+      ]
+    },
+    {
+      "id": "R-ITM-006",
+      "source": {
+        "bookId": "magic-items",
+        "revision": "R09",
+        "printedPage": 7,
+        "section": "Absorção Cinética"
+      },
+      "category": "Gatilho",
+      "summary": "Ao receber dano maciço, 50% de chance de converter em cura sem PV temporários excedentes.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Ordem de dano maciço, mitigação e reação."
+      ]
+    },
+    {
+      "id": "R-MAG-001",
+      "source": {
+        "bookId": "arcane-spells",
+        "revision": "R22",
+        "printedPage": 3,
+        "section": "Ataque Certeiro",
+        "pdfPage": 8
+      },
+      "category": "Magia",
+      "summary": "Ataque à distância +1 sorte, ou +2 para especialista em transmutação; dano 1d4+mod DES de energia.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Regras gerais de custo e especialização."
+      ]
+    },
+    {
+      "id": "R-MAG-002",
+      "source": {
+        "bookId": "arcane-spells",
+        "revision": "R22",
+        "printedPage": 3,
+        "section": "Brilho",
+        "pdfPage": 8
+      },
+      "category": "Magia",
+      "summary": "Fortitude anula cegueira; especialista em evocação causa 2 de energia aos alvos que falharem.",
+      "reviewStatus": "sample-confirmed",
+      "openQuestions": [
+        "Geometria e duração."
+      ]
+    },
+    {
+      "id": "R-MAG-003",
+      "source": {
+        "bookId": "arcane-spells",
+        "revision": "R22",
+        "printedPage": 4,
+        "section": "Infestação",
+        "pdfPage": 9
+      },
+      "category": "Magia",
+      "summary": "Fortitude reduz metade; dano 1d4+2 cortante e perfurante, alvo elegível.",
+      "reviewStatus": "partial",
+      "openQuestions": [
+        "Dano combinado, especialização e texto restante."
+      ]
+    }
+  ]
+}

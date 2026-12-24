@@ -1,0 +1,127 @@
+{
+  "sourceCommit": "ce37912",
+  "environment": {
+    "node": "v22.22.3",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor              ",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  },
+  "method": "20 warmups + 100 amostras independentes por cenário; mediana/p95 locais, sem meta temporal contratada. Valores incluem validação e assert; nenhuma escrita/rolagem/API Foundry no loop.",
+  "baselineCommit": "4320f64",
+  "measurements": [
+    {
+      "name": "F1 0.1.2 / commit4320f64",
+      "medianMs": 0.0358,
+      "p95Ms": 0.0661,
+      "samples": 100,
+      "warmup": 20
+    },
+    {
+      "name": "F1 atual sem opt-in",
+      "medianMs": 0.0384,
+      "p95Ms": 0.065,
+      "samples": 100,
+      "warmup": 20
+    },
+    {
+      "name": "Resolver 1",
+      "medianMs": 0.0285,
+      "p95Ms": 0.0468,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 1
+    },
+    {
+      "name": "Integração D 1",
+      "medianMs": 0.0882,
+      "p95Ms": 0.2057,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 1
+    },
+    {
+      "name": "Resolver 10",
+      "medianMs": 0.1917,
+      "p95Ms": 0.3667,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 10
+    },
+    {
+      "name": "Integração D 10",
+      "medianMs": 0.4978,
+      "p95Ms": 0.8116,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 10
+    },
+    {
+      "name": "Resolver 100",
+      "medianMs": 1.491,
+      "p95Ms": 2.448,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 100
+    },
+    {
+      "name": "Integração D 100",
+      "medianMs": 3.7432,
+      "p95Ms": 5.6002,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 100
+    },
+    {
+      "name": "Resolver 256",
+      "medianMs": 5.3087,
+      "p95Ms": 6.6312,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 256
+    },
+    {
+      "name": "Integração D 256",
+      "medianMs": 9.7163,
+      "p95Ms": 12.1473,
+      "samples": 100,
+      "warmup": 20,
+      "contributions": 256
+    },
+    {
+      "name": "Predicados 256 x 128 nós",
+      "medianMs": 106.1189,
+      "p95Ms": 119.3948,
+      "samples": 100,
+      "warmup": 20,
+      "astNodes": 32768
+    },
+    {
+      "name": "Fórmula 128 nós",
+      "medianMs": 0.4453,
+      "p95Ms": 0.815,
+      "samples": 100,
+      "warmup": 20,
+      "astNodes": 128
+    },
+    {
+      "name": "Grafo 256 nós / 1024 arestas",
+      "medianMs": 1.7875,
+      "p95Ms": 2.6981,
+      "samples": 100,
+      "warmup": 20,
+      "graphNodes": 256,
+      "edges": 1024
+    },
+    {
+      "name": "Grafo + D / 20 fórmulas",
+      "medianMs": 8.0562,
+      "p95Ms": 11.3394,
+      "samples": 100,
+      "warmup": 20,
+      "formulas": 20,
+      "graphNodes": 48
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# tipo|Nome|sujeito em inglês (um símbolo central num painel de vitral). tipo: dominio, equipe, incomum
+dominio|Domínio da Cura|a glowing green cross held by a healing hand
+dominio|Domínio da Destruição|a shattered crumbling tower with a red burst
+dominio|Domínio da Eletricidade|a bright crackling lightning bolt
+dominio|Domínio da Enganação|a theatrical mask with a sly smile and a hidden dagger
+dominio|Domínio da Guerra|a sword crossed with a battle banner
+dominio|Domínio da Igreja|a small church with a bell tower and a holy symbol
+dominio|Domínio da Magia|an open spellbook with a glowing arcane star
+dominio|Domínio da Morte|a skull with a scythe
+dominio|Domínio da Natureza|a great oak tree with spreading roots
+dominio|Domínio da Ordem|balanced scales of justice with a gear
+dominio|Domínio da Proteção|a shield with a protective halo
+dominio|Domínio da Sorte|a four-leaf clover with a rolling die
+dominio|Domínio da Terra|a mountain with a heavy boulder
+dominio|Domínio da Verdade|a radiant eye inside a clear crystal
+dominio|Domínio da Viagem|a winged boot with a compass
+dominio|Domínio da Água|a rolling ocean wave
+dominio|Domínio do Ar|swirling wind clouds with a feather
+dominio|Domínio do Bem|a white dove with a golden halo
+dominio|Domínio do Caos|a swirling spiral of broken chains and dice
+dominio|Domínio do Fogo|a roaring bonfire flame
+dominio|Domínio do Gelo|a large snowflake ice crystal
+dominio|Domínio do Sol|a radiant sun with long rays
+dominio|Domínio do Ácido|a dripping acid flask melting a metal bar
+dominio|Domínio dos Animais|a wolf paw print with a feather and an antler
+equipe|Apontar o Alvo|a pointing finger with a target ring
+equipe|Artistas Unidos|a lute and a pair of theatrical masks together
+equipe|Assobiar Baixinho|a small whistle with gentle sound waves
+equipe|Atacar quem eu Mandar|a commanding hand pointing at a charging sword
+equipe|Aventureiros Focados|a compass rose with a bright central star
+equipe|Bater em Retirada|a running boot with a trail of dust
+equipe|Carga Acumulada|a battering ram head with a growing glow
+equipe|Causar Tumulto|a toppled table, a flying mug and scattered coins
+equipe|Cavalaria Pesada|an armored horse head with a couched lance
+equipe|Caçar Inimigos|a bow and a hunting horn
+equipe|Confundir o Inimigo|a dizzy spiral with orbiting stars
+equipe|Conhecimento Compartilhado|two open books joined by a glowing bridge of light
+equipe|Conscientização Coordenada|a lantern with an eye and a small warning bell
+equipe|Emboscada Astuta|a dark thicket with glowing eyes hiding a snare
+equipe|Equipe Temível|a horned skull crest on a war banner
+equipe|Espírito de Guerra|a war drum with flames
+equipe|Esquadrão Anti-armadilha|a trap being disarmed with pliers
+equipe|Evasão do Fogo Amigo|a fireball splitting around a shield
+equipe|Flanqueadores por Experiência|two daggers striking from opposite sides at a center point
+equipe|Incentivar Investida|a war horn with a charging arrow
+equipe|Juntem-se para Conversarmos|a round table with speech bubbles, no letters
+equipe|Líder de Escalada|a coiled rope and a climbing pick
+equipe|Muralha de Aço|a wall of tower shields
+equipe|Ninguém Cai|a steady hand gripping a wrist at a cliff edge
+equipe|Ouça a minha Voz|a trumpet with golden sound waves
+equipe|Posicionamento Rápido|a chess knight with a movement arrow
+equipe|Reposicionar Formação|a formation diagram with rotating arrows
+equipe|Reunião de Equipe|many hands stacked together in a circle
+equipe|Rotina de Acampamento|a campfire with a tent and a cooking pot
+equipe|Se Movimentando Taticamente|a tactical map with footprints and arrows
+equipe|Treinamento Médico|a rolled bandage and a healing herb
+equipe|Troca de Olhares|two eyes exchanging a glance with a spark between them
+equipe|Vasculhar Ambientes|a magnifying glass over a floor of a room
+incomum|Agarrar Batendo|a clawed hand clamping tightly around a victim's wrist
+incomum|Armas Naturais|claws, a horn and fangs together
+incomum|Ataque Visual|a glowing eye shooting a beam
+incomum|Ataques Múltiplos|four clawed arms striking at once
+incomum|Atropelar|a charging bull trampling through a fence
+incomum|Bote|a pouncing panther in mid-air
+incomum|Cura Acelerada|a heart with a fast green healing pulse
+incomum|Engolir|a huge open maw about to swallow
+incomum|Enxame|a swarm of insects
+incomum|Faro|a nose with scent trails
+incomum|Imunidade a Magia|a magic star deflected by a shield
+incomum|Incorpóreo (ou etéreo)|a ghost drifting through a stone wall
+incomum|Levitação|a glowing orb floating above the ground
+incomum|Pairar|a hovering winged creature with a blur of wings
+incomum|Pisotear|a giant foot cracking the ground
+incomum|Presença Aterradora|a looming giant shadow with glowing eyes
+incomum|Redução de Dano|a shield covered in slash marks
+incomum|Regeneração|a severed claw regrowing new flesh
+incomum|Resistência a Elemento|a shield with four elemental symbols
+incomum|Resistência a Expulsão|a holy symbol repelled by a dark shield
+incomum|Resistência a Magia (RM)|a mirror deflecting a spell bolt
+incomum|Sentido Sísmico|ripples in the ground with a listening ear
+incomum|Visão no Escuro ou na Penumbra|a pair of glowing eyes in darkness
+incomum|Voo|a pair of great spread wings
+incomum|Vulnerabilidade a Dano|a cracked armor plate with a glowing weak spot

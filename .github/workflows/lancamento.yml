@@ -1,0 +1,29 @@
+# Cria o lançamento no GitHub quando uma etiqueta "v*" é enviada: testa, monta o pacote e anexa
+# dnd-concept-<versão>.zip e system.json (o Foundry baixa o manifesto de releases/latest/download/system.json).
+name: Lançamento
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  lancar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Conferir que a etiqueta é a versão do pacote
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: node scripts/release/montar-zip.mjs
+      - name: Publicar o lançamento
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/dnd-concept-*.zip release/system.json \
+            --title "DnD Concept ${GITHUB_REF_NAME#v}" \
+            --notes "Instalar no Foundry VTT 14.371 ou mais novo: Sistemas > Instalar Sistema > cole o endereço do manifesto: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/system.json"

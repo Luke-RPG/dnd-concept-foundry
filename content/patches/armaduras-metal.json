@@ -1,0 +1,20 @@
+{
+ "versao": 2,
+ "aviso": "Armaduras e escudos com metal (campo gear.metal). O nome do item COMECA com um destes (variantes magicas incluidas); qualquer outra armadura/escudo fica sem metal.",
+ "metal": [
+  "Corselete de Couro Batido",
+  "Brunea",
+  "Cota de Malha",
+  "Meia Armadura",
+  "Meia-Armadura",
+  "Peitoral de Aço",
+  "Cota de Talas",
+  "Loriga Segmentada",
+  "Armadura Completa de Batalha",
+  "Armadura Completa",
+  "Broquel",
+  "Escudo Leve",
+  "Escudo Pesado",
+  "Escudo Grande de Corpo"
+ ]
+}

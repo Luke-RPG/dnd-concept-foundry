@@ -1,0 +1,518 @@
+{
+  "format": "dnd-concept-item",
+  "formatVersion": 1,
+  "items": [
+    {
+      "name": "Guerreiro (R95 p.156)",
+      "system": {
+        "category": "class",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "classData": {
+          "skillPointsBase": 4,
+          "skillPointsAbility": "int",
+          "classSkills": "Adestrar Animais, Atletismo, Cavalgar, Intimidar",
+          "levels": {
+            "l1": {
+              "bba": 1,
+              "fortitude": 1,
+              "reflex": 0,
+              "will": 0,
+              "features": "Talento de Combate Adicional, Estilo de Luta"
+            },
+            "l2": {
+              "bba": 1,
+              "fortitude": 1,
+              "reflex": 0,
+              "will": 0,
+              "features": "Surto de Ataque 1/dia, Talento"
+            },
+            "l3": {
+              "bba": 1,
+              "fortitude": 1,
+              "reflex": 0,
+              "will": 0,
+              "features": "Treinamento com Armaduras"
+            },
+            "l4": {
+              "bba": 2,
+              "fortitude": 2,
+              "reflex": 1,
+              "will": 1,
+              "features": "Talento"
+            },
+            "l5": {
+              "bba": 2,
+              "fortitude": 2,
+              "reflex": 1,
+              "will": 1,
+              "features": "Talento de Combate Adicional"
+            },
+            "l6": {
+              "bba": 2,
+              "fortitude": 2,
+              "reflex": 1,
+              "will": 1,
+              "features": "Treinamento com Arma Predileta"
+            },
+            "l7": {
+              "bba": 3,
+              "fortitude": 3,
+              "reflex": 2,
+              "will": 2,
+              "features": "Indomável 1/dia, Talento"
+            },
+            "l8": {
+              "bba": 3,
+              "fortitude": 3,
+              "reflex": 2,
+              "will": 2,
+              "features": ""
+            },
+            "l9": {
+              "bba": 3,
+              "fortitude": 3,
+              "reflex": 2,
+              "will": 2,
+              "features": "Talento de Combate Adicional"
+            },
+            "l10": {
+              "bba": 4,
+              "fortitude": 4,
+              "reflex": 3,
+              "will": 3,
+              "features": "Contra-Atacar 1/dia"
+            },
+            "l11": {
+              "bba": 4,
+              "fortitude": 4,
+              "reflex": 3,
+              "will": 3,
+              "features": "Surto de Ataque 2/dia, Talento"
+            },
+            "l12": {
+              "bba": 4,
+              "fortitude": 4,
+              "reflex": 3,
+              "will": 3,
+              "features": ""
+            },
+            "l13": {
+              "bba": 5,
+              "fortitude": 5,
+              "reflex": 4,
+              "will": 4,
+              "features": "Talento de Combate Adicional"
+            },
+            "l14": {
+              "bba": 5,
+              "fortitude": 5,
+              "reflex": 4,
+              "will": 4,
+              "features": "Indomável 2/dia"
+            },
+            "l15": {
+              "bba": 5,
+              "fortitude": 5,
+              "reflex": 4,
+              "will": 4,
+              "features": "Contra-Atacar 2/dia"
+            },
+            "l16": {
+              "bba": 6,
+              "fortitude": 6,
+              "reflex": 5,
+              "will": 5,
+              "features": "Talento"
+            },
+            "l17": {
+              "bba": 6,
+              "fortitude": 6,
+              "reflex": 5,
+              "will": 5,
+              "features": "Talento de Combate Adicional"
+            },
+            "l18": {
+              "bba": 6,
+              "fortitude": 6,
+              "reflex": 5,
+              "will": 5,
+              "features": "Talento de Combate Adicional"
+            },
+            "l19": {
+              "bba": 8,
+              "fortitude": 8,
+              "reflex": 6,
+              "will": 6,
+              "features": ""
+            },
+            "l20": {
+              "bba": 8,
+              "fortitude": 8,
+              "reflex": 6,
+              "will": 6,
+              "features": "Talento de Combate Adicional"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ladino (R95 p.169)",
+      "system": {
+        "category": "class",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "classData": {
+          "skillPointsBase": 10,
+          "skillPointsAbility": "int",
+          "classSkills": "Acrobacia, Arte da Fuga, Atletismo, Atuação, Avaliação, Blefar, Disfarces, Falsificação, Furtividade, Furto, Investigação, Manipulação, Navegação, Obter Informação, Operar Mecanismos, Percepção, Usar Instrumentos Mágicos",
+          "levels": {
+            "l1": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 1,
+              "will": 0,
+              "features": "Ataque Furtivo 1d6, Proeza de Ladino"
+            },
+            "l2": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 1,
+              "will": 0,
+              "features": "Ataque Furtivo 1d6, Esquiva Sobrenatural, Encontrar Armadilhas"
+            },
+            "l3": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 1,
+              "will": 0,
+              "features": "Ataque Furtivo 2d6"
+            },
+            "l4": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 2,
+              "will": 1,
+              "features": "Ataque Furtivo 2d6, Esquiva Sobrenatural Aprimorada"
+            },
+            "l5": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 2,
+              "will": 1,
+              "features": "Ataque Furtivo 3d6, Proeza de Ladino"
+            },
+            "l6": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 2,
+              "will": 1,
+              "features": "Ataque Furtivo 3d6, Evasão, Ladinagem"
+            },
+            "l7": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 3,
+              "will": 2,
+              "features": "Ataque Furtivo 4d6"
+            },
+            "l8": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 3,
+              "will": 2,
+              "features": "Ataque Furtivo 4d6"
+            },
+            "l9": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 3,
+              "will": 2,
+              "features": "Ataque Furtivo 5d6, Proeza de Ladino"
+            },
+            "l10": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 4,
+              "will": 3,
+              "features": "Ataque Furtivo 5d6, Mente Escorregadia"
+            },
+            "l11": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 4,
+              "will": 3,
+              "features": "Ataque Furtivo 6d6"
+            },
+            "l12": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 4,
+              "will": 3,
+              "features": "Ataque Furtivo 6d6, Evasão Aprimorada"
+            },
+            "l13": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 5,
+              "will": 4,
+              "features": "Ataque Furtivo 7d6, Proeza de Ladino"
+            },
+            "l14": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 5,
+              "will": 4,
+              "features": "Ataque Furtivo 7d6"
+            },
+            "l15": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 5,
+              "will": 4,
+              "features": "Ataque Furtivo 8d6, Impostor"
+            },
+            "l16": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 6,
+              "will": 5,
+              "features": "Ataque Furtivo 8d6"
+            },
+            "l17": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 6,
+              "will": 5,
+              "features": "Ataque Furtivo 9d6, Proeza de Ladino"
+            },
+            "l18": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 6,
+              "will": 5,
+              "features": "Ataque Furtivo 9d6"
+            },
+            "l19": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 8,
+              "will": 6,
+              "features": "Ataque Furtivo 10d6, Elusivo"
+            },
+            "l20": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 8,
+              "will": 6,
+              "features": "Ataque Furtivo 10d6, Golpe de Mestre"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Mago (R95 p.179)",
+      "system": {
+        "category": "class",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "classData": {
+          "skillPointsBase": 5,
+          "skillPointsAbility": "int",
+          "classSkills": "Artes Mágicas, Conhecimento (Arcano), Conhecimento (Ciências), Conhecimento (Construção), Conhecimento (História), Conhecimento (Planos), Concentração, Linguística, Ofícios (Encadernação), Usar Instrumentos Mágicos",
+          "levels": {
+            "l1": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Idioma Adicional, Especialização; Magias por dia (0º/1º/…): 3/1"
+            },
+            "l2": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Magias por dia (0º/1º/…): 4/2"
+            },
+            "l3": {
+              "bba": 1,
+              "fortitude": 0,
+              "reflex": 0,
+              "will": 1,
+              "features": "Criar Pergaminhos; Magias por dia (0º/1º/…): 4/2/1"
+            },
+            "l4": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Magias por dia (0º/1º/…): 4/3/2"
+            },
+            "l5": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/3/2/1"
+            },
+            "l6": {
+              "bba": 2,
+              "fortitude": 1,
+              "reflex": 1,
+              "will": 2,
+              "features": "Magias por dia (0º/1º/…): 4/3/3/2"
+            },
+            "l7": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/3/2/1"
+            },
+            "l8": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/3/3/2"
+            },
+            "l9": {
+              "bba": 3,
+              "fortitude": 2,
+              "reflex": 2,
+              "will": 3,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/3/2/1"
+            },
+            "l10": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/3/3/2"
+            },
+            "l11": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/3/2/1"
+            },
+            "l12": {
+              "bba": 4,
+              "fortitude": 3,
+              "reflex": 3,
+              "will": 4,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/3/3/2"
+            },
+            "l13": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/4/4/3/2/1"
+            },
+            "l14": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/3/3/2"
+            },
+            "l15": {
+              "bba": 5,
+              "fortitude": 4,
+              "reflex": 4,
+              "will": 5,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/3/2/1"
+            },
+            "l16": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/3/3/2"
+            },
+            "l17": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/3/2/1"
+            },
+            "l18": {
+              "bba": 6,
+              "fortitude": 5,
+              "reflex": 5,
+              "will": 6,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/3/3/2"
+            },
+            "l19": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 6,
+              "will": 8,
+              "features": "Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/4/3/3"
+            },
+            "l20": {
+              "bba": 8,
+              "fortitude": 6,
+              "reflex": 6,
+              "will": 8,
+              "features": "Talento Metamágico Adicional; Magias por dia (0º/1º/…): 4/4/4/4/4/4/4/4/4/4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Humanoide (humano) (R95 p.16)",
+      "system": {
+        "category": "race",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "raceData": {
+          "talentBonus": 1
+        }
+      }
+    },
+    {
+      "name": "Humanoide (anão) (R95 p.16)",
+      "system": {
+        "category": "race",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "raceData": {
+          "con": 2,
+          "cha": -2
+        }
+      }
+    },
+    {
+      "name": "Humanoide (alto elfo) (R95 p.16)",
+      "system": {
+        "category": "race",
+        "quantity": null,
+        "description": "Transcrição de números e nomes de tabela do Livro do Jogador (R95). Conferir com o livro antes de usar. O texto das habilidades NÃO está aqui: use o livro.",
+        "notes": "",
+        "tags": "",
+        "raceData": {
+          "con": -2,
+          "int": 2
+        }
+      }
+    }
+  ]
+}

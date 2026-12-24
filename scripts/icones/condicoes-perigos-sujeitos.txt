@@ -1,0 +1,136 @@
+# tipo|Nome do desenho|sujeito em inglês  (condicao = estilo C, perigo = estilo A). Séries (Exausto I–VI, Medo I–IV, Trauma I–III) dividem 1 desenho: ver condicoes-perigos-series.json
+condicao|Agarrado|a human hand being gripped and held tight by a clawed grasp
+condicao|Atordoado|a head with stars and spirals circling around it
+condicao|Caído|a person lying fallen flat on the ground seen from the side
+condicao|Cansaço Corporal|a slumped shoulder bent under a heavy sack of stones
+condicao|Cego|a single open eye covered by a blindfold bandage
+condicao|Confuso|a head with a tangled knot of lines inside it
+condicao|Desajeitado|a boot tripping over its own loose shoelace
+condicao|Enfraquecido|a thin limp arm with drooping wasted muscle
+condicao|Enjoado|a pale green sick face about to vomit
+condicao|Estressado|a head with tense bulging veins and steam from the ears
+condicao|Estupefato|a frozen stone-like face with jaw dropped and blank white eyes
+condicao|Exaurido|a burnt-out candle stub with a thin wisp of smoke
+condicao|Exausto|a person bent over with hands on knees gasping for breath
+condicao|Fascinado|a hypnotic glowing spiral eye pulling the viewer in
+condicao|Fatigado|a yawning face with heavy half-closed eyes
+condicao|Fome/Sede|an empty bowl and an empty water cup
+condicao|Frustrado|a clenched fist with cracked knuckles
+condicao|Indefeso/Inconsciente|a limp body lying on its back with closed eyes and a dropped sword beside it
+condicao|Intempéries Ambientais|a storm cloud with lightning, rain and snowflakes over a hunched traveler
+condicao|Medo|a terrified face with wide eyes and open screaming mouth
+condicao|Paralisado|a standing human body frozen stiff with lightning-like paralysis lines
+condicao|Petrificado|a human figure turned into grey stone statue
+condicao|Privação do Sono|a bloodshot eye with dark heavy bags beneath it
+condicao|Sangrando|a bleeding wound with blood drops
+condicao|Surdo|an ear with a slash cutting through it
+condicao|Surpreso|a face with raised eyebrows and a startled round mouth with burst lines around it
+condicao|Trauma Emocional|a broken heart cracked in two with dark tears
+condicao|Trauma|a cracked head with a jagged scar across it
+condicao|Zonzo|a head with dizzy spiral eyes and a wobbling body outline
+perigo|Ardor Mental|a head with flames burning inside the skull
+perigo|Bile de Dragão|a vial of thick glowing orange dragon bile beside a dragon scale
+perigo|Calafrios Diabólicos|a shivering figure covered in frost with a small devil shadow behind it
+perigo|Cogumelo Listrado|a striped toadstool mushroom
+perigo|Dor Vermelha|a human torso with glowing red pain marks
+perigo|Enjôo Cegante|a face with milky blind eyes and swirling dizzy lines
+perigo|Erva-Mata Cavalo|a bundle of thick weed stalks with a horse skull
+perigo|Essência de Sombra|a small vial of swirling black shadow essence
+perigo|Febre Demoníaca|a sweating face with burning forehead and small red horns
+perigo|Febre Imunda|a sweating green sick face with flies buzzing around it
+perigo|Febre Risonha|a laughing sick face with green spots
+perigo|Folha de Beladona|a belladonna branch with shiny black berries and purple bell flowers
+perigo|Folha de Cicuta|a hemlock leaf with a small drop of poison
+perigo|Folha Furo-Furo|a leaf pierced with many small holes dripping green liquid
+perigo|Fungo Violeta|a cluster of violet fungus growths
+perigo|Gás de Enxofre|a cloud of yellow sulfur gas with a skull
+perigo|Grão de Alanda|a small heap of pale seed grains with a poison drop
+perigo|Grão de Arsênio|a spoon with a pinch of white powdery grains and a small skull
+perigo|Lágrima da Morte|a single black teardrop falling from a skull's eye socket
+perigo|Lepra|a hand with leprosy sores and bandages
+perigo|Lótus Negra|a black lotus flower with dark petals
+perigo|Musgo cor de Ferro|a patch of rusty iron-colored moss on a rock
+perigo|Névoa Insana|a swirling pale mist with a mad staring eye inside
+perigo|Óleo de Cobra Roxa|a flask of oil with a purple coiled snake
+perigo|Óleo mancha Verde|a flask of oil with a green stain spreading from it
+perigo|Perdição Pegajosa|a hand stuck in sticky black goo with long strings
+perigo|Peste Bubônica|a plague doctor beak mask
+perigo|Pneumonia|a pair of lungs with sickly fluid and a coughing breath
+perigo|Pó de Nitarita|a pile of glittering crystal powder
+perigo|Raiz Baixo-Cima|a twisted root plant with leaves pointing down and roots pointing up
+perigo|Raiz de Terra Nova|a knobbly pale root pulled from the earth with soil clumps
+perigo|Resfriado Grave|a sneezing red-nosed face with a high fever
+perigo|Resfriado Leve|a nose with a drip and a handkerchief
+perigo|Sono dos Reis|a golden crown resting on sleeping poppy flowers
+perigo|Tremores|a trembling hand with shake lines
+perigo|Tuberculose|a pair of lungs with blood splatter and a cough
+perigo|Vapor de Pesadelo|a purple vapor forming a screaming face
+perigo|Varíola|an arm covered in pustules
+perigo|Veneno de Aranha|a spider with a drop of venom on its fang
+perigo|Veneno de Bruxo|a small vial of dark potion with a witch hat
+perigo|Veneno de Centopéia|a centipede with many legs and a venom drop
+perigo|Veneno de Drow|a thin dart with dark-purple poison and a spider-web crest
+perigo|Veneno de Escorpião|a scorpion with raised stinger and venom drop
+perigo|Veneno de Rato|a rat with bared fangs and a venom droplet
+perigo|Veneno de Sapo|a poison frog dripping toxin
+runa|Absorção Cinética|a rune of kinetic absorption, a spiral drawing inward, glowing amber
+runa|Afiada|a rune of a razor edge, a thin sharp blade-like glyph, glowing silver
+runa|Agravante|a rune of worsening wounds, a jagged barbed glyph, glowing dark red
+runa|Alpha|a rune of first luck, a leading stroke with a small clover mark, glowing green-gold
+runa|Animado|a rune of a floating shield, a circle glyph with lift lines under it, glowing pale blue
+runa|Armazenar Magia|a rune of stored magic, a closed vessel glyph with a spark inside, glowing violet
+runa|Boa Confiança|a rune of allied trust, two linked arches, glowing warm gold
+runa|Brisas|a rune of breezes, wind swirl strokes, glowing light blue
+runa|Camuflagem|a rune of camouflage, a faint glyph fading into the stone, glowing pale grey-green
+runa|Cegante|a rune of blinding light, a starburst glyph, glowing dazzling white-yellow
+runa|Célere|a rune of swiftness, forward-leaning strokes, glowing cyan
+runa|Comandante|a rune of command, a crowned upright glyph, glowing royal purple
+runa|Congelante|a rune of frost, a snowflake-like glyph, glowing icy blue
+runa|Cura Canalizada|a rune of channeled healing, a plus-like crossing glyph, glowing green
+runa|Dançarina|a rune of a dancing floating blade, a curling glyph with a small sword shape, glowing magenta
+runa|Defensora|a rune of defense, a shield-like glyph, glowing steel blue
+runa|Deflexão de Flechas|a rune of arrow deflection, a glyph with a slanting deflecting bar, glowing blue-grey
+runa|Devolução|a rune of returning damage, an arrow looping back glyph, glowing orange
+runa|Disruptora|a rune of disrupting the undead, a broken skull-like glyph, glowing pale white-green
+runa|Empurrão|a rune of pushing force, a glyph with an arrow pushing outward, glowing teal
+runa|Energia Brilhante|a rune of radiant energy piercing armor, a spear of light glyph, glowing brilliant white
+runa|Espectral|a rune of ghostly touch, a wispy translucent glyph, glowing ghostly pale blue
+runa|Estrondosa|a rune of a thunderous blast, concentric ripples glyph, glowing electric blue-white
+runa|Explosão Congelante|a rune of frost explosion, a ring burst of ice shards around a glyph, glowing icy blue
+runa|Explosão Flamejante|a rune of fire explosion, a ring burst of flames around a glyph, glowing red-orange
+runa|Explosão Trovejante|a rune of lightning explosion, a ring burst of sparks around a glyph, glowing bright yellow
+runa|Flamejante|a rune of fire, a flame glyph, glowing red-orange
+runa|Fortificação|a rune of fortification, a solid square glyph, glowing amber
+runa|Impactante|a rune of heavy impact, a hammer-blow glyph, glowing deep orange
+runa|Malévola|a rune of necrotic decay, a sinister glyph, glowing purple
+runa|Refinação|a rune of refinement, a cross glyph with five small notches, glowing gold
+runa|Reflexão|a rune of reflection, a mirrored symmetrical glyph, glowing silver
+runa|Resistência a Energia|a rune of elemental resistance, a glyph with four small element marks around a ward, glowing green
+runa|Resistência a Magia|a rune of magic resistance, a ward circle glyph with a spell bolt bouncing off, glowing violet-white
+runa|Ruína|a rune of bane against a foe, a hunted-mark glyph with a crossed target, glowing blood red
+runa|Sagrada|a rune of holy radiance, a radiant glyph, glowing white-gold
+runa|Selvagem|a rune of wild nature, a glyph of antlers and a leaf, glowing forest green
+runa|Toque Espectral|a rune of ghostly protection, a hand-shaped wispy glyph, glowing pale cyan
+runa|Translúcida|a rune of translucency, a glass-like see-through glyph, glowing clear light blue
+runa|Trovejante|a rune of lightning, a lightning glyph, glowing bright yellow
+runa|Velocidade|a rune of speed, a glyph with motion strokes, glowing cyan
+runa|Vorpal|a rune of decapitation, a blade slash crossing the glyph, glowing crimson
+medieval|Caótico e Bom (CB) — Rebelde|a raised burning torch and a broken chain, a rebel's emblem
+medieval|Caótico e Mau (CM) — Destruidor|a burning broken tower with a cracked skull above the flames
+medieval|Caótico e Neutro (CN) — Espírito Livre|a free bird soaring with open wings above a swirl of wind
+medieval|Leal e Bom (LB) — Cruzado|a knight's shield with a white cross crossed with a sword
+medieval|Leal e Mau (LM) — Dominador|an iron gauntlet gripping a heavy chain and a spiked crown
+medieval|Leal e Neutro (LN) — Juiz|a judge's wooden gavel crossed with a rolled scroll of law and a balance scale
+medieval|Neutro (N) — Indeciso|a wooden signpost with arrows pointing in many directions at a crossroads
+medieval|Neutro e Bom (NB) — Benfeitor|an open generous hand offering a loaf of bread and a few coins
+medieval|Neutro e Mau (NM) — Malfeitor|a hooded thief's dagger above a bulging stolen coin purse
+medieval|Artista/Prestador de Serviço|a lute, a comedy mask and a paintbrush together
+medieval|Aventureiro|a travel backpack with a rolled bedroll, a lantern and a sheathed sword
+medieval|Clero|a bishop's mitre with a holy book and a lit candle
+medieval|Escravo|a pair of iron shackles with a short chain
+medieval|Lorde|a castle keep with a tall banner flying from its tower
+medieval|Militar|a soldier's helmet above two crossed swords and a round shield
+medieval|Miserável|an empty wooden begging bowl, a crutch and a patch of ragged cloth
+medieval|Monarca|a golden crown and a royal sceptre crossed on a velvet cushion
+medieval|Nobre|a noble heraldic shield with a rampant lion topped by a coronet
+medieval|Vassalo|two clasped hands swearing an oath over a sword laid on the ground

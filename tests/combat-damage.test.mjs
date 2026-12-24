@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';
+import {planDamageRolls as plan,resolveDamage as dmg,resolveMassiveSave as save,woundState,lifeState} from '../.local-tests/compiled/engine/combat/damage.js';
+const comp=(o={})=>({id:'c1',type:'slashing',category:'physical',weapon:{count:1,sides:8},extra:[],flat:0,...o});
+const def=(o={})=>({immune:[],vulnerable:[],rd:null,resist:[],percent:100,...o});
+const inp=(o={},t={})=>({components:[comp()],critMultiplier:1,brutal:false,attackerHp:{current:20,max:20,temp:[]},target:{hp:{current:30,max:30,temp:[]},size:'medium',con:10,staminaMax:5,flatExtra:0,defenses:def(),...t},rolls:{'c1:weapon':[5]},...o});
+test('F3-03-01 dano simples reduz PV, sem mínimo',()=>{const r=dmg(inp());assert.equal(r.final,5);assert.equal(r.hpAfter,25);assert.equal(dmg(inp({components:[comp({flat:-9})]})).final,0);});
+test('F3-03-02 crítico multiplica só o dado da arma, não os fixos nem extras',()=>{const i=inp({components:[comp({flat:3,extra:[{count:1,sides:6}]})],critMultiplier:2,rolls:{'c1:weapon':[3,4],'c1:extra0':[2]}});const p=plan(i);assert.deepEqual(p.requests.map(q=>[q.key,q.count,q.sides]),[['c1:weapon',2,8],['c1:extra0',1,6]]);assert.equal(dmg(i).final,3+4+2+3);});
+test('F3-03-03 brutal soma 1 dado puro da arma; arma de 2 dados soma 1 só',()=>{const i=inp({components:[comp({weapon:{count:2,sides:6},flat:4})],brutal:true,rolls:{'c1:weapon':[2,3,6]}});assert.equal(plan(i).requests[0].count,3);assert.equal(dmg(i).final,2+3+6+4);});
+test('F3-03-04 brutal e crítico confirmado não coexistem',()=>assert.equal(dmg(inp({brutal:true,critMultiplier:2,rolls:{'c1:weapon':[1,1,1]}})).status,'invalid'));
+test('F3-03-05 imunidade zera, vulnerabilidade dobra, antes da redução',()=>{const t={immune:['fire'],vulnerable:['slashing']};const i=inp({components:[comp(),comp({id:'c2',type:'fire',category:'elemental',weapon:{count:1,sides:6},flat:0})],rolls:{'c1:weapon':[4],'c2:weapon':[6]}},{defenses:def(t)});const r=dmg(i);assert.deepEqual(r.breakdown.map(b=>b.afterReduction),[8,0]);});
+test('F3-03-06 RD reduz só físico, uma vez por golpe, e respeita a exceção',()=>{const i=inp({components:[comp({flat:10}),comp({id:'c2',type:'piercing',weapon:{count:1,sides:4},flat:0})],rolls:{'c1:weapon':[5],'c2:weapon':[3]}},{defenses:def({rd:{amount:10,except:'piercing'}})});const r=dmg(i);assert.deepEqual(r.breakdown.map(b=>b.afterReduction),[5,3]);});
+test('F3-03-07 RD x/- consome ao longo dos componentes físicos',()=>{const i=inp({components:[comp({weapon:{count:1,sides:6}}),comp({id:'c2',type:'bludgeoning',weapon:{count:1,sides:6}})],rolls:{'c1:weapon':[3],'c2:weapon':[6]}},{defenses:def({rd:{amount:5,except:null}})});const r=dmg(i);assert.equal(r.total,4);});
+test('F3-03-08 RD nunca zera o golpe físico: mínimo 1',()=>{const r=dmg(inp({},{defenses:def({rd:{amount:50,except:null}})}));assert.equal(r.final,1);assert.equal(r.rdMinimumApplied,true);});
+test('F3-03-09 mínimo da RD não vale para dano inicial zero',()=>{const r=dmg(inp({components:[comp({flat:-20})]},{defenses:def({rd:{amount:5,except:null}})}));assert.equal(r.final,0);assert.equal(r.rdMinimumApplied,false);});
+test('F3-03-10 resistência elemental pode zerar e não afeta físico',()=>{const i=inp({components:[comp({type:'fire',category:'elemental'})],rolls:{'c1:weapon':[5]}},{defenses:def({resist:[{type:'fire',amount:10}]})});assert.equal(dmg(i).final,0);});
+test('F3-03-11 percentual global arredonda para baixo',()=>{const r=dmg(inp({rolls:{'c1:weapon':[7]}},{defenses:def({percent:50})}));assert.equal(r.final,3);});
+test('F3-03-12 PV temporário: menor fonte primeiro; excedente vai ao PV real',()=>{const r=dmg(inp({rolls:{'c1:weapon':[8]}},{hp:{current:30,max:30,temp:[{sourceId:'b',amount:5},{sourceId:'a',amount:2}]}}));assert.equal(r.absorbedByTemp,7);assert.equal(r.enteredReal,1);assert.equal(r.hpAfter,29);assert.deepEqual(r.tempAfter,[]);});
+test('F3-03-13 temporário parcialmente gasto fica com o resto',()=>{const r=dmg(inp({rolls:{'c1:weapon':[3]}},{hp:{current:30,max:30,temp:[{sourceId:'a',amount:5}]}}));assert.deepEqual(r.tempAfter,[{sourceId:'a',amount:2}]);assert.equal(r.hpAfter,30);});
+test('F3-03-14 estados de ferimento (≤50/30/10%, arredonda para baixo)',()=>{assert.equal(woundState(15,30),'bruised');assert.equal(woundState(16,30),'none');assert.equal(woundState(9,30),'wounded');assert.equal(woundState(3,30),'grave');assert.equal(woundState(7,15),'bruised');assert.equal(woundState(8,15),'none');});
+test('F3-03-15 alvo ferido recebe dados extras cumulativos ANTES das mitigações',()=>{const t={hp:{current:9,max:30,temp:[]},defenses:def({rd:{amount:4,except:null}})};const i=inp({rolls:{'c1:weapon':[5],'target-extra:d4':[3],'target-extra:d8':[6]}},t);const p=plan(i);assert.deepEqual(p.requests.map(q=>q.key),['c1:weapon','target-extra:d4','target-extra:d8']);const r=dmg(i);assert.equal(r.breakdown[0].caused,14);assert.equal(r.total,10);});
+test('F3-03-16 atacante ferido causa menos dano (substitui, não soma)',()=>{const i=inp({attackerHp:{current:9,max:30,temp:[]},rolls:{'c1:weapon':[5],'attacker-penalty':[3]}});assert.equal(plan(i).requests.at(-1).sides,4);assert.equal(dmg(i).final,2);});
+test('F3-03-17 dado extra do alvo segue o tipo do componente principal (imune zera tudo)',()=>{const t={hp:{current:3,max:30,temp:[]},defenses:def({immune:['slashing']})};assert.equal(dmg(inp({rolls:{'c1:weapon':[5],'target-extra:d4':[2],'target-extra:d8':[2],'target-extra:d12':[2]}},t)).final,0);});
+test('F3-03-18 PV 0/negativos e morte em -(10+estamina máxima)',()=>{assert.equal(lifeState(1,5),'alive');assert.equal(lifeState(0,5),'incapacitated');assert.equal(lifeState(-1,5),'dying');assert.equal(lifeState(-14,5),'dying');assert.equal(lifeState(-15,5),'dead');});
+test('F3-03-19 dano maciço: só PV real, golpe físico; limiar = base do tamanho + CON',()=>{const big=inp({components:[comp({flat:100})]},{hp:{current:200,max:200,temp:[]}});const r=dmg(big);assert.equal(r.massive.triggered,true);assert.equal(r.massive.threshold,60);assert.equal(r.massive.cd,13+Math.floor(r.enteredReal/4));});
+test('F3-03-20 dano maciço não ativa se absorvido por PV temporário abaixo do limiar',()=>{const r=dmg(inp({components:[comp({flat:100})]},{hp:{current:200,max:200,temp:[{sourceId:'a',amount:60}]}}));assert.equal(r.enteredReal,45);assert.equal(r.massive.triggered,false);});
+test('F3-03-21 dano maciço: imunes (imenso/colossal), não físico e golpe que já mata',()=>{const h={hp:{current:500,max:500,temp:[]}};assert.equal(dmg(inp({components:[comp({flat:200})]},{...h,size:'immense'})).massive.triggered,false);assert.equal(dmg(inp({components:[comp({flat:200,type:'fire',category:'elemental'})]},h)).massive.triggered,false);assert.equal(dmg(inp({components:[comp({flat:100})]},{hp:{current:10,max:10,temp:[]},staminaMax:0})).massive.triggered,false);});
+test('F3-03-22 dano maciço vem depois da redução (RD derruba abaixo do limiar)',()=>{const t={hp:{current:200,max:200,temp:[]},defenses:def({rd:{amount:30,except:null}})};assert.equal(dmg(inp({components:[comp({flat:70})]},t)).massive.triggered,false);});
+test('F3-03-23 tamanhos pequeno/grande/enorme',()=>{for(const [s,b] of [['small',30],['large',60],['huge',90]]){const r=dmg(inp({components:[comp({flat:300})]},{hp:{current:900,max:900,temp:[]},size:s,con:4}));assert.equal(r.massive.threshold,b+4);}});
+test('F3-03-24 teste de Fortitude do maciço: 1 falha, 20 passa, resto compara CD',()=>{assert.equal(save({natural:1,bonus:99,cd:15}).survived,false);assert.equal(save({natural:20,bonus:-99,cd:99}).survived,true);assert.equal(save({natural:10,bonus:5,cd:15}).survived,true);assert.equal(save({natural:9,bonus:5,cd:15}).survived,false);});
+test('F3-03-25 rolagens: contagem, faixa do dado e chaves extras são validadas',()=>{assert.equal(dmg(inp({rolls:{'c1:weapon':[9]}})).status,'invalid');assert.equal(dmg(inp({rolls:{'c1:weapon':[5,5]}})).status,'invalid');assert.equal(dmg(inp({rolls:{'c1:weapon':[5],x:[1]}})).status,'invalid');assert.equal(dmg(inp({rolls:{}})).status,'invalid');});
+test('F3-03-26 entradas malformadas e componentes duplicados',()=>{for(const b of [null,{},inp({components:[]}),inp({components:[comp(),comp()]}),inp({critMultiplier:0}),inp({components:[comp({category:'x'})]}),inp({},{size:'tiny'}),inp({},{defenses:def({percent:101})})])assert.equal(dmg(b).status,'invalid');});
+test('F3-03-27 entrada preservada e resultado determinístico',()=>{const i=inp();const b=structuredClone(i);const a=dmg(i);assert.deepEqual(i,b);assert.deepEqual(a,dmg(i));});
+test('dano de dois tipos conta uma vez: fraqueza nos dois dobra uma só vez; fraqueza+resistência = normal; imune aos dois = 0',()=>{
+  const dual=(t)=>inp({components:[comp({type:'fogo:radiante',category:'elemental',weapon:{count:1,sides:10}})],rolls:{'c1:weapon':[10]}},{defenses:def(t)});
+  assert.equal(dmg(dual({})).final,10);
+  assert.equal(dmg(dual({vulnerable:['fogo','radiante']})).final,20);
+  assert.equal(dmg(dual({vulnerable:['fogo']})).final,20);
+  assert.equal(dmg(dual({vulnerable:['fogo'],resist:[{type:'radiante',amount:5}]})).final,10);
+  assert.equal(dmg(dual({vulnerable:['fogo'],immune:['radiante']})).final,10);
+  assert.equal(dmg(dual({resist:[{type:'fogo',amount:3},{type:'radiante',amount:5}]})).final,5);
+  assert.equal(dmg(dual({resist:[{type:'fogo',amount:3}]})).final,7);
+  assert.equal(dmg(dual({immune:['fogo','radiante']})).final,0);
+  assert.equal(dmg(dual({immune:['fogo']})).final,10);
+});
+test('várias RD: em cada golpe vale só a que mais corta (não soma)',()=>{
+  const hit=(type,flat,rdAlt)=>dmg(inp({components:[comp({type,flat,weapon:null})],rolls:{}},{defenses:def({rd:{amount:5,except:'slashing'},rdAlt})}));
+  assert.equal(hit('slashing',10,[{amount:3,except:null}]).final,7,'cortante: a de 5/cortante não vale; 3/- corta 3');
+  assert.equal(hit('piercing',10,[{amount:3,except:null}]).final,5,'perfurante: 5/cortante corta 5 (maior)');
+  assert.equal(hit('piercing',10,[{amount:8,except:'magico'}]).final,2,'perfurante: 8/mágico corta mais que 5');
+  assert.equal(hit('slashing',2,[{amount:3,except:null}]).final,1,'mínimo de 1 continua valendo');
+});
+test('ACH-203 tamanho Imenso da ficha («gargantuan») é aceito e imune a dano maciço, como o Colossal',()=>{
+  const h={hp:{current:500,max:500,temp:[]}};
+  for(const size of ['gargantuan','colossal','immense']){const r=dmg(inp({components:[comp({flat:200})]},{...h,size}));assert.notEqual(r.status,'invalid',size);assert.equal(r.massive.triggered,false,size);}});
+test('ACH-603 Explosão: +1d10 por multiplicador de crítico (×2=2d10, ×3=3d10, ×4=4d10); sem crítico não rola',()=>{
+  const ex=[{count:1,sides:10,critOnly:true,critPerMult:true}];
+  const reqs=m=>plan(inp({components:[comp({extra:ex})],critMultiplier:m})).requests.find(r=>r.key==='c1:extra0');
+  assert.equal(reqs(1),undefined);
+  assert.equal(reqs(2).count,2);assert.equal(reqs(3).count,3);assert.equal(reqs(4).count,4);
+  // sem «critPerMult» o dado extra de crítico continua fixo
+  assert.equal(plan(inp({components:[comp({extra:[{count:2,sides:10,critOnly:true}]})],critMultiplier:3})).requests.find(r=>r.key==="c1:extra0").count,2);});
