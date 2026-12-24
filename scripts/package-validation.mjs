@@ -70,9 +70,11 @@ export function validatePackage(root, version = JSON.parse(readFileSync(new URL(
   assert.deepEqual(manifest.compatibility, { minimum: "14.371", verified: "14.371" });
   assert.deepEqual(manifest.esmodules, ["scripts/dnd-concept.js"]);
   assert.deepEqual(manifest.styles, ["styles/dnd-concept.css"]);
-  assert.deepEqual(manifest.languages, [{
-    lang: "pt-BR", name: "Português (Brasil)", path: "lang/pt-BR.json"
-  }]);
+  // O sistema só tem textos em português; o mesmo arquivo também é declarado como "en" (o idioma de reserva do Foundry), senão quem usa o Foundry em outro idioma vê só as chaves (DNDCONCEPT.HP...).
+  assert.deepEqual(manifest.languages, [
+    { lang: "pt-BR", name: "Português (Brasil)", path: "lang/pt-BR.json" },
+    { lang: "en", name: "Português (Brasil) — padrão para qualquer idioma", path: "lang/pt-BR.json" }
+  ]);
   assert.deepEqual(manifest.documentTypes, { Actor: { character: {}, creature: {} }, Item: { basic: {} } });
   // Sem compêndios no pacote, o manifesto deve listar nenhum; com eles, os dois (cada um com CURRENT e ao menos um .ldb/.log).
   if (packFiles.length === 0) assert.deepEqual(manifest.packs, []);

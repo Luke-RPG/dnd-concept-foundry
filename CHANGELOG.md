@@ -1,3 +1,8 @@
+## 1.0.1 — textos em qualquer idioma do Foundry
+
+- **Correção:** quem usava o Foundry em outro idioma (inglês, por exemplo) via só as chaves de texto na ficha (`DNDCONCEPT.HP`, `TYPES.Actor.character`…), porque o sistema só declarava o português. O arquivo de textos agora também é declarado como idioma padrão (`en`), então o sistema aparece em português em qualquer idioma do Foundry.
+- Quem já tinha importado o catálogo numa versão anterior continua com os itens daquela versão (o «Importar catálogo» só traz o que ainda não existe no mundo).
+
 ## 1.0.0 — lançamento oficial
 
 - **Habilidades raciais com descrição:** em 24 raças (41 habilidades) a lista «Habilidades raciais» mostrava só o nome. Agora cada uma traz a primeira frase da descrição da habilidade, como as demais já tinham, na ficha completa da raça e na aba lateral «Navegar — raças». Raças: Camazotz, Centauro, Cybrius, Desalmado, Etergênito, Eterno, Fauno, Githyanki, Golias, Kenku, Kor, Leonino, Meio-Gigante, Meio-Orc, Mokolé, Nezumi, Nukuri, Orochi, Pandarem, Rinokh, Sélvio, Thrall, Vedalkeano e Wukong. O texto completo continua na ficha de cada habilidade (clique no nome).
