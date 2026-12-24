@@ -1,3 +1,8 @@
+## 1.0.0 — lançamento oficial
+
+- **Habilidades raciais com descrição:** em 24 raças (41 habilidades) a lista «Habilidades raciais» mostrava só o nome. Agora cada uma traz a primeira frase da descrição da habilidade, como as demais já tinham, na ficha completa da raça e na aba lateral «Navegar — raças». Raças: Camazotz, Centauro, Cybrius, Desalmado, Etergênito, Eterno, Fauno, Githyanki, Golias, Kenku, Kor, Leonino, Meio-Gigante, Meio-Orc, Mokolé, Nezumi, Nukuri, Orochi, Pandarem, Rinokh, Sélvio, Thrall, Vedalkeano e Wukong. O texto completo continua na ficha de cada habilidade (clique no nome).
+- Catálogo dos compêndios refeito com essa correção.
+
 ## 0.90.0 — primeira versão pública
 
 - **Instalação por URL do manifesto** (GitHub): `system.json` ganhou `url`, `manifest`, `download`, `license`, `readme`, `bugs` e `changelog`; compatibilidade mínima 14.371 (sem máximo).

@@ -1,6 +1,6 @@
 {
   "name": "dnd-concept",
-  "version": "0.90.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.22.3 <23", "npm": ">=10.9.8 <11" },
