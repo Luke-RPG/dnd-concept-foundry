@@ -6,6 +6,7 @@
  */
 import { normalizeTag } from "../combat/item-rules.js";
 import { SPELL_FX_TABLE } from "../../data/spell-fx-table.js";
+import { SENSE_SPELL_FX } from "../../data/sense-table.js";
 export interface SpellRule {
   readonly effects?: string;
   readonly element?: boolean;
@@ -223,6 +224,8 @@ const RAW: Readonly<Record<string, SpellRule>> = {
 };
 const MERGED: Record<string, SpellRule> = { ...RAW };
 for (const [name, effects] of Object.entries(SPELL_FX_TABLE)) { const cur = MERGED[name]; if (!cur) MERGED[name] = { effects }; else if (!cur.effects && !cur.manual) MERGED[name] = { ...cur, effects }; }
+// 28/12: magias que dão sentido ganham um marcador de efeito (estado) para existirem como efeito ativo na ficha
+for (const [name, line] of Object.entries(SENSE_SPELL_FX)) { const cur = MERGED[name]; MERGED[name] = { ...(cur ?? {}), effects: cur?.effects ? `${cur.effects}\n${line}` : line }; }
 export const SPELL_RULES: Readonly<Record<string, SpellRule>> = Object.freeze(Object.fromEntries(Object.entries(MERGED).map(([n, r]) => [normalizeTag(n), r])));
 export const ruleOf = (normalizedName: string): SpellRule | null => Object.hasOwn(SPELL_RULES, normalizedName) ? SPELL_RULES[normalizedName]! : null;
 export function healFormula(h: HealRule, level: number, wisMod: number, wisScore = 0): string {

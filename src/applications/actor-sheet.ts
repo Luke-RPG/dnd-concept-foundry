@@ -11,7 +11,7 @@ import { rollHitDie, editLevel, longRest, hitDieInfo } from "../foundry/hit-die.
 import { openStaminaSpend } from "../foundry/stamina-spend.js";
 import { forceStateOf, levelUp, seedBookSkills, restFully, forceSkill } from "../foundry/progression.js";
 import { NO_PROGRESSION, type ProgressionInfo } from "../engine/progression/derive.js";
-import { effectiveBonuses } from "../engine/progression/subtypes.js";
+import { effectiveBonuses, subtypeBonusesOf } from "../engine/progression/subtypes.js";
 import { featKindOf, featSlotsOf } from "../foundry/feat-slots.js";
 import { assignFeats, featKindOfGroup, talentSlotsUpTo } from "../engine/progression/talent-slots.js";
 import { grantTotals, featuresUpTo, classSkillKeys, extraAttacksAt, skillKey, type ClassData } from "../engine/progression/class-table.js";
@@ -19,6 +19,7 @@ import { auditSkills, ineptPenaltyFor, skillGroupOf, FORCE_SAVE, FORCE_STATUS } 
 import { rollActorCheck } from "../foundry/roll-adapter.js";
 import { applyCondition, poolsFor, reloadUses, spendPool, useItem, usesFor } from "../foundry/item-use.js";
 import { itemAuto } from "../engine/items/automation.js";
+import { injectHudButtons, toggleHudFlag } from "../foundry/hud-list.js";
 import { castSpell, editSlots, recoverSlots, concentrationCheck, endActiveSpell, endSpellEffect, spellSheetData } from "../foundry/spell-runtime.js";
 import type { CheckDescriptor } from "../engine/checks.js";
 import type { AbilityId, SkillData } from "../data/contracts.js";
@@ -49,6 +50,7 @@ import { activeStances, toggleStance } from "../foundry/stances.js";
 import { PROVOKING } from "../engine/combat/opportunity.js";
 import { announceProvocation } from "../foundry/opportunity.js";
 import { poisonWeaponDialog } from "../foundry/hazards.js";
+import { effectiveHands } from "../engine/combat/weapon-grip.js";
 import { effectsFor } from "../engine/effects/item-effects.js";
 import { stackModifiers } from "../engine/rolls/modifiers.js";
 import { catalogSkill } from "../engine/progression/skills.js";
@@ -156,6 +158,7 @@ export class ConceptActorSheet extends BaseSheet {
   }
   protected override async _onRender(context: Record<string, unknown>, options: Record<string, unknown>): Promise<void> {
     await super._onRender(context, options);
+    injectHudButtons(this.element, this.actor);   // 28/12: botão «enviar para a HUD» em habilidades, magias e itens
     if (!this.#saving) this.#state.bind(this.element, () => this.isEditable);
     else lockWhileSaving(this.element);
     bindDetailPanes(this.element, this.#detailSelected);
@@ -220,7 +223,7 @@ export class ConceptActorSheet extends BaseSheet {
     const derived = this.actor.system.derived;
     const prog = progressionContext(this.actor, saved, derived);
     const usesMap = usesFor(this.actor);
-    const items = this.actor.items.contents.map(item => { const auto = itemAuto(item as never), us = usesMap.get(item.id) ?? null; return ({ usable: !!(auto?.use || auto?.uses || us), activatable: !!(auto?.uses || us), usesText: us ? (us.max === null ? "?" : `${us.left}/${us.max}`) + " " + game.i18n.localize("DNDCONCEPT.ItemUse.Per." + us.per) : "", usesEmpty: us?.left === 0, hasUses: !!us, id: item.id, name: itemDisplayName(item as never), baseName: item.name, img: item.img, quantity: item.system.quantity ?? 1, category: item.system.category, isWeapon: item.system.weapon.enabled, circle: item.system.spellData?.circle ?? 0, descText: String(item.system.description ?? "").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, 6000),
+    const items = this.actor.items.contents.map(item => { const auto = itemAuto(item as never), us = usesMap.get(item.id) ?? null; return ({ usable: !!(auto?.use || auto?.uses || us), activatable: !!(auto?.uses || us), usesText: us ? (us.max === null ? "?" : `${us.left}/${us.max}`) + " " + game.i18n.localize("DNDCONCEPT.ItemUse.Per." + us.per) : "", usesEmpty: us?.left === 0, hasUses: !!us, id: item.id, name: itemDisplayName(item as never), baseName: item.name, img: item.img, quantity: item.system.quantity ?? 1, category: item.system.category, isWeapon: item.system.weapon.enabled, twoHands: effectiveHands(item.system.weapon.grip, item.system.gear?.handed) === "two", weaponLarge: item.system.weapon.size === "large", circle: item.system.spellData?.circle ?? 0, descText: String(item.system.description ?? "").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, 6000),
       asksChoice: (item.system.category === "feature" || item.system.category === "feat" || item.system.category === "equipment") && needsChoice(item.system.choices ?? ""), choicePending: needsChoice(item.system.choices ?? "") && currentChoice(item as never) === null,
       gearKind: item.system.gear?.kind ?? "", bodySlot: item.system.gear?.bodySlot ?? "", equippable: ["armor", "shield"].includes(item.system.gear?.kind ?? "") || (item.system.gear?.kind === "accessory" && (!!auto?.effects || !!item.system.gear?.bodySlot)), equipped: (item.system as unknown as { passive?: { active?: string } }).passive?.active === "on", enhancement: item.system.gear?.enhancement ?? 0, weight: item.system.weight, weightText: item.system.weight === null ? "—" : `${kgText((item.system.weight ?? 0) * (item.system.quantity ?? 1))} kg`, tagsText: [item.system.gear?.group, item.system.gear?.material, item.system.gear?.enhancement ? `+${item.system.gear.enhancement}` : "", item.system.tags].filter(Boolean).join(" · "), search: `${item.name} ${item.system.tags}`.toLowerCase(),
       damageText: item.system.weapon.enabled ? `${item.system.weapon.count}d${item.system.weapon.sides}${item.system.weapon.flat ? (item.system.weapon.flat > 0 ? "+" : "−") + Math.abs(item.system.weapon.flat) : ""} ${item.system.weapon.damageType}`.trim() : "" }); });
@@ -268,7 +271,7 @@ export class ConceptActorSheet extends BaseSheet {
     const slotItems = this.actor.items.contents.map(item => ({ id: item.id, name: itemDisplayName(item as never), img: item.img, category: item.system.category }));
     const classItem = slotItems.find(i => i.category === "class") ?? null, raceItems = slotItems.filter(i => i.category === "race");
     // ADR-076: subtipos (vários, bônus somam), antecedente e idiomas como itens da ficha
-    const subtypeItems = this.actor.items.contents.filter(i => i.system.category === "subtype").map(i => ({ id: i.id, name: i.name, img: i.img, benefits: benefitsText((i.system as unknown as { raceData?: never }).raceData), fromRace: !!(i as unknown as { getFlag(s: string, k: string): unknown }).getFlag("dnd-concept", "subtypeFrom") }));
+    const subtypeItems = this.actor.items.contents.filter(i => i.system.category === "subtype").map(i => ({ id: i.id, name: i.name, img: i.img, benefits: benefitsText(subtypeBonusesOf(i.name, (i.system as unknown as { raceData?: never }).raceData)), fromRace: !!(i as unknown as { getFlag(s: string, k: string): unknown }).getFlag("dnd-concept", "subtypeFrom") }));
     const bgDoc = this.actor.items.contents.find(i => i.system.category === "background"), backgroundItem = bgDoc ? { id: bgDoc.id, name: bgDoc.name, img: bgDoc.img } : null;
     const slotOf = (cat: string) => { const d = this.actor.items.contents.find(i => i.system.category === cat); return d ? { id: d.id, name: d.name, img: d.img } : null; }, deityItem = slotOf("deity"), socialItem = slotOf("social");
     const langs = languageStatus(this.actor as never), languageChips = (this.actor.system.traits?.languages ?? []).map(l => ({ name: l.name }));
@@ -463,6 +466,7 @@ export class ConceptActorSheet extends BaseSheet {
       } else if (action === "editLevel") { await editLevel(this.actor as never);
       } else if (action === "forceSkill") { await forceSkill(this.actor as unknown as never, target.dataset.rowId ?? "");
       } else if (action === "castSpell") { await castSpell(this.actor, target.dataset.itemId ?? "", target.dataset.entryId ?? "");
+      } else if (action === "toggleHud") { await toggleHudFlag(this.actor, target.dataset.itemId ?? "");
       } else if (action === "itemToChat") { await sendItemToChat(this.actor.items.get(target.dataset.itemId ?? ""));
       } else if (action === "browseItems") { await browseItems(this.actor, (target.dataset.kind ?? "") as BrowseKind, target.dataset.slotKind);
       } else if (action === "openPreparation") { await openPreparation(this.actor as never);
@@ -485,6 +489,8 @@ export class ConceptActorSheet extends BaseSheet {
       } else if (action === "chooseOption") {
         const it = this.actor.items.get(target.dataset.itemId ?? ""); if (it) await chooseOption(it as never);
       } else if (action === "provoke") { if (!(await announceProvocation(this.actor as never, target.dataset.provoke ?? ""))) ui.notifications.info(game.i18n.format("DNDCONCEPT.Opportunity.NoOne", { name: this.actor.name }));
+      } else if (action === "toggleGrip" || action === "toggleWeaponSize") {
+        const it = this.actor.items.get(target.dataset.itemId ?? ""); if (it) { const w = it.system.weapon; await it.update(action === "toggleGrip" ? { "system.weapon.grip": effectiveHands(w.grip, it.system.gear?.handed) === "two" ? "one" : "two" } : { "system.weapon.size": w.size === "large" ? "medium" : "large" }); }
       } else if (action === "poisonWeapon") { await poisonWeaponDialog(this.actor as never, target.dataset.itemId ?? "");
       } else if (action === "toggleStance") { await toggleStance(this.actor as never, (target.dataset.stance ?? "") as never);
       } else if (action === "toggleSituation") {

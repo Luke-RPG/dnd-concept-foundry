@@ -39,6 +39,9 @@ export interface PassiveSource {
   readonly bonusType: BonusTypeId | null; readonly value: number; readonly status: "applied" | "inactive" | "ignored"; readonly reason?: "item-off" | "bad-value" | "bad-type";
 }
 export interface PassiveBatch { readonly entries: readonly unknown[]; readonly sources: readonly PassiveSource[] }
+/** CA de toque = 10 + Des + tamanho + deflexão + sorte (R95 p.13): bônus de deflexão e de sorte da CA valem também na CA de toque. */
+const TOUCH_TYPES: ReadonlySet<string> = new Set(["deflection", "luck"]);
+const selectorsFor = (selector: string, bonusType: string): string[] => selector === "ac" && TOUCH_TYPES.has(bonusType) ? ["ac", "touchAC"] : [selector];
 const safeId = (s: string) => /^[A-Za-z0-9][A-Za-z0-9._:-]{0,100}$/.test(s);
 
 /** `subjectId` = id estável do ator (ex.: o id do Actor). Itens com id fora do padrão são ignorados. */
@@ -64,10 +67,12 @@ export function passiveBatch(subjectId: string, items: readonly PassiveItem[]): 
       if (!Number.isSafeInteger(s.value) || s.value < 1) { sources.push({ ...base, bonusType: null, status: "ignored", reason: "bad-value" }); continue; }
       if (!isBonusTypeId(s.bonusType)) { sources.push({ ...base, bonusType: null, status: "ignored", reason: "bad-type" }); continue; }
       const phase = "stat" as const;
-      entries.push({
-        contribution: { id: `${item.id}.${slot}`, definitionId: item.id, instanceId: item.id, ruleId: slot, label: item.name.slice(0, 200) || item.id, selector: s.stat, phase, value: s.value,
+      // Se o item já tem um bônus próprio na CA de toque do mesmo tipo e valor, não repete (fichas feitas à mão antes desta regra).
+      const passive = item.passive, hasOwnTouch = PASSIVE_SLOTS.some(o => o !== slot && passive[o]?.stat === "touchAC" && passive[o]?.bonusType === s.bonusType && passive[o]?.value === s.value);
+      for (const selector of hasOwnTouch ? [s.stat] : selectorsFor(s.stat, s.bonusType)) entries.push({
+        contribution: { id: `${item.id}.${slot}` + (selector !== s.stat ? ":touch" : ""), definitionId: item.id, instanceId: item.id, ruleId: slot, label: item.name.slice(0, 200) || item.id, selector, phase, value: s.value,
           bonusType: s.bonusType, activation: active ? { state: "active" } : { state: "inactive", reason: "Item desligado" }, policy: { mode: "default" }, reference: { kind: "homebrew", contentId: item.id } },
-        context: { phase, selector: s.stat, subjectId, facts: {} }, partition: "separate" });
+        context: { phase, selector, subjectId, facts: {} }, partition: "separate" });
       sources.push({ ...base, bonusType: s.bonusType, status: active ? "applied" : "inactive", ...(active ? {} : { reason: "item-off" as const }) });
     }
   }
@@ -111,8 +116,8 @@ export function situationBatch(subjectId: string, effects: readonly { id: string
   const entries: unknown[] = [], sources: PassiveSource[] = [];
   for (const e of effects) {
     if (!isBonusTypeId(e.bonusType) || !Number.isSafeInteger(e.value) || e.value < 1) continue;
-    // O livro põe bônus de sorte também na CA de toque (R95 p.13); os demais tipos não entram nela.
-    for (const selector of e.bonusType === "luck" ? ["ac", "touchAC"] : ["ac"]) {
+    // O livro põe bônus de deflexão e de sorte também na CA de toque (R95 p.13); os demais tipos não entram nela.
+    for (const selector of selectorsFor("ac", e.bonusType)) {
       const phase = "stat" as const, id = "situation:" + e.id + (selector === "ac" ? "" : ":touch");
       entries.push({
       contribution: { id, definitionId: id, instanceId: id, ruleId: "situation", label: e.label.slice(0, 200), selector, phase, value: e.value, bonusType: e.bonusType,
@@ -133,10 +138,10 @@ export function selectorBatch(subjectId: string, effects: readonly { id: string;
     const bonusType = e.bonusType === "" ? "circumstance" : e.bonusType;
     if (!isBonusTypeId(bonusType) || !Number.isSafeInteger(e.value) || e.value === 0 || !safeId(e.id)) continue;
     const phase = "stat" as const;
-    entries.push({
-      contribution: { id: e.id, definitionId: e.id, instanceId: e.id, ruleId: "effect", label: e.label.slice(0, 200), selector: e.selector, phase, value: e.value, bonusType,
+    for (const selector of selectorsFor(e.selector, bonusType)) entries.push({
+      contribution: { id: e.id + (selector !== e.selector ? ":touch" : ""), definitionId: e.id, instanceId: e.id, ruleId: "effect", label: e.label.slice(0, 200), selector, phase, value: e.value, bonusType,
         activation: { state: "active" }, policy: { mode: "default" }, reference: { kind: "homebrew", contentId: e.id } },
-      context: { phase, selector: e.selector, subjectId, facts: {} }, partition: "separate" });
+      context: { phase, selector, subjectId, facts: {} }, partition: "separate" });
     sources.push({ itemId: e.id, itemName: e.label, slot: "p1", stat: e.selector as Exclude<PassiveStat, "none">, bonusType, value: e.value, status: "applied" });
   }
   return { entries, sources };

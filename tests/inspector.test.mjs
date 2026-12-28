@@ -18,4 +18,4 @@ test('ApplicationV2 usa projeção atual e revoga entre preparo/render; close re
  await app._prepareContext({});assert((await app._renderHTML({},{})).textContent.includes('20'));
  g.role='observer';g.permissionRevision='changed';assert(!(await app._renderHTML({},{})).textContent.includes('20'));await app.close();assert.equal(hooks.size,0);
 });
-test('API de build expõe motor puro e mantém porta real bloqueada',()=>{assert(Object.isFrozen(ConceptCore));assert.equal(ConceptCore.executeRealCoreOperation({}).status,'blocked');assert.equal(demo.derived.abilities.str.score,20);assert.equal(demo.derived.fortitude.value,8);assert.equal(demo.derived.staminaMax.value,20);});
+test('API de build expõe motor puro e mantém porta real bloqueada',()=>{assert(Object.isFrozen(ConceptCore));assert.equal(ConceptCore.executeRealCoreOperation({}).status,'blocked');assert.equal(demo.derived.abilities.str.score,20);assert.equal(demo.derived.fortitude.value,8);assert.equal(demo.derived.staminaMax.value,21);});

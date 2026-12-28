@@ -72,3 +72,14 @@ test('idioma: significado e grupo separados', () => {
   assert.deepEqual(languageParts('Djeshar'), { meaning: 'Idioma muito antigo e preservado, utilizado pelos sacerdotes e xamãs', group: 'Essos' });
   assert.deepEqual(languageParts('inventado'), { meaning: '', group: '' });
 });
+import { subtypeBonusesOf } from '../.local-tests/compiled/engine/progression/subtypes.js';
+test('28/12 Draconato: o +1 de Fortitude do subtipo é o racial do Parentesco Dracônico; não entra também na base', () => {
+  const draco = SUBTYPE_TABLE.find(r => r.name === 'Humanoide (draconato)');
+  assert.deepEqual([draco.str, draco.cha, draco.fortitude], [2, 1, 0]);
+  const copiaAntiga = { ...draco, fortitude: 1 };   // subtipo já copiado numa ficha antes da correção
+  assert.equal(subtypeBonusesOf('Humanoide (draconato)', copiaAntiga).fortitude, 0);
+  assert.equal(subtypeBonusesOf('Humanoide (draconato)', copiaAntiga).str, 2);
+  const eff = effectiveBonuses([{ name: 'Draconato', system: { category: 'race', raceData: addBonuses([]) } }, { name: 'Humanoide (draconato)', system: { category: 'subtype', raceData: copiaAntiga } }]);
+  assert.equal(eff.total.fortitude, 0);
+  assert.equal(subtypeBonusesOf('Dragão', SUBTYPE_TABLE.find(r => r.name === 'Dragão')).fortitude, 4);   // outros subtipos não mudam
+});

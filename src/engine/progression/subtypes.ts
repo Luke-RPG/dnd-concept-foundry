@@ -30,7 +30,7 @@ export const SUBTYPE_TABLE: readonly SubtypeRow[] = [
   row("Centauros", { str: 3, con: 3, int: -2, wis: -2, cha: -2 }),
   row("Humanoide (cybrius)", { int: 4, wis: -1, cha: -2 }),
   row("Humanoide (desalmado)", { con: 3, int: -1, cha: -2 }),
-  row("Humanoide (draconato)", { str: 2, cha: 1, fortitude: 1 }),
+  row("Humanoide (draconato)", { str: 2, cha: 1 }),   // o +1 de Fortitude da tabela é o bônus RACIAL do Parentesco Dracônico (entra tipado pela habilidade); somar aqui contava duas vezes (28/12/2026)
   row("Humanoide (drow)", { dex: 1, cha: 2 }),
   row("Humanoide (elfo)", { dex: 2, con: -2 }),
   row("Humanoide (eterno)", { con: -2, wis: 2 }),
@@ -81,6 +81,12 @@ export function addBonuses(list: readonly (RaceData | undefined)[]): RaceData {
   return out as unknown as RaceData;
 }
 
+/** Campos do subtipo que a habilidade da raça já entrega como bônus tipado: não entram na base (evita contar duas vezes). Vale também para subtipos já copiados nas fichas. */
+const COVERED_BY_FEATURE: Readonly<Record<string, readonly (keyof RaceData)[]>> = { "humanoide-draconato": ["fortitude"] };
+export function subtypeBonusesOf(name: string, data: RaceData | undefined): RaceData | undefined {
+  const covered = COVERED_BY_FEATURE[subtypeKey(name)]; if (!data || !covered) return data;
+  const out = { ...data } as Record<string, number>; for (const k of covered) out[k] = 0; return out as unknown as RaceData;
+}
 interface OwnedItem { readonly name: string; readonly system: { readonly category?: string; readonly raceData?: RaceData; readonly profile?: { readonly subtype?: string } } }
 /**
  * Soma dos bônus de raça + subtipos de um personagem. Regra de compatibilidade (sem migrar fichas antigas): a raça guardava, ela mesma, os números do
@@ -90,7 +96,7 @@ export function effectiveBonuses(items: readonly OwnedItem[]): { total: RaceData
   const race = items.find(i => i.system.category === "race"), subs = items.filter(i => i.system.category === "subtype");
   const raceData = race?.system.raceData ?? ZERO, own = subtypeKey(race?.system.profile?.subtype ?? "");
   const counted = subs.filter(s => !(own && subtypeKey(s.name) === own && !isZeroBonus(raceData)));
-  return { total: addBonuses([raceData, ...counted.map(s => s.system.raceData)]), race: raceData, subtypes: subs, counted };
+  return { total: addBonuses([raceData, ...counted.map(s => subtypeBonusesOf(s.name, s.system.raceData))]), race: raceData, subtypes: subs, counted };
 }
 
 const sgn = (n: number): string => (n > 0 ? "+" : "") + n;

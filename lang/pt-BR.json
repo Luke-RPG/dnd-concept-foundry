@@ -399,6 +399,12 @@
       "Source_sleep": "Privação do Sono",
       "Source_adventure": "Cansaço de aventura"
     },
+    "Aura": { "NoToken": "Este personagem não tem token na cena." },
+    "Weapon": {
+      "OneHand": "1 mão", "TwoHands": "2 mãos", "Medium": "Média", "Large": "Grande",
+      "GripHelp": "Empunhadura: clique para alternar entre 1 e 2 mãos. Arma corpo a corpo de 2 mãos soma Força ×1,5 ao dano (Livro do Jogador, Equipamento).",
+      "SizeHelp": "Tamanho da arma: clique para alternar entre média e grande. Arma grande rola o dado «Dano (G)»; quem não é Grande e não tem Empunhadura Primata sofre −8 no ataque e desvantagem."
+    },
     "Hazards": {
       "Section": "Venenos e doenças",
       "Help": "Escolha o veneno ou doença (itens de referência «perigo» do mundo), selecione os tokens no mapa e use Expor. O sistema rola a Fortitude na hora e de hora em hora (CD +2 a cada teste) até acabar a duração; dano de atributo vira efeito na ficha. Medicina: 2 vezes ao dia, +3 no próximo teste.",
@@ -483,6 +489,9 @@
       "DarkvisionColor": "Visão no Escuro (em cores)"
     },
     "Hud": {
+      "Send": "Enviar para a HUD (desligado)",
+      "SendOn": "Está na HUD — clique para tirar",
+      "AuraShare": "Mostrar a aura (raio {r} m) no mapa para todos — liga/desliga",
       "ScaleName": "Tamanho da HUD",
       "ScaleHint": "1 = tamanho antigo; 1,1 = 10% maior (padrão). Só neste navegador.",
       "SettingName": "HUD do sistema",
@@ -664,11 +673,20 @@
         "damaged": "Dano aplicado",
         "review": "Precisa de revisão do Mestre"
       },
+      "Parts": {
+        "Weapon": "Dado da arma", "Flat": "Arma (fixo)", "Str": "Força", "Str15": "Força ×1,5 (2 mãos)", "Manual": "Ajuste manual", "ExtraDice": "Dados extras (habilidades, condições)",
+        "Other": "Outros (condições, alvo, tipos)", "CritOther": "Crítico e outros", "Crit": "Crítico/brutal", "Doubled": "Dados dobrados", "Rules": "Regras da arma e posturas",
+        "Target": "Alvo", "Preview": "De onde vem o dano", "Choices": "Efeitos condicionais de dano (marque os que valem agora)", "Adjust": "Ajuste manual de dano (+/−)",
+        "AdjustHelp": "Use para somar um bônus ou aplicar uma penalidade que a ficha não conhece. Vale só para este golpe.", "Roll": "Rolar dano",
+        "ActionLabel": "Tipo de ataque", "RollAttack": "Rolar ataque", "Conditional": "Condicional", "AttackNote": "Vantagem e desvantagem de condições (flanco, caído…) entram sozinhas; aqui você soma as suas.",
+        "Caused": "Dano causado {caused} → aplicado {final} depois das defesas do alvo (RD, resistências, imunidades)"
+      },
       "Tag": {
         "bba": "BBA",
         "str": "Força",
         "dex": "Destreza",
         "weapon": "Arma",
+        "size": "Arma grande",
         "rules": "Regras do item",
         "twoWeapon": "Duas armas",
         "natural": "Formas de ataque",

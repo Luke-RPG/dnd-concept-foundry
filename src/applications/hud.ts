@@ -12,7 +12,6 @@ import { castSpell, endSpellEffect } from "../foundry/spell-runtime.js";
 import { preparedGroups, preparesSpells } from "../foundry/spell-prep.js";
 import { rollActorCheck } from "../foundry/roll-adapter.js";
 import { useItem } from "../foundry/item-use.js";
-import { itemAuto } from "../engine/items/automation.js";
 import { longRest } from "../foundry/hit-die.js";
 import { openStaminaSpend } from "../foundry/stamina-spend.js";
 import { lacksProficiency, warnNoProficiency } from "../foundry/proficiency.js";
@@ -25,17 +24,20 @@ import { imagemDoItem } from "../foundry/icon-frame.js";
 import { usesFor } from "../foundry/item-use.js";
 import { itemMacroFromDrop } from "../foundry/item-macro.js";
 import type { AbilityId } from "../data/contracts.js";
+import { hudShown, hudUsable } from "../foundry/hud-list.js";
+import { areaSpec, auraAreaOf } from "../engine/effects/aura-preview.js";
+import { activateAuraPreview, hideHover, showHover, sharedOn, toggleShared } from "../foundry/aura-preview.js";
 
 const NS = "dnd-concept", SETTING = "hud", ID = "concept-hud";
 const esc = (s: string): string => foundry.utils.escapeHTML(String(s));
 const T = (k: string, d?: Record<string, unknown>): string => d ? game.i18n.format("DNDCONCEPT.Hud." + k, d as never) : game.i18n.localize("DNDCONCEPT.Hud." + k);
 const run = (fn: () => Promise<unknown>): void => { void fn().catch(e => ui.notifications.error(String((e as Error)?.message ?? e))); };
 
-interface HItem { id: string; name: string; img: string; system: { category: string; quantity?: number; weapon?: { enabled?: boolean }; spellData?: { circle?: number } }; getFlag(s: string, k: string): unknown }
+interface HItem { id: string; name: string; img: string; system: { category: string; quantity?: number; weapon?: { enabled?: boolean }; spellData?: { circle?: number; areaShape?: string; areaMeters?: number } }; getFlag(s: string, k: string): unknown }
 interface HActor {
   id: string; name: string; img: string; type: string; isOwner: boolean; hasPlayerOwner?: boolean; sheet?: { render(o: object): unknown };
   items: { contents: HItem[]; get(id: string): HItem | undefined };
-  system: { hp?: { current: number | null }; stamina?: { current: number | null }; skills?: { id: string; name: string }[]; spellFx?: { id: string; spell: string; lines?: string; note?: string; casterName?: string }[];
+  system: { auraSources?: readonly { itemId?: string; aura?: { radius: number } }[]; hp?: { current: number | null }; stamina?: { current: number | null }; skills?: { id: string; name: string }[]; spellFx?: { id: string; spell: string; lines?: string; note?: string; casterName?: string }[];
     derived?: Record<string, { value?: number | null } | undefined> & { abilities?: Record<string, { value?: number | null } | undefined>; hpMax?: { value: number | null }; staminaMax?: { value: number | null } } };
 }
 type Pop = "" | "attacks" | "spells" | "items" | "abilities" | "skills";
@@ -72,17 +74,18 @@ const btn = (act: string, label: string, icon: string, extra = "", cls = ""): st
 
 function popHtml(a: HActor): string {
   if (!pop) return "";
-  const row = (act: string, id: string, img: string, name: string, sub = "", extra = ""): string => { const doc = a.items.contents.find(x => x.id === id), ico = doc ? imagemDoItem(doc as never) : { src: img, attrs: "" }; const uuid = (doc as unknown as { uuid?: string } | undefined)?.uuid; return `<button type="button" class="hud-row" data-hud="${act}" data-id="${esc(id)}" ${uuid ? `draggable="true" data-drag-uuid="${esc(uuid)}"` : ""} ${extra}><img src="${esc(ico.src || img)}"${ico.attrs} alt=""><span>${esc(name)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`; };
+  const row = (act: string, id: string, img: string, name: string, sub = "", extra = ""): string => { const doc = a.items.contents.find(x => x.id === id), ico = doc ? imagemDoItem(doc as never) : { src: img, attrs: "" }; const uuid = (doc as unknown as { uuid?: string } | undefined)?.uuid, ar = doc && act !== "attack" && act !== "skill" ? auraAreaOf(doc, a.system.auraSources ?? []) : null, rad = ar?.meters ?? 0, spec = ar ? areaSpec(ar) : "", on = rad > 0 && sharedOn(a.id, id); const btn = `<button type="button" class="hud-row" data-hud="${act}" data-id="${esc(id)}" ${rad > 0 ? `data-aura="${spec}"` : ""} ${uuid ? `draggable="true" data-drag-uuid="${esc(uuid)}"` : ""} ${extra}><img src="${esc(ico.src || img)}"${ico.attrs} alt=""><span>${esc(name)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`; return rad > 0 ? `<div class="hud-rowwrap"><button type="button" class="hud-aurabtn${on ? " on" : ""}" data-hud="auraShare" data-id="${esc(id)}" data-r="${spec}" aria-pressed="${on}" title="${esc(T("AuraShare", { r: rad }))}" aria-label="${esc(T("AuraShare", { r: rad }))}"><i class="fa-solid fa-bullseye"></i></button>${btn}</div>` : btn; };
   let rows = "";
-  if (pop === "attacks") rows = a.items.contents.filter(i => i.system.category === "equipment" && i.system.weapon?.enabled).map(i => row("attack", i.id, i.img, i.name)).join("");
+  const hudUs = usesFor(a as never);   // 28/12: só entra na HUD o que está ligado em «enviar para a HUD» (padrão: o que já aparecia)
+  if (pop === "attacks") rows = a.items.contents.filter(i => i.system.category === "equipment" && i.system.weapon?.enabled && hudShown(i as never, hudUs)).map(i => row("attack", i.id, i.img, i.name)).join("");
   else if (pop === "spells") {
-    if (preparesSpells(a as never)) rows = preparedGroups(a as never).map(g => `<h4>${esc(T("Circle", { n: g.circle }))} <small>${g.left}/${g.total}</small></h4>` + g.items.map(i => row("cast", i.id, i.img, i.name, i.used ? T("Used") : "", `data-entry="${esc(i.entryId)}" ${i.used ? "disabled" : ""}`)).join("")).join("");
-    else { const sp = a.items.contents.filter(i => i.system.category === "spell").sort((x, y) => (x.system.spellData?.circle ?? 0) - (y.system.spellData?.circle ?? 0)); let last = -1; rows = sp.map(i => { const c = i.system.spellData?.circle ?? 0, head = c !== last ? `<h4>${esc(T("Circle", { n: c }))}</h4>` : ""; last = c; return head + row("cast", i.id, i.img, i.name, "", `data-entry=""`); }).join(""); }
+    if (preparesSpells(a as never)) rows = preparedGroups(a as never).map(g => `<h4>${esc(T("Circle", { n: g.circle }))} <small>${g.left}/${g.total}</small></h4>` + g.items.filter(i => { const d = a.items.get(i.id); return !d || hudShown(d as never, hudUs); }).map(i => row("cast", i.id, i.img, i.name, i.used ? T("Used") : "", `data-entry="${esc(i.entryId)}" ${i.used ? "disabled" : ""}`)).join("")).join("");
+    else { const sp = a.items.contents.filter(i => i.system.category === "spell").sort((x, y) => (x.system.spellData?.circle ?? 0) - (y.system.spellData?.circle ?? 0)); let last = -1; rows = sp.filter(i => hudShown(i as never, hudUs)).map(i => { const c = i.system.spellData?.circle ?? 0, head = c !== last ? `<h4>${esc(T("Circle", { n: c }))}</h4>` : ""; last = c; return head + row("cast", i.id, i.img, i.name, "", `data-entry=""`); }).join(""); }
   } else if (pop === "items" || pop === "abilities") {
-    const us = usesFor(a as never), usable = (i: HItem): boolean => { const au = itemAuto(i as never); return !!(au?.use || au?.uses || us.get(i.id)); };
+    const us = usesFor(a as never);
     const usos = (i: HItem): string => { const u = us.get(i.id); return u ? `${u.left}/${u.max ?? "?"}` : ""; };
     const isItem = (i: HItem): boolean => i.system.category === "equipment", isAbility = (i: HItem): boolean => !["spell", "equipment", "class", "race", "subtype", "background", "language", "deity", "social", "reference"].includes(i.system.category);
-    rows = a.items.contents.filter(i => (pop === "items" ? isItem(i) : isAbility(i)) && usable(i)).map(i => row("use", i.id, i.img, i.name, pop === "items" ? [`×${i.system.quantity ?? 1}`, usos(i)].filter(Boolean).join(" · ") : usos(i))).join("");
+    rows = a.items.contents.filter(i => (pop === "items" ? isItem(i) : isAbility(i)) && hudShown(i as never, us)).map(i => row(hudUsable(i as never, us) ? "use" : "info", i.id, i.img, i.name, pop === "items" ? [`×${i.system.quantity ?? 1}`, usos(i)].filter(Boolean).join(" · ") : usos(i))).join("");
   }
   else if (pop === "skills") {
     const lines = skillLines(a), icons: Record<string, string> = { physical: "fa-dumbbell", mental: "fa-brain", social: "fa-comments", other: "fa-ellipsis" };
@@ -133,6 +136,7 @@ let root: HTMLElement | null = null, timer: ReturnType<typeof setTimeout> | unde
 function draw(): void {
   if (!root) return;
   if (!hudOn()) { root.remove(); root = null; document.body.classList.remove("concept-hud-on"); return; }
+  hideHover();
   root.style.setProperty("--hud-scale", String(scale()));
   const a = resolveActor(); if (a) currentId = a.id; if (!a) pop = "";
   root.innerHTML = buildHtml(a);
@@ -142,6 +146,7 @@ function mount(): void {
   if (!hudOn() || root?.isConnected) return;
   root = document.createElement("div"); root.id = ID; document.body.append(root); document.body.classList.add("concept-hud-on");
   root.addEventListener("click", onClick);
+  root.addEventListener("mouseover", onAuraHover); root.addEventListener("mouseout", onAuraHover);
   root.addEventListener("contextmenu", onContext);
   root.addEventListener("dragover", ev => { if ((ev.target as HTMLElement).closest(".hud-slot")) ev.preventDefault(); });
   root.addEventListener("drop", onDrop);
@@ -171,7 +176,14 @@ function onClick(ev: MouseEvent): void {
   else if (act === "rest") run(async () => { if (await foundry.applications.api.DialogV2.confirm({ window: { title: T("Rest") }, content: `<p>${esc(T("RestConfirm", { name: a.name }))}</p>`, rejectClose: false })) await longRest(a as never); });
   else if (act === "attack") { const w = a.items.get(id); if (w && lacksProficiency(w as never, a.items.contents as never)) warnNoProficiency(w as never); pop = ""; schedule(); run(() => startWeaponAttack(a as unknown as RuntimeActor, id)); }
   else if (act === "cast") { pop = ""; schedule(); run(() => castSpell(a as never, id, t.dataset.entry ?? "")); }
+  else if (act === "auraShare") run(() => toggleShared(a.id, id, t.dataset.r ?? ""));
   else if (act === "use") { pop = ""; schedule(); run(() => useItem(a, id)); }
+}
+/** Passar o mouse numa habilidade/magia com aura mostra o raio no mapa, só para quem está com a HUD (dono da ficha). */
+function onAuraHover(ev: MouseEvent): void {
+  const r = (ev.target as HTMLElement).closest<HTMLElement>("[data-aura],[data-hud=\"auraShare\"]"), a = current();
+  if (ev.type === "mouseout" || !r || !a?.isOwner) return hideHover();
+  const spec = r.dataset.aura ?? r.dataset.r ?? ""; if (spec) showHover(a.id, spec); else hideHover();
 }
 function onContext(ev: MouseEvent): void {
   const fx = (ev.target as HTMLElement).closest<HTMLElement>("[data-fx]"), slot = (ev.target as HTMLElement).closest<HTMLElement>("[data-slot]"), a = current();
@@ -192,6 +204,7 @@ export function registerHud(): void {
 }
 export function activateHud(): void {
   Hooks.once("ready", () => mount());
+  activateAuraPreview();
   Hooks.on("controlToken", (() => { if (!lockedId) pop = ""; schedule(); }) as never);
   for (const h of ["updateActor", "updateItem", "createItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateCombat", "deleteCombat", "createCombat", "updateUser", "updateToken", "canvasReady", "updateMacro"]) Hooks.on(h, schedule as never);
   Hooks.on("renderHotbar", schedule as never);

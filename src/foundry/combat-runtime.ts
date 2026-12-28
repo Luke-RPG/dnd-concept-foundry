@@ -20,6 +20,9 @@ import { spendArmed, weaponRulesWithArmed } from "./armed.js";
 import { critFx, weaponFx } from "../engine/items/weapon-fx.js";
 import { mergeRules } from "../engine/items/automation.js";
 import { rulesFromText } from "../engine/items/spec.js";
+import { evaluateRules } from "../engine/combat/item-rules.js";
+import { damageParts, type DamagePart, type FxLine } from "../engine/combat/damage-parts.js";
+import { openRollWindow, type RollWindowRow } from "./roll-window.js";
 import { settleAbsorption, spendUse, usesFor } from "./item-use.js";
 import { announceReactions } from "./reactions.js";
 import type { ItemRules } from "../engine/combat/item-rules.js";
@@ -39,7 +42,7 @@ import { poisonOnHit } from "./hazards.js";
 import * as critical from "./critical-tables.js";
 
 interface TokenDocLike { readonly id: string; readonly name: string; readonly actorLink: boolean; readonly actorId: string | null; readonly actor: RuntimeActor | null; readonly parent: { readonly id: string } | null }
-interface ItemLike { readonly id: string; readonly name: string; readonly system: { readonly weapon: WeaponSheet; readonly rules?: ItemRules; readonly autoId?: string; readonly auto?: string; readonly effects?: string } }
+interface ItemLike { readonly id: string; readonly name: string; readonly system: { readonly weapon: WeaponSheet; readonly gear?: { readonly kind?: string; readonly material?: string; readonly enhancement?: number; readonly handed?: string; readonly damageLarge?: string }; readonly rules?: ItemRules; readonly autoId?: string; readonly auto?: string; readonly effects?: string } }
 interface UserLike { readonly id: string; readonly name: string; readonly isGM: boolean; readonly active: boolean }
 export interface RuntimeActor extends ActorLike {
   readonly img?: string; readonly isOwner?: boolean;
@@ -72,6 +75,7 @@ export interface StrikeData {
   attackerName: string; attackerImg: string; attackerActorId: string; targetName: string; action: CombatAction; position: string; charge: boolean; defense: number | null; noTarget: boolean;
   tags: { key: string; value: number }[]; attack: AttackResult; confirmation: ConfirmationResult | null; state: StrikeState; forcedCrit: boolean; damageMessageId: string | null; damageOpId: string | null; /** erro crítico já rolado (tabela de erro crítico) */ fumbleDone?: boolean;
   /** ADR-070: regras extras de efeitos (dano de itens/talentos e condicionais marcadas), separadas por « ; » */ fx?: string;
+  /** 28/12: escolhas feitas na janela de dano — efeitos condicionais marcados (separados por « ; ») e ajuste manual de dano (+/−) */ dmgFx?: string; dmgAdj?: number;
 }
 interface HpReport { lifeState: string; final: number }   // 0.87.9 (D-20): a mensagem não guarda PV atual nem máximo, só o dano
 interface StrikeFlag { id: string; kind: "attack" | "confirm" | "damage" | "critfx" | "benefit"; data?: StrikeData; attackMessageId?: string; status?: "pending" | "applied" | "review" | "unapplied"; rolls?: RollRecord[]; hp?: HpReport; opId?: string; step?: { actorId: string; stepId: string } }
@@ -155,20 +159,30 @@ export async function startWeaponAttack(actor: RuntimeActor, itemId: string): Pr
       content: `<p>${esc(t("DNDCONCEPT.Combat.NoTargetBody"))}</p>`, buttons: [{ action: "go", label: t("DNDCONCEPT.Combat.RollNoTarget"), default: true }, { action: "cancel", label: t("DNDCONCEPT.Cancel") }] });
     if (go !== "go") return;
   }
-  const fxChoices = weaponFx((actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? []).choices;
-  const fxHtml = fxChoices.length ? `<fieldset><legend>${esc(t("DNDCONCEPT.Combat.FxLegend"))}</legend>${fxChoices.map(c => { const st = c.itemId ? usesFor(actor).get(c.itemId) : undefined; return `<label class="concept-check"><input type="checkbox" name="fxc" value="${esc(c.key)}"> ${esc(c.label)}${st ? ` (${st.left ?? "?"}/${st.max ?? "?"})` : ""}</label>`; }).join("<br>")}</fieldset>` : "";
-  const action = await foundry.applications.api.DialogV2.wait({ window: { title: t("DNDCONCEPT.Combat.AttackTitle", { weapon: item.name }) }, modal: true, rejectClose: false,
-    content: `<p>${esc(t("DNDCONCEPT.Combat.AttackDialog", { attacker: actor.name, targets: "" }))}<strong>${targets.length ? targets.map(k => esc(k.name)).join(", ") : esc(t("DNDCONCEPT.Combat.NoTargetName"))}</strong></p><p class="concept-note">${esc(t("DNDCONCEPT.Combat.AttackHelp"))}</p>${fxHtml}`,
-    buttons: [...ACTIONS.map((id, i) => ({ action: id, label: t("DNDCONCEPT.Combat.Action." + id), default: i === 0, callback: (_e: Event, _b: HTMLElement, d: { element: HTMLElement }) => ({ id, sel: [...d.element.querySelectorAll<HTMLInputElement>("input[name=fxc]:checked")].map(x => x.value) }) })), { action: "cancel", label: t("DNDCONCEPT.Cancel") }] });
-  const picked = typeof action === "string" ? { id: action, sel: [] as string[] } : typeof action === "object" && action !== null ? action as { id: string; sel: string[] } : null;
-  if (!picked || !ACTIONS.includes(picked.id as CombatAction)) return;
+  const itemFxAll = (actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? [], wfx = weaponFx(itemFxAll, item.name);
+  const fxChoices = wfx.choices.filter(c => !/^(dano|dados)\s/.test(c.text));   // 28/12: condicionais de DANO são escolhidas na janela de dano; aqui só as de ataque
+  // Janela de ataque (28/12): tabela com a origem do bônus, condicionais, ajuste manual, vantagem/desvantagem e tipo de ataque — no estilo da janela de perícias.
+  const baseRows: RollWindowRow[] = [];
+  try {
+    const rules = mergeRules(await weaponRulesWithArmed(actor as never, weaponRulesOf(item), "attack"), wfx.auto.filter(x => !x.startsWith("bonusdado:")).flatMap(x => rulesFromText(x) ?? [])).rules, b = buildAttacker(viewOf(actor), item.system.weapon, item.name, "attack", { rules, targetTags: null, gear: item.system.gear });
+    if (b.status === "ok") for (const p of b.value.parts) if (p.value !== 0 || p.key === "bba") baseRows.push({ id: "p_" + p.key, label: t("DNDCONCEPT.Combat.Tag." + p.key), tag: t("DNDCONCEPT.RollUi.TypeBase"), value: p.value });
+  } catch { /* sem pré-visualização: a janela abre só com as escolhas */ }
+  const attackNum = (x: string): number | null => { const m = /^ataque\s+([+-]?\d+)/.exec(x); return m ? Number(m[1]) : null; };
+  const win = await openRollWindow({ title: t("DNDCONCEPT.Combat.AttackTitle", { weapon: item.name }), mode: true, okLabel: t("DNDCONCEPT.Combat.Parts.RollAttack"), note: t("DNDCONCEPT.Combat.Parts.AttackNote"),
+    intro: `<p>${esc(t("DNDCONCEPT.Combat.AttackDialog", { attacker: actor.name, targets: "" }))}<strong>${targets.length ? targets.map(k => esc(k.name)).join(", ") : esc(t("DNDCONCEPT.Combat.NoTargetName"))}</strong></p>`,
+    actions: ACTIONS.map(id => ({ id, label: t("DNDCONCEPT.Combat.Action." + id) })),
+    rows: [...baseRows, ...fxChoices.map(c => { const st = c.itemId ? usesFor(actor).get(c.itemId) : undefined; return { id: c.key, label: `${c.label}${st ? ` (${st.left ?? "?"}/${st.max ?? "?"})` : ""}`, tag: t("DNDCONCEPT.Combat.Parts.Conditional"), value: attackNum(c.text), text: attackNum(c.text) === null ? c.text : "", toggle: true, on: false }; })] });
+  if (!win) return;
+  const picked = { id: win.action ?? "attack", sel: win.on, mode: win.mode, custom: win.custom };
+  if (!ACTIONS.includes(picked.id as CombatAction)) return;
   const chosen = fxChoices.filter(c => picked.sel.includes(c.key));
   const left = new Map<string, number>(); for (const c of chosen) if (c.itemId) { const st = usesFor(actor).get(c.itemId); if (st && (st.left === null || st.left - (left.get(c.itemId) ?? 0) < 1)) return notify("warn", t("DNDCONCEPT.ItemUse.UsesNone", { name: c.label })); if (st) left.set(c.itemId, (left.get(c.itemId) ?? 0) + 1); }
   for (const id of new Set(chosen.flatMap(c => c.itemId ? [c.itemId] : []))) await spendUse(actor, id);
   const parsed = combatIntent({ intentId: foundry.utils.randomID(), action: picked.id, weaponId: item.id,
     attacker: { sceneId: controlled.parent.id, tokenId: controlled.id }, targets: targets.map(k => ({ sceneId: k.parent?.id ?? "", tokenId: k.id })) });
   if (parsed.status !== "ok") return notify("error", parsed.diagnostics[0]?.message ?? t("DNDCONCEPT.Combat.InternalError"));
-  await enqueue(() => rollStrikes(parsed.intent, `s.${parsed.intent.intentId}`, chosen.map(c => c.text)));
+  const manual = picked.custom.reduce((n, m) => n + m.value, 0);   // ajustes manuais do ataque entram como «ataque ±N»
+  await enqueue(() => rollStrikes(parsed.intent, `s.${parsed.intent.intentId}`, [...chosen.map(c => c.text), ...(manual !== 0 ? [`ataque ${manual > 0 ? "+" : ""}${manual}`] : [])], false, picked.mode));
 }
 
 /** Arma de brinde dos golpes extras (Haste, Finalização): uma por tipo, criada na 1ª vez e com o dado atualizado a cada uso. */
@@ -182,7 +196,7 @@ async function ensureBonusWeapon(actor: RuntimeActor, s: { key: string; name: st
 /** Arma mágica (refinamento > 0): «falha N» (Nublar etc.) só vale contra ataques não mágicos. */
 const weaponIsMagic = (w: { system: unknown }): boolean => Number((w.system as { gear?: { enhancement?: number } }).gear?.enhancement ?? 0) > 0;
 /** Rola os acertos (um cartão por golpe) neste cliente. Nada é aplicado ao PV aqui. */
-export async function rollStrikes(intent: { action: CombatAction; weaponId: string; attacker: TokenPointer; targets: readonly TokenPointer[] }, base: string, fxPicked: readonly string[] = [], isBonus = false): Promise<void> {
+export async function rollStrikes(intent: { action: CombatAction; weaponId: string; attacker: TokenPointer; targets: readonly TokenPointer[] }, base: string, fxPicked: readonly string[] = [], isBonus = false, pickMode: "advantage" | "disadvantage" | "normal" = "normal"): Promise<void> {
   try {
     const user = g().game.user, attackerToken = tokenOf(intent.attacker);
     if (!user.isGM && !attackerToken.actor.testUserPermission(user, "OWNER")) return notify("error", t("DNDCONCEPT.Combat.NotOwner"));
@@ -190,7 +204,7 @@ export async function rollStrikes(intent: { action: CombatAction; weaponId: stri
     const fxText = [...weaponFx((attackerToken.actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? [], weapon.name).auto, ...fxPicked];
     const bonusDice = fxText.flatMap(x => { const m = /^bonusdado:(\d{1,2}d\d{1,3}):(.*)$/.exec(x); return m ? [{ dice: m[1]!, label: m[2]! }] : []; });
     const strikeRules = mergeRules(await weaponRulesWithArmed(attackerToken.actor, weaponRulesOf(weapon), "attack"), fxText.filter(x => !x.startsWith("bonusdado:")).flatMap(x => rulesFromText(x) ?? [])).rules; let strikeCount = 0; const bonusQueue: { slot: number; strike: import("../engine/combat/bonus-strikes.js").BonusStrike }[] = [];
-    const builtFor = (tags: readonly string[] | null) => buildAttacker(viewOf(attackerToken.actor), weapon.system.weapon, weapon.name, intent.action, { rules: strikeRules, targetTags: tags });
+    const builtFor = (tags: readonly string[] | null) => buildAttacker(viewOf(attackerToken.actor), weapon.system.weapon, weapon.name, intent.action, { rules: strikeRules, targetTags: tags, gear: weapon.system.gear });
     const check = builtFor(null); if (check.status === "invalid") return notify("error", check.message);
     type Slot = { pointer: TokenPointer | null; name: string; target: PipelineTarget; defense: number | null; tags: readonly string[] | null; miss: number };
     let slots: Slot[];
@@ -204,7 +218,7 @@ export async function rollStrikes(intent: { action: CombatAction; weaponId: stri
       const byToken = new Map(intent.targets.map((p, i) => [p.tokenId, { token: tokens[i]!, pointer: p }]));
       const melee = !String((weapon.system as { gear?: { rangeText?: string } }).gear?.rangeText ?? "").trim();
       slots = res.targets.map(rt => { const k = byToken.get(rt.tokenId)!; const flank = melee ? flankers(attackerToken.doc as never, k.token.doc as never) : []; if (flank.length) notify("info", t("DNDCONCEPT.Opportunity.Flank", { names: flank.join(", ") })); const ce = attackEffects(activeConditionNames(attackerToken.actor as never), activeConditionNames(k.token.actor as never), melee); if (ce.adv.length || ce.dis.length || ce.notes.length) notify("info", [ce.adv.length ? t("DNDCONCEPT.Conditions.AttackAdv", { list: ce.adv.join(", ") }) : "", ce.dis.length ? t("DNDCONCEPT.Conditions.AttackDis", { list: ce.dis.join(", ") }) : "", ...ce.notes].filter(Boolean).join(" · "));
-        const bt = buildTarget(viewOf(k.token.actor), { advantage: ce.adv.length > 0, disadvantage: ce.dis.length > 0, defenseDelta: ce.defenseDelta > 0 ? ce.defenseDelta : Math.min(ce.defenseDelta, flank.length ? -2 : 0), ignoreRd: fxTotal(attackerToken.actor, "ignoreRd"), ignoreArmor: fxTotal(attackerToken.actor, "ignoreArmor") > 0, ref: rt.ref, tokenId: rt.tokenId, mutable: rt.mutable || rt.ref.kind === "synthetic" });
+        const bt = buildTarget(viewOf(k.token.actor), { advantage: ce.adv.length > 0 || pickMode === "advantage", disadvantage: ce.dis.length > 0 || pickMode === "disadvantage" || (check.value.disadvantage === true), defenseDelta: ce.defenseDelta > 0 ? ce.defenseDelta : Math.min(ce.defenseDelta, flank.length ? -2 : 0), ignoreRd: fxTotal(attackerToken.actor, "ignoreRd"), ignoreArmor: fxTotal(attackerToken.actor, "ignoreArmor") > 0, ref: rt.ref, tokenId: rt.tokenId, mutable: rt.mutable || rt.ref.kind === "synthetic" });
         if (bt.status === "invalid") throw new Error(`${k.token.actor.name}: ${bt.message}`); return { pointer: k.pointer, name: k.token.actor.name, target: bt.value, defense: bt.value.defense.value, tags: viewOf(k.token.actor).tags ?? [], miss: missChanceOf(fxTextOf(k.token.actor as never)) }; });
     }
     for (const [ti, x] of slots.entries()) { const built = builtFor(x.tags); if (built.status === "invalid") throw new Error(built.message); const b = built.value; let firstHit = false, made = 0; for (const [i, pa] of b.plan.attacks.entries()) {
@@ -252,8 +266,29 @@ async function handleAction(message: MessageLike, action: Action): Promise<void>
     if (action === "confirm") return await confirmCrit(message, s);
     // Decisão de Lucas: com ameaça de crítico e alvo, o dano só depois de confirmar (ou falhar a confirmação); sem ameaça, dano direto.
     if (!s.noTarget && s.attack.needsConfirmation && !s.confirmation && action !== "damage-crit") return notify("warn", t("DNDCONCEPT.Combat.ConfirmFirst"));
+    const opts = await askDamage(s, action === "damage-crit"); if (!opts) return;   // 28/12: janela de dano (condicionais + ajuste manual)
+    s.dmgFx = opts.fx; s.dmgAdj = opts.adj;
     await rollDamage(message, s, action === "damage-crit");
   } catch (e) { notify("error", e instanceof Error ? e.message : t("DNDCONCEPT.Combat.InternalError")); }
+}
+const partLabels = (): Parameters<typeof damageParts>[0]["labels"] => ({ weapon: t("DNDCONCEPT.Combat.Parts.Weapon"), flat: t("DNDCONCEPT.Combat.Parts.Flat"), manual: t("DNDCONCEPT.Combat.Parts.Manual"), extraDice: t("DNDCONCEPT.Combat.Parts.ExtraDice"), other: t("DNDCONCEPT.Combat.Parts.Other"), crit: t("DNDCONCEPT.Combat.Parts.CritOther") });
+/** Janela de dano: mostra as parcelas previstas, deixa marcar efeitos condicionais de dano e aceita ajuste manual. null = cancelou. */
+async function askDamage(s: StrikeData, forceCrit: boolean): Promise<{ fx: string; adj: number } | null> {
+  const c = await context(s, forceCrit), actor = c.at.actor, weapon = actor.items.get(s.weaponId)!, ex = c.explain;
+  const itemFx = (actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? [];
+  const taken = new Set((s.fx ?? "").split(" ; ")), choices = weaponFx(itemFx, weapon.name).choices.filter(ch => !taken.has(ch.text) && /^(dano|dados)\s/.test(ch.text));
+  const crit = forceCrit || s.forcedCrit || s.confirmation?.confirmed === true;
+  const parts = damageParts({ weapon: ex.dmg?.dice ?? null, weaponRolled: null, weaponFlat: ex.dmg?.weaponFlat ?? 0, strLabel: ex.strLabel, strValue: ex.dmg?.strValue ?? 0, lines: ex.lines, manual: 0, extraRolled: null, critical: crit, brutal: s.attack.brutal === true, caused: null, labels: partLabels() });
+  const dmgNum = (x: string): number | null => { const m = /^dano\s+([+-]?\d+)\s*$/.exec(x.split("|")[0]!.trim()); return m ? Number(m[1]) : null; };
+  const rows: RollWindowRow[] = [...parts.map(p => ({ id: "d_" + p.label, label: p.label, tag: t("DNDCONCEPT.RollUi.TypeBase"), value: p.value, text: p.text })), ...choices.map(ch => { const st = ch.itemId ? usesFor(actor).get(ch.itemId) : undefined; return { id: ch.key, label: `${ch.label}${st ? ` (${st.left ?? "?"}/${st.max ?? "?"})` : ""}`, tag: t("DNDCONCEPT.Combat.Parts.Conditional"), value: dmgNum(ch.text), text: dmgNum(ch.text) === null ? ch.text : "", toggle: true, on: false }; })];
+  const w = await openRollWindow({ title: t("DNDCONCEPT.Combat.DamageTitle", { weapon: s.weaponName }), mode: false, okLabel: t("DNDCONCEPT.Combat.Parts.Roll"), note: t("DNDCONCEPT.Combat.Parts.AdjustHelp"), rows,
+    intro: `<p>${esc(t("DNDCONCEPT.Combat.Parts.Target"))}: <strong>${esc(s.noTarget ? t("DNDCONCEPT.Combat.NoTargetName") : s.targetName)}</strong>${crit ? ` · <em>${esc(t("DNDCONCEPT.Combat.Critical"))}</em>` : ""}</p>` });
+  const r = w ? { sel: w.on, adj: w.custom.reduce((n, m) => n + m.value, 0) } : null;
+  if (!r) return null;
+  const chosen = choices.filter(ch => r.sel.includes(ch.key)), left = new Map<string, number>();
+  for (const ch of chosen) if (ch.itemId) { const st = usesFor(actor).get(ch.itemId); if (st && (st.left === null || st.left - (left.get(ch.itemId) ?? 0) < 1)) { notify("warn", t("DNDCONCEPT.ItemUse.UsesNone", { name: ch.label })); return null; } if (st) left.set(ch.itemId, (left.get(ch.itemId) ?? 0) + 1); }
+  for (const id of new Set(chosen.flatMap(ch => ch.itemId ? [ch.itemId] : []))) await spendUse(actor, id);
+  return { fx: chosen.map(ch => ch.text).join(" ; "), adj: r.adj };
 }
 export async function context(s: StrikeData, forceCrit = false) {
   const at = tokenOf(s.attacker), weapon = at.actor.items.get(s.weaponId); if (!weapon) throw new Error(t("DNDCONCEPT.Combat.NotAWeapon"));
@@ -262,12 +297,21 @@ export async function context(s: StrikeData, forceCrit = false) {
   const critText = critNow.crit || critNow.brutal ? critFx((at.actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? [], critNow) : [];
   const wsheet = (weapon.system as unknown as { weapon?: { count?: number; sides?: number; damageType?: string } }).weapon, doubled = (s.fx ?? "").split(" ; ").filter(x => /^dobrar(:\d+)?$/.test(x)).flatMap(x => wsheet?.count && wsheet.sides ? Array.from({ length: Number(x.split(":")[1] ?? 1) }, () => `dados ${wsheet.count}d${wsheet.sides} ${(wsheet.damageType ?? "concussivo").split("/")[0]}`) : []);   // «dobra-dados»: o dado base da arma conta de novo
   const extraDice = itemAuto(weapon as never)?.extraDice ?? 0;   // ADR-086: Impactante = +1 dado da arma por degrau (entra na contagem de dados da arma, não gasta espaço de regra)
-  const dmgRules = mergeRules(await weaponRulesWithArmed(at.actor, weaponRulesOf(weapon), "damage"), [...(s.fx ?? "").split(" ; ").filter(Boolean), ...critText, ...doubled].flatMap(x => rulesFromText(x) ?? [])).rules;
-  const rulesFor = (tags: readonly string[] | null) => { const built = buildAttacker(viewOf(at.actor), extraDice > 0 && weapon.system.weapon ? { ...weapon.system.weapon, count: weapon.system.weapon.count + extraDice } : weapon.system.weapon, weapon.name, s.action, { rules: dmgRules, targetTags: tags }); if (built.status === "invalid") throw new Error(built.message); return built.value.attacker; };
-  if (s.noTarget || !s.target) return { at, tt: null, attacker: rulesFor(null), target: neutralTarget() };
-  const tt = tokenOf(s.target), ref = refOf(tt, s.target), attacker = rulesFor(viewOf(tt.actor).tags ?? []), bt = buildTarget(viewOf(tt.actor), { ignoreRd: fxTotal(at.actor, "ignoreRd"), ignoreArmor: fxTotal(at.actor, "ignoreArmor") > 0, ref, tokenId: tt.doc.id, mutable: true });
+  const baseRules = await weaponRulesWithArmed(at.actor, weaponRulesOf(weapon), "damage");
+  const dmgFxTexts = (s.dmgFx ?? "").split(" ; ").filter(Boolean), adj = Math.max(-99, Math.min(99, Math.trunc(Number(s.dmgAdj) || 0))), adjText = adj !== 0 ? [`dano ${adj > 0 ? "+" : ""}${adj}`] : [];
+  const dmgRules = mergeRules(baseRules, [...(s.fx ?? "").split(" ; ").filter(Boolean), ...critText, ...doubled, ...dmgFxTexts, ...adjText].flatMap(x => rulesFromText(x) ?? [])).rules;
+  const rulesFor = (tags: readonly string[] | null) => { const built = buildAttacker(viewOf(at.actor), extraDice > 0 && weapon.system.weapon ? { ...weapon.system.weapon, count: weapon.system.weapon.count + extraDice } : weapon.system.weapon, weapon.name, s.action, { rules: dmgRules, targetTags: tags, gear: weapon.system.gear }); if (built.status === "invalid") throw new Error(built.message); return built.value; };
+  const itemFxAll = (at.actor.system as unknown as { itemEffects?: readonly import("../engine/effects/item-effects.js").SourcedEffect[] }).itemEffects ?? [], srcs = weaponFx(itemFxAll, weapon.name).sources, dtype = String(wsheet?.damageType ?? "concussivo").split("/")[0]!.trim() || "concussivo";
+  const explain = (tags: readonly string[] | null, b: { dmg?: { weaponFlat: number; strValue: number; strMode: string; dice: { count: number; sides: number } } }) => {
+    const lineOf = (label: string, r: ItemRules | null | undefined): FxLine | null => { if (!r) return null; try { const ev = evaluateRules(r, tags, { selfTags: viewOf(at.actor).tags ?? [], action: s.action, weaponDamageType: dtype }); return { label, flat: ev.flat + ev.typedFlat.reduce((a, f) => a + f.value, 0), dice: ev.dice.filter(d => !d.critOnly || critNow.crit).map(d => ({ count: d.count, sides: d.sides })), critFlat: ev.critFlat, brutalFlat: ev.brutalFlat }; } catch { return null; } };
+    const texts: [string, string][] = [...(s.fx ?? "").split(" ; ").filter(Boolean).map(x => [srcs[x] ?? x, x] as [string, string]), ...critText.map(x => [t("DNDCONCEPT.Combat.Parts.Crit"), x] as [string, string]), ...doubled.map(x => [t("DNDCONCEPT.Combat.Parts.Doubled"), x] as [string, string]), ...dmgFxTexts.map(x => [srcs[x] ?? x, x] as [string, string])];
+    const lines = [lineOf(t("DNDCONCEPT.Combat.Parts.Rules"), baseRules), ...texts.map(([l, x]) => lineOf(l, rulesFromText(x)))].filter((x): x is FxLine => x !== null);
+    return { dmg: b.dmg ?? null, lines, adj, strLabel: t(b.dmg?.strMode === "str15" ? "DNDCONCEPT.Combat.Parts.Str15" : "DNDCONCEPT.Combat.Parts.Str") };
+  };
+  if (s.noTarget || !s.target) { const b = rulesFor(null); return { at, tt: null, attacker: b.attacker, target: neutralTarget(), explain: explain(null, b) }; }
+  const tt = tokenOf(s.target), ref = refOf(tt, s.target), tags = viewOf(tt.actor).tags ?? [], built = rulesFor(tags), attacker = built.attacker, bt = buildTarget(viewOf(tt.actor), { ignoreRd: fxTotal(at.actor, "ignoreRd"), ignoreArmor: fxTotal(at.actor, "ignoreArmor") > 0, ref, tokenId: tt.doc.id, mutable: true });
   if (bt.status === "invalid") throw new Error(bt.message);
-  return { at, tt, attacker, target: bt.value };
+  return { at, tt, attacker, target: bt.value, explain: explain(tags, built) };
 }
 async function confirmCrit(message: MessageLike, s: StrikeData): Promise<void> {
   if (!s.attack.needsConfirmation || s.confirmation || s.noTarget) return notify("warn", t("DNDCONCEPT.Combat.StrikeBusy"));
@@ -308,8 +352,11 @@ async function rollDamage(message: MessageLike, s: StrikeData, forceCrit: boolea
   try { r = await rollDamageStage(c.attacker, c.target, strikeInput(s, s.noTarget), makeRollFn(dmgRoller, records), "dmg"); }
   catch (e) { s.state = "attacked"; s.forcedCrit = false; await saveAttack(message, s).catch(() => undefined); throw e; }
   const flagBase = { id: s.id, kind: "damage" as const, attackMessageId: message.id };
+  const sumRec = (f: (k: string) => boolean): number => records.filter(x => f(x.key)).reduce((a, x) => a + x.results.reduce((p, q) => p + q, 0), 0), ex = c.explain;
+  const parts: readonly DamagePart[] = damageParts({ weapon: ex.dmg?.dice ?? null, weaponRolled: records.find(x => x.key.endsWith(":weapon"))?.results ?? null, weaponFlat: ex.dmg?.weaponFlat ?? 0, strLabel: ex.strLabel, strValue: ex.dmg?.strValue ?? 0, lines: ex.lines, manual: ex.adj,
+    extraRolled: sumRec(k => k.includes(":extra") || k.includes("target-extra")) - sumRec(k => k.includes("attacker-penalty") || k.includes("cond-penalty")), critical: r.critical || s.forcedCrit, brutal: r.brutal, caused: r.damage.breakdown.reduce((a, x) => a + x.caused, 0), labels: partLabels() });
   const card = (extra: { applied: boolean; pending: boolean }) => renderDamageCard({ strikeId: s.id, attackerName: s.attackerName, attackerImg: s.attackerImg, weaponName: s.weaponName,
-    targetName: s.noTarget ? t("DNDCONCEPT.Combat.NoTargetName") : s.targetName, total: r.damage.final, critical: r.critical || s.forcedCrit, brutal: r.brutal, massiveSurvived: r.massiveSurvived, dead: !s.noTarget && r.state.dead, ...extra }, t);
+    targetName: s.noTarget ? t("DNDCONCEPT.Combat.NoTargetName") : s.targetName, total: r.damage.final, caused: r.damage.breakdown.reduce((a, x) => a + x.caused, 0), parts, critical: r.critical || s.forcedCrit, brutal: r.brutal, massiveSurvived: r.massiveSurvived, dead: !s.noTarget && r.state.dead, ...extra }, t);
   if (s.noTarget) {   // sem alvo: só rolagens, nada é aplicado
     s.state = "damaged"; await saveAttack(message, s);
     await g().CONFIG.ChatMessage.documentClass.create({ content: card({ applied: false, pending: false }).replace(t("DNDCONCEPT.Combat.Blocked"), t("DNDCONCEPT.Combat.NothingApplied")), rolls: sink, speaker: speakerOf(c.at.actor), flags: { [NS]: { strike: { ...flagBase, status: "unapplied" } } } });

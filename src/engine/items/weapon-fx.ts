@@ -29,14 +29,15 @@ export function critFx(effects: readonly SourcedEffect[], hit: { crit: boolean; 
   return out;
 }
 /** `weaponName`: arma do ataque; condição «arma:<id>» (talento «de arma escolhida») vale sozinha quando é a arma escolhida. */
-export function weaponFx(effects: readonly SourcedEffect[], weaponName = ""): { auto: string[]; choices: FxChoice[] } {
-  const auto: string[] = [], choices: FxChoice[] = [];
+export function weaponFx(effects: readonly SourcedEffect[], weaponName = ""): { auto: string[]; choices: FxChoice[]; /** texto do efeito → nome da fonte (para explicar o dano) */ sources: Record<string, string> } {
+  const auto: string[] = [], choices: FxChoice[] = [], sources: Record<string, string> = {};
   effects.forEach((e, n) => {
     const text = textOf(e); if (!text || e.advantage || critKind(e.when)) return;
+    if (!(text in sources)) sources[text] = e.source;
     if (e.when.trim() === "arma-natural") { if (/\(natural\)$/i.test(weaponName)) auto.push(text); return; }   // só nas armas naturais (garras, presas…)
     const am = /^arma:(.+)$/.exec(e.when.trim());
     if (am) { if (weaponName && slug(weaponName) === am[1]) auto.push(text); return; }
     if (e.when === "") auto.push(text); else choices.push({ key: "w" + n, label: `${e.source} · ${e.when} (${text.replace(/^dados /, "+").replace(/^dano /, "dano ")})`, text, ...(e.itemId ? { itemId: e.itemId } : {}) });
   });
-  return { auto, choices };
+  return { auto, choices, sources };
 }

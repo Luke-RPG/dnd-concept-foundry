@@ -26,7 +26,7 @@ export const slotBonusAuto = (a: Actor, total: number[]): number[] => { const fx
 /** Espaços adicionais do atributo de conjuração (p.5–7, ADR-079): toda classe que conjura, pelo atributo de conjuração dela; só em círculos que a classe já tem. */
 export function ownBonusSlots(a: Actor): number[] {
   const cls = casterClass(a), ab = cls ? castAbilityOf(a as never, cls as never) : ""; if (!ab) return [];
-  const mod = (a.system as unknown as { derived?: { abilities?: Record<string, { baseValue?: number | null; value: number | null } | undefined> } }).derived?.abilities?.[ab]?.baseValue;   // 1.1.0: espaços adicionais só pelo valor base (item não dá magia permanente)
+  const mod = (a.system as unknown as { derived?: { abilities?: Record<string, { baseValue?: number | null; value: number | null } | undefined> } }).derived?.abilities?.[ab]?.value;   // 28/12/2026 (Lucas): espaços adicionais pelo valor TOTAL do atributo (livro p.7: «com base em seu valor de…»)
   return typeof mod === "number" ? abilityBonusSlots(mod) : [];
 }
 export const FLAG_SLOT_MAX = "spellSlotMax";

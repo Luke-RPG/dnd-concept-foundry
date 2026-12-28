@@ -45,7 +45,7 @@ export function renderAttackCard(d: AttackCardData, t: T): string {
 <footer class="concept-strike-buttons">${foot}</footer></div>`;
 }
 export interface DamageCardData { readonly strikeId: string; readonly attackerName: string; readonly attackerImg: string; readonly weaponName: string; readonly targetName: string;
-  readonly total: number; readonly critical: boolean; readonly brutal: boolean; readonly massiveSurvived: boolean | null; readonly dead: boolean; readonly applied: boolean; readonly pending?: boolean }
+  readonly total: number; /** dano causado antes das defesas */ readonly caused?: number; /** de onde veio cada parcela */ readonly parts?: readonly { readonly label: string; readonly text: string }[]; readonly critical: boolean; readonly brutal: boolean; readonly massiveSurvived: boolean | null; readonly dead: boolean; readonly applied: boolean; readonly pending?: boolean }
 export function renderDamageCard(d: DamageCardData, t: T): string {
   const notes = [d.critical ? t("DNDCONCEPT.Combat.Critical") : "", d.brutal ? t("DNDCONCEPT.Combat.Brutal") : "",
     d.massiveSurvived === null ? "" : t(d.massiveSurvived ? "DNDCONCEPT.Combat.MassiveSurvived" : "DNDCONCEPT.Combat.MassiveFailed"), d.dead ? t("DNDCONCEPT.Combat.Dead") : "",
@@ -53,7 +53,7 @@ export function renderDamageCard(d: DamageCardData, t: T): string {
   return `<div class="dnd-concept concept-strike-card" data-strike="${esc(d.strikeId)}">${head(d.attackerImg, d.attackerName, d.weaponName)}
 <p class="concept-strike-action">${esc(t("DNDCONCEPT.Combat.DamageTitle", { weapon: d.weaponName }))}</p>
 <p>${esc(t("DNDCONCEPT.Combat.Target"))}: <strong>${esc(d.targetName)}</strong></p>
-<div class="concept-total concept-total-damage">${esc(d.total)}</div>${notes.length ? `<p><small>${esc(notes.join(" · "))}</small></p>` : ""}
+${d.parts?.length ? `<ul class="concept-dmg-parts">${d.parts.map(p => `<li><span>${esc(p.label)}</span><b>${esc(p.text)}</b></li>`).join("")}</ul>` : ""}${d.caused !== undefined && d.caused !== d.total ? `<p class="concept-note"><small>${esc(t("DNDCONCEPT.Combat.Parts.Caused", { caused: d.caused, final: d.total }))}</small></p>` : ""}<div class="concept-total concept-total-damage">${esc(d.total)}</div>${notes.length ? `<p><small>${esc(notes.join(" · "))}</small></p>` : ""}
 <p class="concept-gm-slot" data-gm-hp></p>${d.pending === true ? `<footer class="concept-strike-buttons"><button type="button" data-combat-action="apply" data-strike="${esc(d.strikeId)}">${esc(t("DNDCONCEPT.Combat.Apply"))}</button></footer>` : ""}</div>`;
 }
 export interface ConfirmCardData { readonly strikeId: string; readonly attackerName: string; readonly attackerImg: string; readonly targetName: string; readonly natural: number; readonly total: number; readonly confirmed: boolean; /** botão da tabela de crítico */ readonly critButton?: boolean; /** linha do Trauma imposto */ readonly trauma?: string }

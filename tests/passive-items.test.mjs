@@ -71,3 +71,21 @@ test('F4-03-06 validatePassive: valor sem estatística e valor inválido são re
   const p=emptyPassive();assert.deepEqual(validatePassive(p),[]);
   p.p1={stat:'none',bonusType:'enhancement',value:2};p.p2={stat:'ac',bonusType:'luck',value:0};p.p3={stat:'ac',bonusType:'inventado',value:1};
   const m=validatePassive(p).map(i=>i.message);assert.equal(m.length,3);assert.match(m[0],/Bônus 1: há um valor mas nenhuma estatística/);assert.match(m[1],/Bônus 2: o valor precisa ser um inteiro maior que zero/);assert.match(m[2],/Bônus 3: tipo de bônus desconhecido/);});
+import {selectorBatch,situationBatch} from '../.local-tests/compiled/engine/modifiers/from-items.js';
+test('28/12 CA de toque: bônus de sorte e de deflexão de itens/habilidades valem também no toque; armadura não',()=>{
+  const d=coreData();
+  const base=deriveActor(d);
+  const sel=(type)=>derive(d,{subjectId:'actor1',entries:selectorBatch('actor1',[{id:'fx0',label:'Item',value:2,bonusType:type,selector:'ac'}]).entries});
+  assert.equal(sel('luck').touchAC.value,base.touchAC.value+2);assert.equal(sel('luck').ac.value,base.ac.value+2);
+  assert.equal(sel('deflection').touchAC.value,base.touchAC.value+2);
+  assert.equal(sel('armor').touchAC.value,base.touchAC.value);assert.equal(sel('armor').ac.value,base.ac.value+2);
+  const slot=(stat,t,v)=>{const p=emptyPassive();p.active='on';p.p1={stat,bonusType:t,value:v};return {id:'i1',name:'Amuleto',category:'equipment',passive:p};};
+  const viaSlot=derive(d,{subjectId:'actor1',entries:passiveBatch('actor1',[slot('ac','luck',3)]).entries});
+  assert.equal(viaSlot.touchAC.value,base.touchAC.value+3);
+  const sit=derive(d,{subjectId:'actor1',entries:situationBatch('actor1',[{id:'s',label:'Defesa',value:1,bonusType:'deflection'}]).entries});
+  assert.equal(sit.touchAC.value,base.touchAC.value+1);
+  // item que já tem o próprio bônus na CA de toque do mesmo tipo e valor não conta em dobro
+  const p=emptyPassive();p.active='on';p.p1={stat:'ac',bonusType:'luck',value:2};p.p2={stat:'touchAC',bonusType:'luck',value:2};
+  const both=derive(d,{subjectId:'actor1',entries:passiveBatch('actor1',[{id:'i2',name:'Duplo',category:'equipment',passive:p}]).entries});
+  assert.equal(both.touchAC.value,base.touchAC.value+2);
+});

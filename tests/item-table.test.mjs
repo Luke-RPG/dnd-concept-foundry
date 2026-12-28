@@ -162,3 +162,7 @@ test("TBL-26 motor de talentos que melhoram habilidades e padrões de tipo", () 
   assert.equal(r.effects[3].bonusType, "luck"); assert.equal(r.effects[4].damageType, "fogo"); assert.equal(r.effects[5].damageType, "concussivo");
   assert.equal(parseEffects("ca +1 sem-tipo").effects[0].bonusType, "");
 });
+test('TBL-U1: habilidade sem «N/dia» no livro é ilimitada (Sacrifício do Mártir, Leal Além da Morte, Astúcia Diabólica, Ritual Macabro)',()=>{
+  for(const n of ['Sacrifício do Mártir','Leal Além da Morte','Astúcia Diabólica','Ritual Macabro']){const a=itemAuto(item(n));assert.ok(a,n);assert.equal(a.uses??null,null,n+' não pode ter usos por dia inventados')}
+  assert.ok(itemAuto(item('Invocar Elemental Maior')).uses, 'o livro diz 2x por dia (Geomante)');
+});

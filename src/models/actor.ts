@@ -9,6 +9,7 @@ import { deriveActorWithModifiers } from "../engine/modifiers/integration.js";
 import { passiveBatch, situationBatch, selectorBatch, replacedBases, replacedDirect, dexCapOf, type PassiveSource, type PassiveItem } from "../engine/modifiers/from-items.js";
 import { isPassiveActive } from "../engine/modifiers/from-items.js";
 import { armorEffects, NO_ARMOR, lacksStrength, type ArmorEffects } from "../engine/armor/penalties.js";
+import { goliasSeismic, sensesOf } from "../data/sense-table.js";
 import { normalizeFx } from "../engine/spells/spell-fx.js";
 import { itemAuto, slugOf } from "../engine/items/automation.js";
 import { applyLadder, classDiceAt, classRadiusAt, classValueAt } from "../engine/items/class-uses.js";
@@ -54,7 +55,7 @@ export class ConceptActorModel extends foundry.abstract.TypeDataModel {
   declare armor: ArmorEffects;
   declare bookEffects: readonly BookEffect[];
   declare activeSituations: ReadonlySet<string>;
-  declare traitInputs: { sources: { origin: { kind: "race"; name: string }; profile: TraitProfile }[]; manual: { senses: string; languages: string; rm: number }; level: number | null } | null;
+  declare traitInputs: { sources: { origin: { kind: "race" | "feature" | "feat" | "spell" | "item"; name: string }; profile: TraitProfile }[]; manual: { senses: string; languages: string; rm: number }; level: number | null } | null;
   declare passiveError: string;
   declare progression: ProgressionInfo;
   declare passiveReplaced: readonly { type: string; manual: number; direct?: boolean }[];
@@ -207,6 +208,14 @@ export class ConceptActorModel extends foundry.abstract.TypeDataModel {
     const fxItems = (owner?.items?.contents ?? []).filter(i => ((i.system.category === "feat" || i.system.category === "feature" || i.system.category === "background") && isPassiveActive({ category: i.system.category, passive: i.system.passive as PassiveItem["passive"] })) || (i.system.category === "equipment" && (i.system.passive as { active?: string } | undefined)?.active === "on"));
     const spellFx = normalizeFx((owner as unknown as { getFlag?(s: string, k: string): unknown } | null)?.getFlag?.("dnd-concept", "spellFx"));
     this.spellFx = spellFx;
+    {   // 28/12: sentidos vindos de raça, habilidades, talentos, itens usados e magias ativas (tabela de dados) entram na tabela de Sentidos — e daí na visão do token
+      const items = (owner?.items?.contents ?? []) as unknown as { name: string; system: { category: string; passive?: unknown } }[], extra: { origin: { kind: "race" | "feature" | "feat" | "spell" | "item"; name: string }; profile: TraitProfile }[] = [];
+      const mk = (kind: "race" | "feature" | "feat" | "spell" | "item", name: string, senses: string): void => { if (senses) extra.push({ origin: { kind, name }, profile: { senses, languages: "", moveLand: null, moveFly: null, moveSwim: null, moveClimb: null, rmBase: null, rmHalfLevel: false } }); };
+      const seen = new Set<string>();
+      for (const i of items) { const c = i.system.category; if (!seen.has(c + i.name) && (c === "race" || ((c === "feature" || c === "feat" || c === "equipment") && isPassiveActive({ category: c as never, passive: i.system.passive as never })))) { seen.add(c + i.name); mk(c === "race" ? "race" : c === "equipment" ? "item" : (c as "feature" | "feat"), i.name, c === "feat" && slugOf(i.name) === "sentido-sismico-golias" ? goliasSeismic(pre?.abilities.wis.baseValue ?? null) : sensesOf(i.name)); } }
+      for (const f of spellFx) if (!seen.has("spell" + f.spell)) { seen.add("spell" + f.spell); mk("spell", f.spell, sensesOf(f.spell)); }
+      if (extra.length) { this.traitInputs = { ...this.traitInputs!, sources: [...this.traitInputs!.sources, ...extra] }; this.traits = collectTraits(this.traitInputs.sources, this.traitInputs.manual, this.traitInputs.level); }
+    }
     const nowT = (globalThis as unknown as { game?: { time?: { worldTime?: number } } }).game?.time?.worldTime ?? 0;
     const clsOwn0 = (owner?.items?.contents ?? []).find(i => i.system.category === "class") as { system: { classData?: { levels?: unknown } } } | undefined, lvC = Number(raw.identity?.level ?? 0) || 0;
     const clsVals = classValueAt((clsOwn0?.system.classData?.levels ?? {}) as never, lvC), clsDice = classDiceAt((clsOwn0?.system.classData?.levels ?? {}) as never, lvC);

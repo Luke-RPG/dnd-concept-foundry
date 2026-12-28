@@ -173,7 +173,8 @@ export async function useItem(actorIn: unknown, itemId: string): Promise<void> {
     if (have < rule.count) { await itemDoc.setFlag(NS, "counter", have); await say(actor, `<p><strong>${esc(item.name)}</strong></p><p>${esc(ts("CounterMark", { n: have, max: rule.count }))}</p>`, []); return; }
     await itemDoc.setFlag(NS, "counter", 0);
   }
-  const qty = Number(item.system.quantity ?? 1); if (!st && !(qty >= 1)) return notify("warn", ts("NoneLeft", { name: item.name }));
+  const qty = Number(item.system.quantity ?? 1), consumable = item.system.category === "equipment";   // 28/12: só ITEM se gasta; habilidade, talento e traço sem «N/dia» no livro são ilimitados (Sacrifício do Mártir gastava a «quantidade» e travava no 2º uso)
+  if (!st && consumable && !(qty >= 1)) return notify("warn", ts("NoneLeft", { name: item.name }));
   const dst = targetActor(actor); if (dst !== actor && !canWrite(dst as never)) return notify("warn", ts("NoWrite", { name: dst.name }));
   const parts: string[] = [], rolls: unknown[] = [], patch: Record<string, unknown> = {};
   const dead = !!dst.system.combat?.dead; let keepQty = !!rule.keep;
@@ -354,7 +355,7 @@ export async function useItem(actorIn: unknown, itemId: string): Promise<void> {
     parts.push(ts("SummonResult", { names: r.names.join(", ") }), ...r.notes);
   }
   if (st) { await item.update({ "system.usesSpent": st.spent + cost }); parts.push(ts("UsesLeft", { n: (st.left ?? cost) - cost, max: st.max ?? 0 })); }
-  else if (!keepQty) await item.update({ "system.quantity": qty - 1 });
+  else if (!keepQty && consumable) await item.update({ "system.quantity": qty - 1 });
   await say(actor, `<p><strong>${esc(item.name)}</strong></p>${parts.map(p => `<p>${esc(p)}</p>`).join("")}`, rolls);
   if (castSrc) await castSpell(actor, castSrc.id, "", castSrc as never, rule.castAbility);
 }

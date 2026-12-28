@@ -31,6 +31,7 @@ import type { ItemRules } from "../engine/combat/item-rules.js";
 export interface WeaponData {
   enabled: boolean; count: number; sides: number; damageType: string; damageCategory: "physical" | "elemental" | "other";
   flat: number; attackAbility: "str" | "dex"; damageAbility: "none" | "str" | "str15"; attackBonus: number; critMin: number; critMultiplier: number;
+  /** 1.8.0: empunhadura (auto = a da arma no livro) e tamanho da arma */ grip?: "auto" | "one" | "two"; size?: "medium" | "large";
 }
 /** Entrada só de cálculo (não persistida): limite de Destreza na CA vindo da armadura equipada. */
 export interface ActorData {

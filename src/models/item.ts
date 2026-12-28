@@ -47,7 +47,9 @@ export class ConceptItemModel extends foundry.abstract.TypeDataModel {
         damageCategory: new fields.StringField({ required: true, initial: "physical", choices: ["physical", "elemental", "other"] }),
         flat: adjustment(), attackAbility: new fields.StringField({ required: true, initial: "str", choices: ["str", "dex"] }),
         damageAbility: new fields.StringField({ required: true, initial: "none", choices: ["none", "str", "str15"] }),
-        attackBonus: adjustment(), critMin: adjustment(), critMultiplier: adjustment()
+        attackBonus: adjustment(), critMin: adjustment(), critMultiplier: adjustment(),
+        grip: new fields.StringField({ required: true, initial: "auto", choices: ["auto", "one", "two"] }),
+        size: new fields.StringField({ required: true, initial: "medium", choices: ["medium", "large"] })
       }),
       rules: new fields.SchemaField(Object.fromEntries(RULE_SLOTS.map(slot => [slot, new fields.SchemaField({
         kind: new fields.StringField({ required: true, initial: "none", choices: ["none", "attackBonus", "damageFlat", "damageDice"] }),

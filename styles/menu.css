@@ -342,7 +342,7 @@
 
 /* Linha do tempo (Lore) */
 #km-menu .km-timeline { position: relative; margin-bottom: 14px; border: 1px solid var(--bronze); border-radius: 6px; background: radial-gradient(ellipse at 50% 60%, #272017 0%, #14110c 75%); box-shadow: inset 0 0 40px #000a; }
-#km-menu .km-axis { position: relative; height: 310px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+#km-menu .km-axis { position: relative; height: 350px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
 #km-menu .km-axis.grab { cursor: grabbing; }
 #km-menu .km-axisline { position: absolute; left: 0; right: 0; top: 110px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold) 4%, var(--gold) 96%, transparent); box-shadow: 0 0 10px #d5b68166; }
 #km-menu .km-tick { position: absolute; top: 110px; width: 0; height: 12px; border-left: 1px solid var(--bronze-hi); }
@@ -357,10 +357,10 @@
 #km-menu .km-mark b { font: 600 .72rem "KM Cinzel", serif; color: var(--gold); }
 #km-menu .km-mark span { font-size: .8rem; color: var(--ink); }
 #km-menu .km-mark.sel span, #km-menu .km-mark:hover span { color: var(--gold-hi); }
-#km-menu .km-lane0 b { top: 78px; } #km-menu .km-lane0 span { top: 130px; }
-#km-menu .km-lane1 b { top: 54px; } #km-menu .km-lane1 span { top: 176px; }
-#km-menu .km-lane2 b { top: 30px; } #km-menu .km-lane2 span { top: 222px; }
-#km-menu .km-lane3 b { top: 6px; } #km-menu .km-lane3 span { top: 268px; }
+#km-menu .km-lane0 b { top: 78px; } #km-menu .km-lane0 span { top: 152px; }
+#km-menu .km-lane1 b { top: 54px; } #km-menu .km-lane1 span { top: 198px; }
+#km-menu .km-lane2 b { top: 30px; } #km-menu .km-lane2 span { top: 244px; }
+#km-menu .km-lane3 b { top: 6px; } #km-menu .km-lane3 span { top: 290px; }
 #km-menu .km-lane1::before, #km-menu .km-lane2::before, #km-menu .km-lane3::before { content: ""; position: absolute; left: 0; width: 1px; background: var(--bronze); top: 30px; height: 74px; opacity: .6; }
 #km-menu .km-now { position: absolute; top: 20px; bottom: 20px; width: 0; border-left: 2px dashed var(--gold-hi); pointer-events: none; }
 #km-menu .km-now span { position: absolute; top: -4px; left: 6px; padding: 1px 8px; background: var(--gold); color: #14110c; font: 600 .72rem "KM Cinzel", serif; border-radius: 2px 8px 8px 2px; }

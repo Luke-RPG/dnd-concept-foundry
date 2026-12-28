@@ -2815,3 +2815,20 @@ body.system-dnd-concept .concept-browse input[type=checkbox]::before, body.syste
 .concept-slot-edit th, .concept-slot-edit td { padding: 0.15rem 0.3rem; text-align: left; }
 .concept-slot-edit input { width: 4.5rem; }
 .concept-tip-note { display: block; margin-top: 0.3rem; opacity: 0.75; max-width: 260px; }
+
+/* 1.7.3 — botão «mostrar aura» ao lado esquerdo da habilidade na HUD */
+#concept-hud .hud-rowwrap { display: flex; align-items: center; gap: 2px; }
+#concept-hud .hud-rowwrap .hud-row { flex: 1; min-width: 0; }
+#concept-hud .hud-aurabtn { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; line-height: 1; border: 1px solid #6a5a3c; border-radius: 4px; background: rgba(20,18,16,.9); color: #d5b681; cursor: pointer; }
+#concept-hud .hud-aurabtn:hover { background: #3a2f1c; color: #f3dfae; }
+#concept-hud .hud-aurabtn.on { background: #1d4a6b; border-color: #7fc8ff; color: #bfe6ff; box-shadow: 0 0 6px #7fc8ff88; }
+
+/* 1.7.3 — de onde vem o dano (cartão e janela de dano) */
+.dnd-concept .concept-dmg-parts, .application .concept-dmg-parts { list-style: none; margin: 4px 0; padding: 4px 6px; border: 1px solid #6a5a3c66; border-radius: 4px; background: #0003; font-size: .82rem; }
+.dnd-concept .concept-dmg-parts li, .application .concept-dmg-parts li { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
+.dnd-concept .concept-dmg-parts li b, .application .concept-dmg-parts li b { white-space: nowrap; }
+
+/* 28/12 — botão «enviar para a HUD» nas linhas de habilidade, magia e item */
+.dnd-concept .concept-row-actions .concept-hud-btn { opacity: .55; }
+.dnd-concept .concept-row-actions .concept-hud-btn.is-on { opacity: 1; background: #3a2f1c; color: #f3dfae; border-color: #d5b681; }
+.dnd-concept .concept-row-actions .concept-hud-btn:hover { opacity: 1; }

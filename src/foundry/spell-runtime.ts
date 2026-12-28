@@ -72,7 +72,7 @@ export function spellSheetData(actor: unknown) {
   const a = actor as Actor, cls = classOf(a), level = levelOf(a);
   const total = cls ? slotBonusOf(a as never, slotsAt(cls.system.classData, level)) : [], used = normalizeUsed(a.getFlag?.(NS, FLAG_USED));
   const ability = cls ? castAbilityOf(actor as never, cls as never) : "", mod = ability ? a.system.derived.abilities?.[ability]?.value ?? null : null;
-  const own = cls ? ownBonusSlots(a as never) : [], bonusText = own.map((n, c) => n > 0 && (total[c] ?? 0) > 0 ? `${c}º +${n}` : "").filter(Boolean).join(" · "), cannotCast = !!cls && ((a.system.derived.abilities?.[ability] as { baseScore?: number | null } | undefined)?.baseScore ?? 99) <= 9 && !!ability;
+  const own = cls ? ownBonusSlots(a as never) : [], bonusText = own.map((n, c) => n > 0 && (total[c] ?? 0) > 0 ? `${c}º +${n}` : "").filter(Boolean).join(" · "), cannotCast = !!cls && ((a.system.derived.abilities?.[ability] as { score?: number | null } | undefined)?.score ?? 99) <= 9 && !!ability;
   return { bonusText, cannotCast, hasClass: !!cls, className: cls?.name ?? "", ability, abilityLabel: "DNDCONCEPT.Ability." + (ability || "int"), abilityMod: mod, abilityText: mod === null ? "—" : (mod >= 0 ? "+" : "−") + Math.abs(mod), level, slots: slotSummary(total, used).filter(s => s.total > 0), active: normalizeActive(a.getFlag?.(NS, FLAG_ACTIVE)) };
 }
 

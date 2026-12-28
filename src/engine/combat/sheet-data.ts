@@ -6,6 +6,9 @@
  */
 import { id, integer, fail, diagnostic, DataError } from "../data-validation.js";
 import { sizedWeaponDice } from "./weapon-size.js";
+import { gripDamageAbility, largeWeaponPenalty, parseDice } from "./weapon-grip.js";
+/** Arma grande fora da tabela: usa o «Dano (G)» da ficha, se o dado atual ainda for o normal (não mexido à mão). */
+function largeDiceFromGear(text: string | undefined, current: { readonly count: number; readonly sides: number }): { count: number; sides: number } | null { const d = parseDice(text); return d && (d.count !== current.count || d.sides !== current.sides) ? d : null; }
 import type { SubjectRef } from "../events/contracts.js";
 import { planAttacks, type AttackPlan } from "./actions.js";
 import { hpState, type HpState } from "./ledger.js";
@@ -22,13 +25,14 @@ export interface CombatSheet {
 export interface WeaponSheet {
   readonly enabled: boolean; readonly count: number; readonly sides: number; readonly damageType: string; readonly damageCategory: string;
   readonly flat: number; readonly attackAbility: "str" | "dex"; readonly damageAbility?: "none" | "str" | "str15"; readonly attackBonus: number; readonly critMin: number; readonly critMultiplier: number;
+  /** 1.8.0 */ readonly grip?: "auto" | "one" | "two"; readonly size?: "medium" | "large";
 }
 /** Valores derivados e ficha de um Actor, extraídos pelo adaptador. `null` = ainda pendente na ficha. */
 export interface ActorCombatView {
   readonly actorId: string; readonly name: string; readonly size: string; readonly brutalDepth?: number; readonly brutalDice?: number; readonly tags?: readonly string[]; /** condições ativas (nomes) */ readonly conditions?: readonly string[];
   readonly hpCurrent: number | null; readonly hpMax: number | null; readonly staminaMax: number | null;
   readonly bba: number | null; readonly armorAc?: number; readonly ac: number | null; readonly touchAC: number | null; readonly fortitude: number | null;
-  readonly conScore: number | null; readonly strMod: number | null; readonly dexMod: number | null;
+  readonly conScore: number | null; readonly strMod: number | null; readonly dexMod: number | null; /** tem o talento Empunhadura Primata (arma grande sem penalidade) */ readonly primalGrip?: boolean;
   readonly combat: CombatSheet;
 }
 export type Built<T> = { readonly status: "ok"; readonly value: T } | { readonly status: "invalid"; readonly code: string; readonly message: string; readonly path: string };
@@ -70,12 +74,13 @@ export const hpOf = (view: ActorCombatView): HpState => hpState({ current: need(
 
 export type AttackAction = "attack" | "full-attack" | "charge";
 /** Parcelas do bônus de ataque exibidas no cartão ("etiquetas"); `delta` por golpe vem de plan.attacks[i].bonus − baseBonus. */
-export interface BonusPart { readonly key: "bba" | "str" | "dex" | "weapon" | "rules"; readonly value: number }
-export interface BuiltAttacker { readonly attacker: PipelineAttacker; readonly plan: AttackPlan; readonly weaponLabel: string; readonly parts: readonly BonusPart[]; readonly baseBonus: number }
+export interface BonusPart { readonly key: "bba" | "str" | "dex" | "weapon" | "size" | "rules"; readonly value: number }
+export interface BuiltAttacker { /** origem do dano fixo da arma (para mostrar de onde vem cada ponto) */ readonly dmg?: { readonly weaponFlat: number; readonly strValue: number; readonly strMode: string; readonly dice: { readonly count: number; readonly sides: number } }; readonly disadvantage?: boolean; readonly attacker: PipelineAttacker; readonly plan: AttackPlan; readonly weaponLabel: string; readonly parts: readonly BonusPart[]; readonly baseBonus: number }
 /** `opts.rules` = regras do item (F4-01); `opts.targetTags` = tags do alvo (`null`/ausente = sem alvo). */
-export function buildAttacker(view: ActorCombatView, weaponIn: WeaponSheet, weaponName: string, action: AttackAction, opts: { readonly rules?: ItemRules | undefined; readonly targetTags?: readonly string[] | null } = {}): Built<BuiltAttacker> {
+export function buildAttacker(view: ActorCombatView, weaponIn: WeaponSheet, weaponName: string, action: AttackAction, opts: { readonly rules?: ItemRules | undefined; readonly targetTags?: readonly string[] | null; /** dados do livro da arma (mãos e «Dano (G)») */ readonly gear?: { readonly handed?: string; readonly damageLarge?: string } | undefined } = {}): Built<BuiltAttacker> {
   try {
-    const big = sizedWeaponDice(weaponName, view.size, weaponIn), weapon: WeaponSheet = big ? { ...weaponIn, ...big } : weaponIn;   // tabela «Dano (G)»: portador Grande ou maior
+    const wantLarge = weaponIn.size === "large", big = sizedWeaponDice(weaponName, wantLarge ? "large" : view.size, weaponIn) ?? (wantLarge ? largeDiceFromGear(opts.gear?.damageLarge, weaponIn) : null), weapon: WeaponSheet = big ? { ...weaponIn, ...big } : weaponIn;   // tabela «Dano (G)»: portador Grande ou maior, ou arma marcada como grande
+    const sizePenalty = largeWeaponPenalty(weaponIn.size, view.size, view.primalGrip === true);
     if (!weapon.enabled) return bad("not-a-weapon", `${weaponName} não está marcado como arma.`);
     if (view.combat.dead) return bad("attacker-dead", `${view.name} está morto e não pode atacar.`);
     if (weapon.count < 1 || weapon.sides < 2) return bad("pending-data", `${weaponName}: defina a quantidade e as faces do dado de dano.`);
@@ -91,15 +96,15 @@ export function buildAttacker(view: ActorCombatView, weaponIn: WeaponSheet, weap
     const hpCurrent = need(view.hpCurrent, "PV atuais", view.name), hpMax = need(view.hpMax, "PV máximos", view.name);
     // Ataque Extra e duas armas só valem em ataque total (ADR-039); ataque simples e investida ignoram esses campos da ficha.
     // Dano: "Força" soma o modificador; "Força ×1,5" é o corpo a corpo de duas mãos (Livro do Jogador, Equipamento). Arredondamento do ×1,5 NÃO consta no livro: assumido para baixo (pendente de Lucas).
-    const dmgMode = weapon.damageAbility ?? "none";
+    const dmgMode = gripDamageAbility(weapon.damageAbility, weapon.grip, opts.gear?.handed);   // 1.8.0: 1 ou 2 mãos
     const strDamage = dmgMode === "none" ? 0 : (() => { const m = need(view.strMod, "Força", view.name); return dmgMode === "str15" ? Math.floor(m * 1.5) : m; })();
     const rules = evaluateRules(opts.rules, opts.targetTags ?? null, { selfTags: view.tags ?? [], action, weaponDamageType: dt }), ruleBonus = rules.attackBonus;
     const full = action === "full-attack";
-    const plan = planAttacks({ baseBonus: bba + mod + weapon.attackBonus + ruleBonus, extraAttacks: full ? view.combat.extraAttacks : 0, naturalForms: 1,
+    const plan = planAttacks({ baseBonus: bba + mod + weapon.attackBonus + sizePenalty.attack + ruleBonus, extraAttacks: full ? view.combat.extraAttacks : 0, naturalForms: 1,
       twoWeapon: full && view.combat.twoWeapon !== "off" ? view.combat.twoWeapon : null, fullAttack: full, charge: action === "charge" });
     if (plan.status !== "ok") return bad(plan.diagnostics[0]?.code ?? "plan", plan.diagnostics[0]?.message ?? "Plano de ataques inválido.");
-    return { status: "ok", value: { plan, weaponLabel: weaponName, baseBonus: bba + mod + weapon.attackBonus + ruleBonus,
-      parts: [{ key: "bba", value: bba }, { key: weapon.attackAbility, value: mod }, { key: "weapon", value: weapon.attackBonus }, ...(ruleBonus !== 0 ? [{ key: "rules" as const, value: ruleBonus }] : [])], attacker: {
+    return { status: "ok", value: { plan, weaponLabel: weaponName, dmg: { weaponFlat: weapon.flat, strValue: strDamage, strMode: dmgMode, dice: { count: weapon.count, sides: weapon.sides } }, ...(sizePenalty.disadvantage ? { disadvantage: true } : {}), baseBonus: bba + mod + weapon.attackBonus + sizePenalty.attack + ruleBonus,
+      parts: [{ key: "bba", value: bba }, { key: weapon.attackAbility, value: mod }, { key: "weapon", value: weapon.attackBonus }, ...(sizePenalty.attack !== 0 ? [{ key: "size" as const, value: sizePenalty.attack }] : []), ...(ruleBonus !== 0 ? [{ key: "rules" as const, value: ruleBonus }] : [])], attacker: {
       attackBonuses: plan.attacks.map(a => a.bonus), crit: { min: Math.max(2, weapon.critMin - rules.critShift), multiplier: Math.max(2, weapon.critMultiplier + rules.critMultAdd), brutalDepth: view.brutalDepth ?? 2, brutalDice: view.brutalDice ?? 1 }, confirmBonus: rules.confirm,
       components: [{ id: "c1", source: "arma", type: dt, category: weapon.damageCategory, weapon: stepDie(weapon.count, weapon.sides, rules.dieStep),
         extra: rules.dice.filter(d => d.type === null || d.type === normalizeTag(dt)).map(d => ({ count: d.count, sides: d.sides, ...(d.critOnly ? { critOnly: true } : {}), ...(d.critPerMult ? { critPerMult: true } : {}) })), flat: weapon.flat + strDamage + rules.flat + rules.typedFlat.filter(f => f.type === normalizeTag(dt)).reduce((a, f) => a + f.value, 0), critFlat: rules.critFlat, brutalFlat: rules.brutalFlat },
