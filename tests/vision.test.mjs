@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { visionPlan, visionChange, DEFAULT_RANGE } from '../.local-tests/compiled/engine/vision/vision.js';
+import { seesColorInDark, visionPlan, visionChange, DEFAULT_RANGE } from '../.local-tests/compiled/engine/vision/vision.js';
 test('sem sentidos: visão básica de 12 m', () => {
   const p = visionPlan([]); assert.deepEqual(p.sight, { enabled: true, range: 12, visionMode: 'basic' }); assert.equal(DEFAULT_RANGE, 12); assert.deepEqual(p.detection, {});
 });
@@ -22,4 +22,12 @@ test('alteração só do que mudou; remove o que a ficha não dá mais', () => {
   const ok = { sight: { enabled: true, range: 18, visionMode: 'darkvision' }, detectionModes: { feelTremor: { enabled: true, range: 9 }, basicSight: { enabled: true, range: 18 } } };
   assert.equal(visionChange(ok, plan), null);
   assert.deepEqual(visionChange({ sight: { enabled: true, range: 18, visionMode: 'darkvision' }, detectionModes: {} }, visionPlan([{ id: 'escuro', distance: 18 }]), 'prototypeToken.'), null);
+});
+test('anão enxerga cores no escuro; outras raças, não; penumbra não muda', () => {
+  const dark = [{ id: 'escuro', distance: 18 }];
+  assert.equal(visionPlan(dark, false, true).sight.visionMode, 'dndDarkvisionColor');
+  assert.equal(visionPlan(dark, false, false).sight.visionMode, 'darkvision');
+  assert.equal(visionPlan([{ id: 'penumbra', distance: 12 }], false, true).sight.visionMode, 'lightAmplification');
+  for (const r of ['Anão', 'anao', 'Anã', 'Anão da Colina', 'ANÃO']) if (r !== 'Anã') assert.ok(seesColorInDark(r), r);
+  for (const r of ['Elfo', 'Humano', 'Meio-orc', 'Anãozinho', '']) assert.equal(seesColorInDark(r), false, r);
 });

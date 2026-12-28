@@ -9,6 +9,8 @@ import { normalizeTag } from "../engine/combat/item-rules.js";
 import { addFx, normalizeFx } from "../engine/spells/spell-fx.js";
 import { implied } from "../engine/conditions/condition-rules.js";
 
+/** ActiveEffect.showIcon = ALWAYS (2). Sem isto o efeito nasce «CONDITIONAL» e o Foundry só mostra o ícone no token se houver duração: as condições nunca apareciam no token (nem no halo). */
+const SHOW_ICON_ALWAYS = 2;
 const NS = "dnd-concept", CONDITION_ICON = "icons/svg/aura.svg";
 /** Ícones por condição (caminho). Vazio = genérico. Lucas troca aqui quando os ícones existirem. */
 export const CONDITION_ICONS: Readonly<Record<string, string>> = {};
@@ -43,9 +45,9 @@ export async function reconcile(actor: Doc): Promise<void> {
     const del = [...have.entries()].flatMap(([s, ids]) => want.has(s) ? ids.slice(1) : ids);
     const add = [...want].filter(s => !have.has(s));
     if (del.length) await actor.deleteEmbeddedDocuments("ActiveEffect", del);
-    const troca = actor.effects.contents.flatMap(e => { const s = [...e.statuses].find(x => want.has(x) && all.has(x)); return s && e.img !== iconeDe(s, all.get(s)!) && !del.includes(e.id) ? [{ _id: e.id, img: iconeDe(s, all.get(s)!) }] : []; });
+    const troca = actor.effects.contents.flatMap(e => { const s = [...e.statuses].find(x => want.has(x) && all.has(x)); return s && (e.img !== iconeDe(s, all.get(s)!) || (e as { showIcon?: number }).showIcon !== SHOW_ICON_ALWAYS) && !del.includes(e.id) ? [{ _id: e.id, img: iconeDe(s, all.get(s)!), showIcon: SHOW_ICON_ALWAYS }] : []; });
     if (troca.length) await (actor as unknown as { updateEmbeddedDocuments(t: string, u: object[]): Promise<unknown> }).updateEmbeddedDocuments("ActiveEffect", troca);
-    if (add.length) await actor.createEmbeddedDocuments("ActiveEffect", add.map(s => ({ name: all.get(s)!, img: iconeDe(s, all.get(s)!), statuses: [s], flags: { [NS]: { condition: true } } })));
+    if (add.length) await actor.createEmbeddedDocuments("ActiveEffect", add.map(s => ({ name: all.get(s)!, img: iconeDe(s, all.get(s)!), statuses: [s], showIcon: SHOW_ICON_ALWAYS, flags: { [NS]: { condition: true } } })));
   } finally { busy.delete(actor.id); }
 }
 /** Liga/desliga uma condição pela lista da ficha. Ligar um nível (Exausto III, Trauma II…) liga também os anteriores e o que ela traz (ex.: Exausto V traz Enjoado); desligar tira o que veio junto. */

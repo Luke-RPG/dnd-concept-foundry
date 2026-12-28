@@ -16,3 +16,8 @@
 - Instalação pelo endereço do manifesto no Foundry 14.371 (aba Sistemas, Instalar Sistema): «instalado com sucesso», 7.886 arquivos, versão 0.90.0, compêndios com 4.280 itens e 46 invocações.
 - Não testado: instalação em outro computador ou Foundry limpo, uso como Jogador (não Mestre), Foundry em Linux ou Mac.
 - O teste do instalador local (`test:installer`, PowerShell) não roda no GitHub; o fluxo usa `npm test`, `typecheck` e `build`.
+
+## 1.1.0 (27/12/2026)
+- Publicada a pedido de Lucas: commit `ee135e0` e tag `v1.1.0` em `main`; o fluxo de lançamento passou (testes, zip de 124 MB e `system.json` com a versão 1.1.0 no ar).
+- A cópia de publicação (`dnd-concept-publicacao`) tinha sumido: foi clonada de novo do GitHub e os arquivos alterados foram copiados (sem `prototypes/visual`, `m*.png`, `.claude`, `AGENTS.md`, `COMECE-AQUI.md`). Nessa cópia o Git usa o e-mail noreply do GitHub, nunca o e-mail privado.
+- Não testado: instalação pelo manifesto em outro computador.

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const assets = ["system.json", "lang/pt-BR.json", "styles/dnd-concept.css", "templates/ui/actor.hbs", "templates/ui/npc.hbs", "templates/ui/item.hbs",
+const assets = ["system.json", "lang/pt-BR.json", "styles/dnd-concept.css", "styles/menu.css", "templates/ui/actor.hbs", "templates/ui/npc.hbs", "templates/ui/item.hbs",
   "templates/ui/roll-dialog.hbs", "templates/ui/check-chat.hbs"];
 
 export default defineConfig({
@@ -28,6 +28,8 @@ export default defineConfig({
       if (existsSync(ficha)) cpSync(ficha, resolve(root, "dist/assets/ficha"), { recursive: true, filter: (src) => !/\.[a-z0-9]+$/i.test(src) || /\.webp$/.test(src) });
       const aba = resolve(root, "assets/aba");   // 0.87.15: figuras, artes, fundos e cantos da aba lateral (classe, raça, divindade)
       if (existsSync(aba)) cpSync(aba, resolve(root, "dist/assets/aba"), { recursive: true, filter: (src) => !/\.[a-z0-9]+$/i.test(src) || /\.(webp|jpg)$/.test(src) });
+      const menu = resolve(root, "assets/menu");   // 1.2.0 (ADR-089): fontes, texturas e sons do menu em tela cheia
+      if (existsSync(menu)) cpSync(menu, resolve(root, "dist/assets/menu"), { recursive: true, filter: (src) => !/\.[a-z0-9]+$/i.test(src) || /\.(ttf|jpg|ogg)$/.test(src) });
       // 0.89.0: compêndios (se já foram montados); sem eles, o system.json do pacote não os lista.
       const packs = resolve(root, "packs");
       if (existsSync(packs)) cpSync(packs, resolve(root, "dist/packs"), { recursive: true });

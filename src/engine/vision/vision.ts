@@ -8,6 +8,10 @@
  * Alcance padrão de qualquer tipo de visão = 12 m (decisão de Lucas, 21/12/2026): vale para a visão básica, para cada sentido sem distância escrita e para os modos de detecção. A distância escrita na ficha manda por cima. As distâncias estão em metros, a unidade da cena do sistema.
  */
 export const DEFAULT_RANGE = 12;
+/** Modo de visão próprio: Visão no Escuro que enxerga em cores (anões; ADR-097). Definido em foundry/low-light.ts. */
+export const DARKVISION_COLOR_MODE = "dndDarkvisionColor";
+/** Anão (e sub-raças: «Anão da Colina»…) enxerga cores no escuro; as demais raças com Visão no Escuro enxergam em preto e branco. */
+export const seesColorInDark = (race: string): boolean => /(^|[^a-z])anao([^a-z]|$)/.test(race.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
 export interface SenseLike { readonly id: string; readonly distance: number | null }
 export interface VisionPlan {
   readonly sight: { readonly enabled: true; readonly range: number; readonly visionMode: string };
@@ -17,10 +21,10 @@ export interface VisionPlan {
 export const DETECTION_KEYS = ["seeInvisibility", "feelTremor", "seeAll"] as const;
 const DETECTION_OF: Readonly<Record<string, (typeof DETECTION_KEYS)[number]>> = { verVisivel: "seeInvisibility", visaoVerdadeira: "seeInvisibility", sismico: "feelTremor", ecolocalizacao: "seeAll" };
 const range = (d: number | null): number => (d === null ? DEFAULT_RANGE : Math.max(0, d));
-export function visionPlan(senses: readonly SenseLike[], trueSightSpell = false): VisionPlan {
+export function visionPlan(senses: readonly SenseLike[], trueSightSpell = false, colorDark = false): VisionPlan {
   const by = new Map(senses.map(s => [s.id, s.distance] as const));
   let visionMode = "basic", sightRange = DEFAULT_RANGE;
-  if (by.has("escuro")) { visionMode = "darkvision"; sightRange = range(by.get("escuro")!); }
+  if (by.has("escuro")) { visionMode = colorDark ? DARKVISION_COLOR_MODE : "darkvision"; sightRange = range(by.get("escuro")!); }
   else if (by.has("penumbra")) { visionMode = "lightAmplification"; sightRange = range(by.get("penumbra")!); }
   const detection: Record<string, { enabled: true; range: number }> = {}, unmapped: string[] = [];
   for (const s of senses) {

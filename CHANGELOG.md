@@ -1,3 +1,65 @@
+## 1.7.2 — importar pacote com todos os NPCs
+
+- Corrigido: importar o pacote de Alexandria deixava a maioria dos NPCs em «Neutros». Agora todos vão para a aba da sua casa de uma vez (ADR-098).
+
+## 1.7.1 — clique na linha da árvore, halo, nome inteiro na linha do tempo
+
+- Corrigido: as condições não apareciam no token (efeito criado sem «mostrar ícone»), por isso o halo não aparecia. Agora aparecem, e o halo as arranja em volta do token.
+- Linha do tempo: nome do evento inteiro, sem «…».
+- Visão na Penumbra com as cores normais (sem o verde); Visão no Escuro continua em preto e branco, exceto anões, que enxergam cores (ADR-097).
+- Corrigido: clicar numa linha da árvore (modo edição) agora abre a janelinha de cor no Foundry de verdade. O painel capturava o clique para poder arrastar; agora só captura quando você arrasta (ADR-096).
+
+## 1.7.0 — halo de efeitos em volta do token
+
+- Condições e efeitos aparecem em círculo em volta do token (como o módulo PF2e Effects Halo, mas nativo). Opções nas Configurações do sistema; ajuste por ator no botão «Halo de efeitos» da ficha (Mestre).
+- Menu → Grupo: clicar no retrato abre a ficha sem fechar o menu (já no 1.6.0 instalado).
+- Não testado no Foundry real (ADR-095).
+
+## 1.6.0 — cor linha a linha na árvore, pastas no Dramatis, atitude dos NPCs
+
+- **Árvore:** clique numa linha (modo edição) para escolher a cor só dela ou «Usar a cor da família»; seletor da cor da família na barra; ↺ restaura tudo.
+- **Dramatis:** pastas e subpastas nas abas (Alexandria › Casa Valedorn…), «＋ Subaba» e «Mover aba para…»; contorno do cartão verde (aliado), amarelo (neutro) ou vermelho (inimigo), escolhido pelo Mestre na janela do NPC; campos «Quem é» e «História» maiores.
+- **Linha do tempo:** evento em foco em vermelho.
+- **Grupo:** clicar no retrato abre a ficha sem fechar o menu.
+- **Conteúdo de Alexandria (em `.local/`):** corrigido o pacote (NPCs agora vão para a aba da casa, «Quem é» e «História» separados); pasta Alexandria em Casas e em Histórias.
+- Ainda **não testado no Foundry real** (ADR-094).
+
+## 1.5.0 — pastas na Lore e nas árvores, só banner, linha do tempo que acompanha o eixo
+
+- **Lore:** toda entrada pode ter subentradas (Alexandria › Torre Estrelada, Bosquedouro). Botões «＋ Subentrada» e «Mover para…»; excluir uma entrada não apaga as de dentro.
+- **Árvores genealógicas:** pastas de árvores (ex.: Alexandria com as casas Valedorn e Serrane); só o estilo banner, com nome e títulos completos (sem reticências); «Trazer do Dramatis» usa a caixa grande com abas e busca.
+- **Linha do tempo:** os cartões acompanham o eixo (evento em foco ao centro e 2 vizinhos de cada lado); «Citado em» recolhido (ADR-093).
+- Conteúdo de Alexandria agora com imagens dos PDFs e as pastas (pacote em `.local/`, fora do Git).
+- Ainda **não testado no Foundry real**.
+
+## 1.4.0 — parentescos livres, linha do tempo, vínculos maiores e pacote de conteúdo
+
+- **Árvore genealógica:** filho de quem tem cônjuge pergunta quem são os pais (pode ser só um); cada parentesco direto tem × para desvincular; «Trazer do Dramatis» (só nome e imagem); linhas coloridas por família; títulos em todos os estilos; NPC ganha «Ver na árvore genealógica».
+- **Vínculos:** janela grande com busca e abas (Pessoas, uma por seção da Lore, Linha do tempo, Quests); NPC e pessoa da árvore ligados contam como um só; novo alvo: evento da linha do tempo.
+- **Linha do tempo (ADR-092):** nova aba na Lore, com eixo de anos, zoom, períodos, «momento atual» e eventos com texto vinculável. O calendário do jogo entra depois (campo «data» já existe).
+- **Exportar/Importar** (Mestre): arquivo JSON com todo o conteúdo do menu; importar junta ao que existe, sem apagar nada.
+- Ainda **não testado no Foundry real**.
+
+## 1.3.0 — árvores genealógicas, vínculos na Lore e aba Idiomas
+
+- **Árvores genealógicas (ADR-091):** nova aba «Árvores genealógicas» dentro da Lore, inspirada no app Cythera. Várias árvores; pessoas com ficha (títulos, casa ou família, idade, texto); posição automática por geração com casais lado a lado; estilos Diagrama, Retrato e Banner; zoom, arrastar e centralizar. O Mestre acrescenta pai/mãe, cônjuge, filho(a), irmão(ã) ou traz a família, escolhendo alguém que já existe ou criando na hora; desfazer e refazer; uma pessoa pode ser ligada a um NPC do Dramatis Personae.
+- **Vínculos no texto da Lore:** o Mestre seleciona um trecho (na Lore, no «Sobre» da pessoa, no «Quem é» e na «História» do NPC) e o liga a um NPC, uma pessoa da árvore, uma entrada ou página da Lore ou uma quest. Para todos o trecho vira um link; as fichas mostram «Citado em». NPC oculto não aparece para o jogador.
+- **Aba Idiomas:** criada ao lado da Lore, ainda vazia («em breve»).
+- **Grupo:** volta às imagens em diagonal, com contorno dourado.
+- Dados do menu passam ao formato v4 (mundos com o menu 1.2 continuam funcionando). **Ainda não testado no Foundry real.**
+
+## 1.2.1 — menu no estilo da ficha
+
+- **Menu remodelado (ADR-090):** fundo em vitral, abas como peças de vitral coloridas, títulos com divisória ornamental, painéis de couro e bronze, cartões do Grupo em arco com moldura de bronze e placa escura com nome, raça, classe e nível. Quests em couro escuro. Só visual; nada de função mudou. **Ainda não testado no Foundry real.**
+
+## 1.2.0 — menu em tela cheia
+
+- **Menu do jogo (ADR-089):** a tecla **M** abre um menu em tela cheia com cinco abas: **Grupo** (retratos dos personagens da pasta «Party»; clicar abre a ficha), **Lore** (livro com abas, entradas e páginas; imagens com filtro sépia), **Mundo** (foto do mapa ao redor do grupo e botão «Ir ao mapa»), **Dramatis Personae** (NPCs que o Mestre revela) e **Quests** (ativas e concluídas, com desdobramentos).
+- Só o Mestre edita (botão «Modo edição»); as edições chegam a todos os jogadores sem recarregar. NPCs ocultos ficam num diário só do Mestre e nunca chegam ao jogador.
+- Clique direito num ator (ou o botão no cabeçalho da ficha) → «Enviar ao Dramatis Personae».
+- Som e volume do menu por jogador; opção «Abrir o menu ao entrar no mundo».
+- Menu novo e vazio: nenhum conteúdo de campanha vem junto. Detalhes em docs/MENU.md. **Ainda não testado no Foundry real.**
+
 ## 1.1.0 — bônus separados do valor base e outros 10 pedidos de Lucas
 
 - **Valor base × bônus (ADR-088):** o bônus de item/efeito (ex.: Cinto da Força dos Gigantes) fica separado do valor base, com o tipo (sem tipo = sorte). A janela «Detalhes» do atributo mostra valor base, cada bônus com tipo e origem, e o total; as rolagens de atributo e perícia mostram o tipo de cada bônus. PV (Constituição), estamina, graduações por nível, espaços de magia extras por Int/Sab/Car e pré-requisitos de talento usam só o valor base — tirar o item não «desaprende» nada.

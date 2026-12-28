@@ -46,6 +46,9 @@ import { ConceptActorSheet, ConceptNpcSheet } from "./applications/actor-sheet.j
 import { ConceptItemSheet } from "./applications/item-sheet.js";
 import { installTooltipDelay } from "./foundry/tooltip-delay.js";
 import { npcDefaults } from "./engine/npc/overrides.js";
+import { activateMenu, registerMenu } from "./menu/menu.js";
+import { activateHalo, addHaloHeaderControl, registerHalo } from "./foundry/effects-halo.js";
+import { activateLowLightColors } from "./foundry/low-light.js";
 export { ConceptCore } from "./concept-core.js";
 export { openCoreDemoInspector } from "./foundry/demo-inspector.js";
 export { openCorePilotLaboratory } from "./foundry/pilot-laboratory.js";
@@ -55,9 +58,9 @@ Hooks.once("init", () => {
   CONFIG.Actor.dataModels["character"] = ConceptActorModel;
   CONFIG.Actor.dataModels["creature"] = ConceptActorModel;
   CONFIG.Item.dataModels["basic"] = ConceptItemModel;
-  registerCombatSettings();
+  registerCombatSettings(); registerHalo(); addHaloHeaderControl();
   registerConditionStatuses();
-  registerStrikeSeal(); activateStrikeSeal(); registerCalendar(); registerNeeds(); registerPartySheet(); registerHud(); registerIconFrame(); activateIconFrame(); registerMaintenance(); registerCatalogImport(); registerMasterTools();   // 0.63.0: calendário do mundo e aba lateral «Ferramentas do Mestre» (precisam existir antes da interface ser montada)
+  registerStrikeSeal(); activateStrikeSeal(); registerCalendar(); registerNeeds(); registerPartySheet(); registerHud(); registerIconFrame(); activateIconFrame(); registerMaintenance(); registerCatalogImport(); registerMasterTools(); registerMenu(); activateMenu();   // 0.63.0: calendário do mundo e aba lateral «Ferramentas do Mestre» (precisam existir antes da interface ser montada)
   // O chat é desenhado antes do hook "ready": registrar aqui garante que mensagens antigas também recebam os botões e dados do Mestre.
   activateCombat();
   activateReactions();
@@ -125,6 +128,8 @@ Hooks.on("preCreateActor", ((actor: { type: string; system?: never; prototypeTok
 
 Hooks.once("ready", () => {
   installTooltipDelay();
+  activateLowLightColors();
+  try { activateHalo(); } catch (e) { console.error("dnd-concept | halo de efeitos:", e); }
   // A localização já está carregada neste hook.
   console.info(game.i18n.localize("DNDCONCEPT.Init"));
   console.info(game.i18n.localize("DNDCONCEPT.Ready"));

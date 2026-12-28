@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-export const packageFiles = ["lang/pt-BR.json", "scripts/dnd-concept.js", "styles/dnd-concept.css", "system.json",
+export const packageFiles = ["lang/pt-BR.json", "scripts/dnd-concept.js", "styles/dnd-concept.css", "styles/menu.css", "system.json",
   "templates/ui/actor.hbs", "templates/ui/check-chat.hbs", "templates/ui/item.hbs", "templates/ui/npc.hbs", "templates/ui/roll-dialog.hbs"];
 
 // 0.68.0: ícones do sistema. Só PNG com nome simples nas pastas de tipo conhecidas, mais o mapa.json.
@@ -13,13 +13,15 @@ const iconeValido = (relative) => relative === "assets/icones/mapa.json" || rela
 const fichaValida = (relative) => /^assets\/ficha\/[a-z0-9]+(-[a-z0-9]+)*\.webp$/.test(relative);
 // 0.87.15: assets/aba = aba lateral de detalhes (figuras .webp de classes e raças, artes .jpg de divindades, fundos e cantos por tipo).
 const abaValida = (relative) => /^assets\/aba\/(classes|racas)\/[a-z0-9]+(-[a-z0-9]+)*\.webp$/.test(relative) || /^assets\/aba\/divindades\/[a-z0-9]+(-[a-z0-9]+)*\.jpg$/.test(relative) || /^assets\/aba\/(fundo|canto)-(classe|raca|divindade)-[a-z]+\.jpg$/.test(relative);
+// 1.2.0 (ADR-089): assets/menu = fontes (.ttf), texturas (.jpg) e sons (.ogg) do menu em tela cheia; nomes simples, sem texto.
+const menuValido = (relative) => /^assets\/menu\/fonts\/[A-Za-z]+-[A-Za-z]+\.ttf$/.test(relative) || /^assets\/menu\/img\/[a-z]+(-[a-z]+)*\.jpg$/.test(relative) || /^assets\/menu\/sounds\/[A-Za-z]+[0-9]*\.ogg$/.test(relative);
 // 0.89.0: compêndios (packs/catalogo e packs/invocacoes) = bancos LevelDB montados por scripts/packs/montar-compendios.mjs. Opcionais no pacote (o conteúdo fica fora do Git).
 export const PACKS = [
   { name: "catalogo", label: "Catálogo DnD Concept", path: "packs/catalogo", type: "Item", system: "dnd-concept", ownership: { PLAYER: "OBSERVER", ASSISTANT: "OWNER" } },
   { name: "invocacoes", label: "Invocações DnD Concept", path: "packs/invocacoes", type: "Actor", system: "dnd-concept", ownership: { PLAYER: "OBSERVER", ASSISTANT: "OWNER" } }
 ];
 const packValido = (relative) => /^packs\/(catalogo|invocacoes)\/(CURRENT|LOCK|LOG|LOG\.old|MANIFEST-\d+|\d+\.(ldb|log))$/.test(relative);
-const diretoriosPermitidos = ["packs", "packs/catalogo", "packs/invocacoes", "lang", "scripts", "styles", "templates", "templates/ui", "assets", "assets/ficha", "assets/aba", "assets/aba/classes", "assets/aba/racas", "assets/aba/divindades", "assets/icones", ...tiposIcone.map((t) => "assets/icones/" + t), "assets/icones/prontas"];
+const diretoriosPermitidos = ["packs", "packs/catalogo", "packs/invocacoes", "lang", "scripts", "styles", "templates", "templates/ui", "assets", "assets/ficha", "assets/aba", "assets/aba/classes", "assets/aba/racas", "assets/aba/divindades", "assets/menu", "assets/menu/fonts", "assets/menu/img", "assets/menu/sounds", "assets/icones", ...tiposIcone.map((t) => "assets/icones/" + t), "assets/icones/prontas"];
 
 export function validatePackage(root, version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version) {
   const files = [];
@@ -43,7 +45,7 @@ export function validatePackage(root, version = JSON.parse(readFileSync(new URL(
   const packFiles = files.filter((f) => f.startsWith("packs/"));
   for (const f of packFiles) assert(packValido(f), `Arquivo de compêndio não autorizado: ${f}`);
   const icones = files.filter((f) => f.startsWith("assets/"));
-  for (const f of icones) assert(iconeValido(f) || fichaValida(f) || abaValida(f), `Arquivo de asset não autorizado: ${f}`);
+  for (const f of icones) assert(iconeValido(f) || fichaValida(f) || abaValida(f) || menuValido(f), `Arquivo de asset não autorizado: ${f}`);
   assert.deepEqual(files.filter((f) => !f.startsWith("assets/") && !f.startsWith("packs/")).sort(), packageFiles, "Pacote incompleto ou contém arquivos não autorizados.");
   const manifest = JSON.parse(readFileSync(join(root, "system.json"), "utf8"));
   assert.deepEqual(Object.keys(manifest).sort(), [
@@ -69,7 +71,7 @@ export function validatePackage(root, version = JSON.parse(readFileSync(new URL(
   assert.equal(manifest.changelog, repo + "/blob/main/CHANGELOG.md");
   assert.deepEqual(manifest.compatibility, { minimum: "14.371", verified: "14.371" });
   assert.deepEqual(manifest.esmodules, ["scripts/dnd-concept.js"]);
-  assert.deepEqual(manifest.styles, ["styles/dnd-concept.css"]);
+  assert.deepEqual(manifest.styles, ["styles/dnd-concept.css", "styles/menu.css"]);
   // O sistema só tem textos em português; o mesmo arquivo também é declarado como "en" (o idioma de reserva do Foundry), senão quem usa o Foundry em outro idioma vê só as chaves (DNDCONCEPT.HP...).
   assert.deepEqual(manifest.languages, [
     { lang: "pt-BR", name: "Português (Brasil)", path: "lang/pt-BR.json" },

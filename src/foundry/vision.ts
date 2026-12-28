@@ -3,16 +3,17 @@
  * magia de visão verdadeira) ou um token novo é criado, o token passa a usar o alcance e o modo de visão da ficha (`engine/vision`).
  * Só quem fez a alteração sincroniza; sem diferença, não escreve nada. O Mestre pode forçar em todas as cenas pelo painel «Ferramentas do Mestre».
  */
-import { visionChange, visionPlan, type SenseLike } from "../engine/vision/vision.js";
+import { seesColorInDark, visionChange, visionPlan, type SenseLike } from "../engine/vision/vision.js";
 import { statesOf } from "../engine/spells/fx-lines.js";
 import { fxTextOf } from "./combat-port.js";
 
 type TokDoc = { id: string; actorLink?: boolean; sight?: { enabled?: boolean; range?: number | null; visionMode?: string }; detectionModes?: Record<string, { enabled?: boolean; range?: number | null } | undefined>; update(d: Record<string, unknown>): Promise<unknown>; parent?: unknown };
-type VActor = { id: string; name: string; isOwner: boolean; type: string; getActiveTokens?(): { document: TokDoc }[]; prototypeToken?: TokDoc; update(d: Record<string, unknown>): Promise<unknown>; system?: { traits?: { senses?: { sense: { id: string }; distance: number | null }[] } } };
+type VActor = { id: string; name: string; isOwner: boolean; type: string; getActiveTokens?(): { document: TokDoc }[]; prototypeToken?: TokDoc; update(d: Record<string, unknown>): Promise<unknown>; system?: { identity?: { race?: string }; traitInputs?: { sources?: { origin?: { kind?: string; name?: string } }[] }; traits?: { senses?: { sense: { id: string }; distance: number | null }[] } } };
 
 export function planOf(actor: VActor): ReturnType<typeof visionPlan> {
   const senses: SenseLike[] = (actor.system?.traits?.senses ?? []).map(s => ({ id: s.sense.id, distance: s.distance }));
-  return visionPlan(senses, statesOf(fxTextOf(actor as never)).includes("visao-verdadeira"));
+  const races = [actor.system?.identity?.race ?? "", ...(actor.system?.traitInputs?.sources ?? []).map(x => x.origin?.kind === "race" ? x.origin.name ?? "" : "")];
+  return visionPlan(senses, statesOf(fxTextOf(actor as never)).includes("visao-verdadeira"), races.some(seesColorInDark));
 }
 /** Aplica a visão da ficha aos tokens do ator e ao token-modelo. Devolve quantos documentos mudaram. */
 export async function syncVision(actor: VActor): Promise<number> {
