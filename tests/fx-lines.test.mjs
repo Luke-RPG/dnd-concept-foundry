@@ -279,7 +279,7 @@ test("Conjuração Livre: várias concentrações e CD do início de turno", asy
 });
 
 test("efeitos novos: dados-metade e ignora-armadura são lidos", () => {
-  for (const l of ["dados-metade +1 | na investida", "ignora-armadura +1", "espacos:2 +2"]) assert.equal(parseEffects(l).errors.length, 0, l);
+  for (const l of ["dados-metade +1 | na investida", "ignora-armadura +1", "espacos:2 +2", "espacos:0 +1"]) assert.equal(parseEffects(l).errors.length, 0, l);
 });
 
 test("golpes extras: Armas de Haste e Finalização Esmagadora", async () => {
@@ -361,4 +361,14 @@ test('0.87.9: durabilidade mágica automática segue a raridade (LIM p.3) e pres
   assert.equal(syncMagicDurability(b.durability, b.applied, "rare").changed, false);
   const c = syncMagicDurability(b.durability, b.applied, ""); assert.deepEqual(c.durability, { hp: 20, hpMax: 20, hardness: 5 }); assert.equal(c.applied, null);
   const d = syncMagicDurability({ hp: null, hpMax: null, hardness: 0 }, null, "legendary"); assert.equal(d.durability.hardness, 18); assert.equal(d.durability.hpMax, 27);
+});
+
+test("espaços de magia: máximo digitado à mão vale sobre o automático e o gasto nunca passa do máximo", async () => {
+  const { applySlotMax, normalizeSlotMax, usedFromCurrent } = await import("../.local-tests/compiled/engine/spells/state.js");
+  assert.deepEqual(normalizeSlotMax({ c1: 7, c2: -1, c3: "x" }).slice(0, 4), [null, 7, null, null]);
+  assert.deepEqual(applySlotMax([4, 3, 2], normalizeSlotMax({ c1: 6 })), [4, 6, 2]);
+  assert.deepEqual(applySlotMax([4], normalizeSlotMax({ c2: 1 })), [4, 0, 1]);
+  assert.equal(usedFromCurrent(5, 2), 3);
+  assert.equal(usedFromCurrent(5, 9), 0);
+  assert.equal(usedFromCurrent(5, -3), 5);
 });

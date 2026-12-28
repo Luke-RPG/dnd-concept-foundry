@@ -61,7 +61,7 @@ export interface ActorData {
 }
 export interface ItemData {
   schemaVersion: number; category: string; quantity: OptionalNumber; weight: OptionalNumber;
-  description: string; notes: string; tags: string; grants: string; choices: string; effects: string; autoId: string; auto: string; usesSpent: number; durability?: { hp: number | null; hpMax: number | null; hardness: number }; upgrades?: { nickname: string; properties: string[]; baseSet: boolean; basePrice: string; baseEnhancement: number; baseMaterial: string; baseRarity: string }; source: string; featData: import("../engine/content/lore.js").FeatData; profile: import("../engine/content/lore.js").ProfileData; refData: import("../engine/content/lore.js").RefData; gear: import("../engine/content/gear.js").GearData; weapon: WeaponData; rules: ItemRules; passive: PassiveData; classData: ClassData; raceData: RaceData; spellData: SpellData;
+  description: string; notes: string; tags: string; grants: string; choices: string; effects: string; autoId: string; auto: string; usesSpent: number; durability?: { hp: number | null; hpMax: number | null; hardness: number }; upgrades?: { nickname: string; properties: string[]; baseSet: boolean; basePrice: string; baseEnhancement: number; baseMaterial: string; baseMasterwork?: boolean; baseRarity: string }; source: string; featData: import("../engine/content/lore.js").FeatData; profile: import("../engine/content/lore.js").ProfileData; refData: import("../engine/content/lore.js").RefData; gear: import("../engine/content/gear.js").GearData; weapon: WeaponData; rules: ItemRules; passive: PassiveData; classData: ClassData; raceData: RaceData; spellData: SpellData;
 }
 
 export function assertUniqueIds(rows: readonly { id: string }[]): void {

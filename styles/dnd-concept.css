@@ -2781,3 +2781,37 @@ body.system-dnd-concept .concept-browse input[type=checkbox]::before, body.syste
 .concept-npc .concept-fx-card p { margin: 2px 0; }
 .concept-npc-hbtns { display: inline-flex; gap: 4px; align-items: center; text-transform: none; letter-spacing: 0; }
 @media (max-width: 760px) { .concept-npc-body { grid-template-columns: 1fr; } .concept-npc-atk { grid-template-columns: 1fr 1fr; } }
+
+/* 1.1.0 — dados básicos da magia na janela completa (como no livro) */
+.dnd-concept dl.concept-spell-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 18px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #b7a47f66; border-radius: 4px; background: #00000040; }
+.dnd-concept dl.concept-spell-block > div { display: flex; flex-direction: column; }
+.dnd-concept dl.concept-spell-block dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.dnd-concept dl.concept-spell-block dd { margin: 0; font-weight: 600; }
+.dnd-concept .concept-ability-sum { line-height: 1.5; }
+.dnd-concept .concept-ability-sum .concept-bonus-line { display: inline-block; padding-left: 8px; }
+.dnd-concept .concept-hpmax-edit { margin-left: 6px; padding: 0 6px; min-height: 0; height: 20px; line-height: 1; opacity: .75; }
+.dnd-concept .concept-hpmax-edit:hover { opacity: 1; }
+
+/* 1.1.0 — defesas automáticas (RD, resistências, imunidades) */
+.concept-auto-defenses { list-style: none; margin: 0.25rem 0; padding: 0; display: grid; gap: 0.15rem; font-size: 0.9em; }
+.concept-auto-defenses li span { opacity: 0.75; }
+.concept-defenses-dlg .concept-auto { margin-bottom: 0.6rem; }
+
+/* 1.1.0 — dica (mouse parado) com a conta de um número: parcelas, bônus por tipo e total */
+.concept-tip-tooltip { max-width: 360px; text-align: left; }
+.concept-tip { display: grid; gap: 0.15rem; min-width: 220px; }
+.concept-tip > strong { margin-bottom: 0.2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.25); padding-bottom: 0.15rem; }
+.concept-tip-row { display: flex; justify-content: space-between; gap: 1rem; }
+.concept-tip-row em { opacity: 0.7; font-style: normal; font-size: 0.9em; }
+.concept-tip-row.is-muted { opacity: 0.6; text-decoration: line-through; }
+.concept-tip-total { margin-top: 0.2rem; border-top: 1px solid rgba(255, 255, 255, 0.25); padding-top: 0.15rem; font-weight: 700; }
+
+/* 1.1.0 — espaços de magia: contador clicável (editar atual/máximo) e botão de restaurar ao lado */
+.concept-slot-edit-group { display: inline-flex; align-items: center; gap: 0.3rem; }
+.dnd-concept button.concept-slot-chip { cursor: pointer; min-height: 0; line-height: 1.5; }
+.dnd-concept button.concept-slot-chip:hover:not(:disabled), .dnd-concept button.concept-slot-reset:hover:not(:disabled) { filter: brightness(1.25); }
+.dnd-concept button.concept-slot-reset { padding: 0 0.45rem; min-height: 0; line-height: 1.5; border-radius: 999px; }
+.concept-slot-edit { width: 100%; border-collapse: collapse; }
+.concept-slot-edit th, .concept-slot-edit td { padding: 0.15rem 0.3rem; text-align: left; }
+.concept-slot-edit input { width: 4.5rem; }
+.concept-tip-note { display: block; margin-top: 0.3rem; opacity: 0.75; max-width: 260px; }

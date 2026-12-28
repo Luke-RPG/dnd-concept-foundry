@@ -13,6 +13,10 @@ export const concentrationBonus = (skills: readonly { name: string; ranks: numbe
 export type { Calculation, CalculationInput } from "./calculation.js";
 export interface AbilityCalculation extends Calculation {
   base: OptionalNumber; sizeAdjustment: OptionalNumber; score: OptionalNumber; cap: OptionalNumber; aboveCap: boolean;
+  /** 1.1.0: valor base = base digitada + raça/subtipo + tamanho, SEM bônus de itens, magias ou efeitos (esses ficam em `score`). Só ele conta para PV, estamina, graduações e magias adicionais. */
+  baseScore: OptionalNumber;
+  /** Modificador calculado sobre `baseScore`. */
+  baseValue: OptionalNumber;
 }
 export interface ActorDerived {
   abilities: Record<AbilityId, AbilityCalculation>;
@@ -63,19 +67,21 @@ export function deriveActor(data: ActorData, transform?: StatTransform): ActorDe
   const abilities = Object.fromEntries(ABILITIES.map(id => {
     const physical = ["str", "dex", "con"].includes(id);
     const adjustment = physical ? size?.adjustments[id as "str" | "dex" | "con"] ?? null : 0;
-    const effective = apply(`ability.${id}.score`, calculation(approvedRule("F1-R-SIZE", "F1-Q-04", 14),
-      [input("abilities." + id + ".base", data.abilities[id].base), input("size", adjustment, "player.R95.p14")], sum));
+    const rawScore = calculation(approvedRule("F1-R-SIZE", "F1-Q-04", 14),
+      [input("abilities." + id + ".base", data.abilities[id].base), input("size", adjustment, "player.R95.p14")], sum);
+    const effective = apply(`ability.${id}.score`, rawScore);
     const modifier = abilityModifier(effective.value);
+    const baseMod = abilityModifier(rawScore.value);
     const cap = size && physical ? size.physicalCaps[id as "str" | "dex" | "con"] : null;
     return [id, { ...modifier, inputs: [...effective.inputs, ...modifier.inputs], base: data.abilities[id].base,
-      sizeAdjustment: adjustment, score: effective.value, cap, aboveCap: cap !== null && effective.value !== null && effective.value > cap,
+      sizeAdjustment: adjustment, score: effective.value, baseScore: rawScore.value, baseValue: baseMod.value, cap, aboveCap: cap !== null && effective.value !== null && effective.value > cap,
       ...(effective.modifierResolution ? { modifierResolution: effective.modifierResolution } : {}),
       ...(effective.predicateResults ? { predicateResults: effective.predicateResults } : {}),
       ...(effective.integrationIssues ? { integrationIssues: effective.integrationIssues } : {}) }];
   })) as ActorDerived["abilities"];
   const dex = abilities.dex.value;   // CA de toque não tem limite de Destreza de armadura (livro p.13: 10 + Des + tamanho + deflexão + sorte)
   const dexAc = dex !== null && data.dexCap !== undefined && data.dexCap !== null ? Math.min(dex, data.dexCap) : dex;
-  const con = abilities.con.value;
+  const con = abilities.con.baseValue;   // 1.1.0: PV e estamina usam só o valor base (item/efeito não dá PV permanente)
   const armorInputs = [input("constant", 10, "F1-R-AC"), input("dex", dex, "derived.abilities.dex"),
     input("size", size?.ac ?? null, "player.R95.p14"), input("deflection", data.bases.deflection, "system.bases.deflection"), input("luck", data.bases.luck, "system.bases.luck")];
   const touch = apply("touchAC", calculation(rule("F1-R-TOUCH", 14), armorInputs, ([, dex, size, deflection, luck]) =>
@@ -100,15 +106,15 @@ export function deriveActor(data: ActorData, transform?: StatTransform): ActorDe
   const reflex = apply("reflex", savingThrow(data.bases.reflex, modifiers, SAVE_ATTRIBUTES.reflex, size?.reflex ?? null, data.direct.reflex, "reflex"));
   const will = apply("will", savingThrow(data.bases.will, modifiers, SAVE_ATTRIBUTES.will, 0, data.direct.will, "will"));
   const staminaInputs = [input("size", size ? STAMINA_BASE[data.identity.size as SizeId] : null, "player.R95.p12"),
-    input("con", con, "derived.abilities.con"), input("bases.fortitude", data.bases.fortitude),
+    input("con", con, "derived.abilities.con (valor base)"), input("bases.fortitude", data.bases.fortitude),
     input("bases.will", data.bases.will), input("bba", bbaForStamina, "derived.bba (penalidades temporárias não reduzem a estamina)"),
-    ...ABILITIES.map(id => input(id, abilities[id].value, "derived.abilities." + id)), input("skill.concentracao", concentrationBonus(data.skills), "player.R95.skill.concentracao")];
+    ...ABILITIES.map(id => input(id, abilities[id].baseValue, "derived.abilities." + id + " (valor base)")), input("skill.concentracao", concentrationBonus(data.skills), "player.R95.skill.concentracao")];
   const staminaMax = apply("staminaMax", calculation(rule("F1-R-STAMINA", 12), staminaInputs, () => stamina({
     size: data.identity.size, con: con!, fortBase: data.bases.fortitude!, willBase: data.bases.will!, bba: bbaForStamina!,
-    abilityMods: ABILITIES.map(id => abilities[id].value!)
+    abilityMods: ABILITIES.map(id => abilities[id].baseValue!)
   }) + concentrationBonus(data.skills)));
   if (!["manual", "grants"].includes(data.hpMode)) throw new TypeError("DNDCONCEPT.ErrorHitDie");
-  const hp = hitPointSummary(data, con, (size?.bonusDice ?? 0) > 0, data.hpFirstLevelAbility ? abilities[data.hpFirstLevelAbility].value : null);
+  const hp = hitPointSummary(data, con, (size?.bonusDice ?? 0) > 0, data.hpFirstLevelAbility ? abilities[data.hpFirstLevelAbility].baseValue : null);
   const speedValue = data.bases.speed ?? size?.speed ?? null;
   const speed = calculation(rule("F1-R-SIZE", 14), [input("speed", speedValue,
     data.bases.speed !== null ? "system.bases.speed" : "player.R95.p14")], values => values[0]!, [], true);

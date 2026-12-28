@@ -186,12 +186,18 @@ Manto da Resistência a Magia Menor ::  :: rm +21 ::  ::
 Manto do Predador ::  :: ataque +2 moral | contra criaturas do seu tamanho ou menores ::  ::
 Manto Élfico ::  :: pericia:percepcao +1 sorte ; pericia:sobrevivencia +1 sorte ; pericia:furtividade +1 sorte ::  ::
 Manto Temporal :: 6/dia :: iniciativa +6 sorte ::  :: Ação rápida: ganha mais uma ação padrão (veja o item).
-Manual da Constituição ::  ::  :: {"fx":{"lines":"atributo:con +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
-Manual da Destreza ::  ::  :: {"fx":{"lines":"atributo:des +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
-Manual da Força ::  ::  :: {"fx":{"lines":"atributo:for +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
-Manual da Inteligência ::  ::  :: {"fx":{"lines":"atributo:int +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
-Manual da Sabedoria ::  ::  :: {"fx":{"lines":"atributo:sab +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
-Manual do Carisma ::  ::  :: {"fx":{"lines":"atributo:car +{v} inerente","seconds":null},"note":"Só se lê um manual por vida; o livro se desfaz."} ::
+Chapéu da Capacidade Mágica ::  :: espacos:1 +1 ; espacos:2 +1 ; espacos:3 +1 ; espacos:4 +1 ::  :: +1 magia a mais nos círculos 1º a 4º (livro).
+Bracelete da Reserva Mágica ::  :: espacos:0 +1 ; espacos:1 +1 ; espacos:2 +1 ; espacos:3 +1 ; espacos:4 +1 ; espacos:5 +1 ::  :: +1 espaço de magia nos círculos 0º a 5º (o 0º círculo tem espaços). Dado ao nascer do sol.
+Escudo de Espaço Mágico ::  :: espacos:1 +1 ; espacos:2 +1 ; espacos:3 +1 ; espacos:4 +1 ; espacos:5 +1 ; espacos:6 +1 ; espacos:7 +1 ; espacos:8 +1 ; espacos:9 +1 ::  :: +1 espaço de cada círculo que a classe já tem, enquanto segura o escudo.
+Arquivo Mental ::  :: espacos:1 +1 ; espacos:2 +1 ; espacos:3 +1 ; espacos:4 +1 ; espacos:5 +1 ; espacos:6 +1 ; espacos:7 +1 ; espacos:8 +1 ; espacos:9 +1 ::  :: +1 magia preparada de cada círculo.
+Prodígio em Conjurações ::  :: espacos:1 +2 ; espacos:2 +2 ; espacos:3 +2 ; espacos:4 +2 ; espacos:5 +2 ; espacos:6 +2 ; espacos:7 +2 ; espacos:8 +2 ; espacos:9 +2 ::  :: +2 magias preparadas de cada círculo.
+Preparar Magias Adicional ::  :: espacos:1 +1 ; espacos:2 +1 ; espacos:3 +1 ; espacos:4 +1 ; espacos:5 +1 ; espacos:6 +1 ; espacos:7 +1 ; espacos:8 +1 ; espacos:9 +1 ::  :: +1 magia preparada de cada círculo.
+Manual da Constituição ::  ::  :: {"baseUp":"con:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
+Manual da Destreza ::  ::  :: {"baseUp":"dex:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
+Manual da Força ::  ::  :: {"baseUp":"str:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
+Manual da Inteligência ::  ::  :: {"baseUp":"int:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
+Manual da Sabedoria ::  ::  :: {"baseUp":"wis:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
+Manual do Carisma ::  ::  :: {"baseUp":"cha:{v}","note":"Só se lê um manual por vida; o livro se desfaz. Soma ao valor base do atributo (permanente)."} ::
 # ==== tbl-a8.txt
 # acessórios lote 8
 Máscara Cheiro de Sangue ::  :: ataque +2 profano | contra criaturas sem os PV intactos ::  ::
@@ -745,7 +751,7 @@ Cair das Pétalas ::  :: ca +3 sorte ::  ::  ::
 Camuflagem Natural ::  :: pericia:furtividade +4 circunstancia | em florestas e bosques ::  ::  ::
 Cara Fechada ::  :: pericia:intimidar +4 racial ; pericia:diplomacia -4 racial ::  ::  ::
 Carapaça Enrijecida ::  :: ca +2 melhoria | em forma selvagem ::  ::  ::
-Casco de Tartaruga ::  :: ca +5 armadura-natural ::  ::  ::
+Casco de Tartaruga ::  :: ca +5 armadura-natural ; rd 3 concussivo ::  ::  ::
 Cauda de Primata ::  :: reflexo +1 racial | somente contra dano em area ::  ::  ::
 Cauda de Primata Aprimorada ::  :: reflexo +2 racial | somente contra dano em area ::  ::  ::
 Cauda para Hastes ::  :: ataque +1 sorte | arma de haste ::  ::  ::

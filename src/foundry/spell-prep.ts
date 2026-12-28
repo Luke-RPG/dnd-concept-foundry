@@ -3,6 +3,7 @@
  * Estado em flags do ator: `prepared` (entradas) e `preparedUsed` (ids já conjurados, riscados até o descanso). Regras em engine/spells/prepared.ts.
  */
 import { slotsAt } from "../engine/spells/cast.js";
+import { applySlotMax, normalizeSlotMax, normalizeUsed } from "../engine/spells/state.js";
 import { abilityBonusSlots } from "../engine/spells/ability-slots.js";
 import { applyPicks, emptyCount, normalizePrepared, normalizeUsedIds, prune, type PreparedEntry } from "../engine/spells/prepared.js";
 import type { ClassData } from "../engine/progression/class-table.js";
@@ -20,25 +21,29 @@ const levelOf = (a: Actor) => { const n = a.system.identity.level; return typeof
 const known = (a: Actor) => a.items.contents.filter(i => i.system.category === "spell").map(i => ({ itemId: i.id, circle: i.system.spellData?.circle ?? 0 }));
 export const preparesSpells = (a: Actor): boolean => casterClass(a)?.system.classData?.prepares === true;
 /** espaços extras por círculo vindos de talentos («espacos:N +K»); círculos que a classe ainda não tem não ganham nada */
-export const slotBonusOf = (a: Actor, total: number[]): number[] => { const fx = ((a.system as unknown as { itemEffects?: { target: { kind: string; other?: string; key?: string }; value: number; when: string }[] }).itemEffects ?? []).filter(x => x.target.kind === "other" && x.target.other === "slotBonus" && x.when === ""); const own = ownBonusSlots(a); return total.map((t, c) => t + (c >= 1 && t > 0 ? fx.filter(x => Number(x.target.key) === c).reduce((s, x) => s + x.value, 0) + (own[c] ?? 0) : 0)); };
+/** Máximo automático (tabela da classe + itens + dons). */
+export const slotBonusAuto = (a: Actor, total: number[]): number[] => { const fx = ((a.system as unknown as { itemEffects?: { target: { kind: string; other?: string; key?: string }; value: number; when: string }[] }).itemEffects ?? []).filter(x => x.target.kind === "other" && x.target.other === "slotBonus" && x.when === ""); const own = ownBonusSlots(a); return total.map((t, c) => t + (t > 0 ? fx.filter(x => Number(x.target.key) === c).reduce((s, x) => s + x.value, 0) + (c >= 1 ? own[c] ?? 0 : 0) : 0)); /* o 0º círculo (truques) também tem espaços (Lucas, 27/12/2026) */ };
 /** Espaços adicionais do atributo de conjuração (p.5–7, ADR-079): toda classe que conjura, pelo atributo de conjuração dela; só em círculos que a classe já tem. */
 export function ownBonusSlots(a: Actor): number[] {
   const cls = casterClass(a), ab = cls ? castAbilityOf(a as never, cls as never) : ""; if (!ab) return [];
-  const mod = (a.system as unknown as { derived?: { abilities?: Record<string, { value: number | null } | undefined> } }).derived?.abilities?.[ab]?.value;
+  const mod = (a.system as unknown as { derived?: { abilities?: Record<string, { baseValue?: number | null; value: number | null } | undefined> } }).derived?.abilities?.[ab]?.baseValue;   // 1.1.0: espaços adicionais só pelo valor base (item não dá magia permanente)
   return typeof mod === "number" ? abilityBonusSlots(mod) : [];
 }
+export const FLAG_SLOT_MAX = "spellSlotMax";
+/** Máximo final: o automático, trocado pelo que Mestre/jogador digitou à mão (1.1.0). */
+export const slotBonusOf = (a: Actor, total: number[]): number[] => applySlotMax(slotBonusAuto(a, total), normalizeSlotMax(a.getFlag?.(NS, FLAG_SLOT_MAX)));
 export const totalSlots = (a: Actor): number[] => { const c = casterClass(a); return c?.system.classData ? slotBonusOf(a, slotsAt(c.system.classData, levelOf(a))) : []; };
 export const preparedOf = (a: Actor): PreparedEntry[] => prune(normalizePrepared(a.getFlag(NS, FLAG_PREPARED)), known(a), totalSlots(a));
 export const usedIdsOf = (a: Actor): string[] => normalizeUsedIds(a.getFlag(NS, FLAG_PREPARED_USED));
 
 /** Grupos por círculo da aba principal para quem prepara: magias preparadas (riscadas se já conjuradas) e espaços vazios. */
 export function preparedGroups(a: Actor) {
-  const total = totalSlots(a), entries = preparedOf(a), used = new Set(usedIdsOf(a));
+  const total = totalSlots(a), entries = preparedOf(a), used = new Set(usedIdsOf(a)), spent = normalizeUsed(a.getFlag?.(NS, "spellUsed"));
   const groups: { circle: number; total: number; left: number; items: { descText: string; entryId: string; id: string; name: string; img: string; used: boolean; higher: boolean; spellCircle: number }[]; empty: number[] }[] = [];
   total.forEach((n, circle) => {
     if (!n) return;
     const items = entries.filter(e => e.circle === circle).map(e => { const it = a.items.get(e.itemId)!; const sc = it.system.spellData?.circle ?? circle; return { descText: String(it.system.description ?? "").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, 6000), entryId: e.id, id: it.id, name: it.name, img: it.img ?? "", used: used.has(e.id), higher: sc < circle, spellCircle: sc }; });
-    groups.push({ circle, total: n, left: items.filter(i => !i.used).length + emptyCount(entries, total, circle), items, empty: Array.from({ length: emptyCount(entries, total, circle) }, (_, i) => i) });
+    groups.push({ circle, total: n, left: Math.min(items.filter(i => !i.used).length + emptyCount(entries, total, circle), Math.max(0, n - (spent[circle] ?? 0))), items, empty: Array.from({ length: emptyCount(entries, total, circle) }, (_, i) => i) });
   });
   return groups;
 }

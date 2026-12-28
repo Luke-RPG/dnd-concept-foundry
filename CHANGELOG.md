@@ -1,3 +1,21 @@
+## 1.1.0 — bônus separados do valor base e outros 10 pedidos de Lucas
+
+- **Valor base × bônus (ADR-088):** o bônus de item/efeito (ex.: Cinto da Força dos Gigantes) fica separado do valor base, com o tipo (sem tipo = sorte). A janela «Detalhes» do atributo mostra valor base, cada bônus com tipo e origem, e o total; as rolagens de atributo e perícia mostram o tipo de cada bônus. PV (Constituição), estamina, graduações por nível, espaços de magia extras por Int/Sab/Car e pré-requisitos de talento usam só o valor base — tirar o item não «desaprende» nada.
+- **Livros de atributo** (Manual da Força/Destreza/Constituição/Inteligência/Sabedoria/Carisma +N) somam ao valor base, permanentemente.
+- **Mochila:** item guardado é desequipado sozinho e não se equipa de dentro dela; os itens guardados ganharam os botões − e + de quantidade.
+- **Escudo** (qualquer um) ocupa o antebraço quando equipado.
+- **Magia:** a janela cheia da magia mostra, na descrição, escola/círculo, tempo de conjuração, alcance, área, duração, teste de resistência, RM, componentes e dano como no livro. O cartão da ficha não mudou.
+- **Dados de vida pendentes:** com mais de um, pergunta «todos de uma vez» ou «um a um»; em lote soma o total num cartão para aceitar.
+- **PV máximo editável** na ficha (lápis ao lado do PV máximo).
+- **Obra-prima separada do minério:** aba Aprimoramentos com interruptor próprio; convive com um minério; nome e preço somam os dois.
+- **Defesas automáticas visíveis:** RD, resistências e imunidades que vêm da raça, da classe, de talentos, de itens vestidos e de magias ativas aparecem no «Estado de combate» e na janela «Defesas de dano», cada uma com a origem. «Eletricidade» digitada à mão agora vale (era gravada com um id que o dano não reconhecia).
+- **Automações novas:** Casco de Tartaruga (RD 3/concussivo), Aspecto de Lich, Carvalhoforme, Toque de Baal.
+- **Itens com espaços de magia extras:** Chapéu da Capacidade Mágica, Bracelete da Reserva Mágica, Escudo de Espaço Mágico e os talentos Arquivo Mental, Prodígio em Conjurações e Preparar Magias Adicional.
+- **Dicas de cálculo:** passar o mouse sobre uma perícia ou sobre a CA mostra cada parcela e cada bônus com o tipo.
+- **Espaços de magia à mão:** o contador de cada círculo na aba Magias abre uma janela com «atual» e «máximo» de todos os círculos (Mestre e jogador); ao lado, o botão ↺ restaura o círculo; na janela há «Restaurar todos» (máximo igual ao automático volta a seguir a classe e os itens).
+- **Dicas de cálculo com 1,2 s** (a das perícias abre para baixo): CA, perícias, Fortitude, Reflexo, Vontade, BBA, Iniciativa, Deslocamento, PV e Estamina também mostram a conta ao deixar o mouse parado. Saiu a dica preta com o nome das abas da ficha. O botão de editar PV máximo só aparece no modo de edição. O Bracelete da Reserva Mágica vale também para o 0º círculo.
+- Mundos antigos: o «Importar catálogo» só traz o que ainda não existe; itens já importados seguem a tabela do sistema quando a automação deles vem da tabela.
+
 ## 1.0.1 — textos em qualquer idioma do Foundry
 
 - **Correção:** quem usava o Foundry em outro idioma (inglês, por exemplo) via só as chaves de texto na ficha (`DNDCONCEPT.HP`, `TYPES.Actor.character`…), porque o sistema só declarava o português. O arquivo de textos agora também é declarado como idioma padrão (`en`), então o sistema aparece em português em qualquer idioma do Foundry.

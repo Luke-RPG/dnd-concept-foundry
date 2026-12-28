@@ -1,3 +1,4 @@
+import { autoDefenseRows } from "../foundry/combat-port.js";
 /** Janela «Defesas de dano» da ficha: RD, imunidades, vulnerabilidades e resistências em tabela (como a janela de Sentidos). Grava nos mesmos campos de texto de system.combat. */
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const L = (k: string, d: Record<string, unknown> = {}): string => game.i18n.format("DNDCONCEPT.Combat.Defenses." + k, d as Record<string, string>);
@@ -6,12 +7,12 @@ type DefActor = { system: { combat: { rdAmount: number; rdExcept: string; rdExtr
 /** Tipos de dano do sistema (mesmos ids das tabelas de crítico). Físicos: cortam pela RD; os demais pela resistência. */
 export const DAMAGE_TYPES: readonly { id: string; label: string; physical: boolean }[] = [
   { id: "cortante", label: "Cortante", physical: true }, { id: "perfurante", label: "Perfurante", physical: true }, { id: "concussivo", label: "Concussivo", physical: true },
-  { id: "fogo", label: "Fogo", physical: false }, { id: "frio", label: "Frio", physical: false }, { id: "eletricidade", label: "Eletricidade", physical: false }, { id: "acido", label: "Ácido", physical: false },
+  { id: "fogo", label: "Fogo", physical: false }, { id: "frio", label: "Frio", physical: false }, { id: "eletrico", label: "Eletricidade", physical: false }, { id: "acido", label: "Ácido", physical: false },
   { id: "sonico", label: "Sônico", physical: false }, { id: "energia", label: "Energia", physical: false }, { id: "necrotico", label: "Necrótico", physical: false },
   { id: "radiante", label: "Radiante", physical: false }, { id: "veneno", label: "Veneno", physical: false }
 ];
-const ids = (text: string): string[] => text.split(/[\s,;]+/).filter(Boolean);
-const resists = (text: string): Map<string, number> => new Map(text.split(/[,;]+/).map(s => s.trim()).filter(Boolean).flatMap(s => { const m = /^([^:\s]+)\s*:\s*(\d{1,6})$/.exec(s); return m ? [[m[1]!, Number(m[2])] as [string, number]] : []; }));
+const ids = (text: string): string[] => text.replace(/\beletricidade\b/gi, "eletrico").split(/[\s,;]+/).filter(Boolean);
+const resists = (text: string): Map<string, number> => new Map(text.replace(/\beletricidade\b/gi, "eletrico").split(/[,;]+/).map(s => s.trim()).filter(Boolean).flatMap(s => { const m = /^([^:\s]+)\s*:\s*(\d{1,6})$/.exec(s); return m ? [[m[1]!, Number(m[2])] as [string, number]] : []; }));
 
 /** Todas as RD da ficha: a principal (rdAmount/rdExcept) + as extras «3/magico; 2/-». */
 export function rdRows(c: { rdAmount: number; rdExcept: string; rdExtra?: string }): { amount: number; except: string }[] {
@@ -30,6 +31,12 @@ export function defensesSummary(c: DefActor["system"]["combat"]): string[] {
   return out;
 }
 
+/** 1.1.0: HTML da lista de defesas automáticas (raça, classe, talentos, itens vestidos, magias ativas), só leitura. */
+export function autoDefenseHtml(actor: unknown): string {
+  const rows = autoDefenseRows(actor as never); if (!rows.length) return `<p class="concept-note concept-auto-none">${esc(L("AutoNone"))}</p>`;
+  const kind = (k: string): string => L(k === "rd" ? "AutoRd" : k === "resist" ? "AutoResist" : "AutoImmune");
+  return `<ul class="concept-auto-defenses">${rows.map(r => `<li><strong>${esc(kind(r.kind))} ${esc(r.text)}</strong> <span>— ${esc(r.source)}</span></li>`).join("")}</ul>`;
+}
 export async function editDefenses(actor: DefActor): Promise<void> {
   const c = actor.system.combat, imm = new Set(ids(c.immune ?? "")), vul = new Set(ids(c.vulnerable ?? "")), res = resists(c.resist ?? "");
   const known = new Set(DAMAGE_TYPES.map(t => t.id));
@@ -43,7 +50,7 @@ export async function editDefenses(actor: DefActor): Promise<void> {
     + `<tr class="is-new"><td><input type="text" name="n_id" value="" maxlength="40" placeholder="${esc(L("NewType"))}" aria-label="${esc(L("NewType"))}"></td><td><input type="checkbox" name="n_i"></td><td><input type="checkbox" name="n_v"></td><td><input type="number" name="n_r" min="0" max="999" step="1" value=""></td></tr>`;
   const rd = rdRows(c), rdLines = [...rd, { amount: 0, except: "" }];
   const rdHtml = rdLines.map((r, n) => `<div class="concept-rd-row"><label>${n === 0 ? esc(L("RdAmount")) : ""}<input type="number" name="rdA${n}" min="0" max="999" step="1" value="${r.amount || ""}" aria-label="${esc(L("RdAmount"))} ${n + 1}"></label><span class="concept-rd-bar">/</span><label>${n === 0 ? esc(L("RdExcept")) : ""}<input type="text" name="rdE${n}" list="concept-rd-types" maxlength="40" value="${esc(r.except)}" placeholder="${esc(L("RdNone"))}" aria-label="${esc(L("RdExcept"))} ${n + 1}"></label></div>`).join("");
-  const content = `<section class="concept-defenses-dlg"><fieldset class="concept-rd"><legend>${esc(L("RdTitle"))}</legend>`
+  const content = `<section class="concept-defenses-dlg"><fieldset class="concept-auto"><legend>${esc(L("AutoTitle"))}</legend>${autoDefenseHtml(actor)}<p class="concept-note">${esc(L("AutoHelp"))}</p></fieldset><fieldset class="concept-rd"><legend>${esc(L("RdTitle"))}</legend>`
     + rdHtml + `<p class="concept-note">${esc(L("RdMany"))}</p>`
     + `<datalist id="concept-rd-types">${DAMAGE_TYPES.filter(t => t.physical).map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join("")}<option value="magico">Mágico</option></datalist></fieldset>`
     + `<table class="concept-senses concept-dmgdef"><thead><tr><th>${esc(L("Type"))}</th><th>${esc(L("Immune"))}</th><th>${esc(L("Vulnerable"))}</th><th>${esc(L("Resist"))}</th></tr></thead><tbody>${rows}</tbody></table>`

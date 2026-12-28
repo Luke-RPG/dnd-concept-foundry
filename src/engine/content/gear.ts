@@ -16,10 +16,11 @@ export interface GearData {
   rarity: (typeof RARITIES)[number]; aura: (typeof AURAS)[number]; bodySlot: (typeof BODY_SLOTS)[number];
   weaponClass: (typeof WEAPON_CLASSES)[number]; handed: (typeof HANDEDNESS)[number]; damageLarge: string; rangeText: string; throwText: string; special: string; mastery: string;
   armorClass: (typeof ARMOR_CLASSES)[number]; armorBonus: number | null; maxDex: number | null; checkPenalty: number | null; spellFailure: string; speedPenalty: string; strengthReq: number | null; /** armadura/escudo com metal (Livro do Jogador, equipamento) */ metal: boolean;
+  /** 1.1.0: obra-prima é separada do minério (pode haver obra-prima + um minério). */ masterwork: boolean;
   effect: string;
   charges: number | null; chargesMax: number | null; spellRef: string;
 }
-export const emptyGear = (): GearData => ({ kind: "", group: "", material: "", enhancement: 0, properties: "", price: "", rarity: "", aura: "", bodySlot: "", weaponClass: "", handed: "", damageLarge: "", rangeText: "", throwText: "", special: "", mastery: "", armorClass: "", armorBonus: null, maxDex: null, checkPenalty: null, spellFailure: "", speedPenalty: "", strengthReq: null, metal: false, effect: "", charges: null, chargesMax: null, spellRef: "" });
+export const emptyGear = (): GearData => ({ kind: "", group: "", material: "", enhancement: 0, properties: "", price: "", rarity: "", aura: "", bodySlot: "", weaponClass: "", handed: "", damageLarge: "", rangeText: "", throwText: "", special: "", mastery: "", armorClass: "", armorBonus: null, maxDex: null, checkPenalty: null, spellFailure: "", speedPenalty: "", strengthReq: null, metal: false, masterwork: false, effect: "", charges: null, chargesMax: null, spellRef: "" });
 /** Quais subtipos mostram cada bloco da ficha. */
 export const GEAR_BLOCKS: Record<string, readonly GearKind[]> = { weapon: ["weapon"], armor: ["armor", "shield"], consumable: ["consumable"], slot: ["accessory", "armor", "shield"] };
 /** Grupo de exibição no inventário. Arma marcada como arma (weapon.enabled) sempre fica em "Armas". */

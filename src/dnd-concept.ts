@@ -44,6 +44,7 @@ import { activateSpellTools } from "./foundry/spell-tools.js";
 import { activateProficiency } from "./foundry/proficiency.js";
 import { ConceptActorSheet, ConceptNpcSheet } from "./applications/actor-sheet.js";
 import { ConceptItemSheet } from "./applications/item-sheet.js";
+import { installTooltipDelay } from "./foundry/tooltip-delay.js";
 import { npcDefaults } from "./engine/npc/overrides.js";
 export { ConceptCore } from "./concept-core.js";
 export { openCoreDemoInspector } from "./foundry/demo-inspector.js";
@@ -123,6 +124,7 @@ Hooks.on("preCreateActor", ((actor: { type: string; system?: never; prototypeTok
 }) as never);
 
 Hooks.once("ready", () => {
+  installTooltipDelay();
   // A localização já está carregada neste hook.
   console.info(game.i18n.localize("DNDCONCEPT.Init"));
   console.info(game.i18n.localize("DNDCONCEPT.Ready"));

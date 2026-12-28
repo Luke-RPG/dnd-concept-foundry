@@ -48,6 +48,7 @@ export class ConceptActorModel extends foundry.abstract.TypeDataModel {
   /** efeitos de aura que ESTA ficha emite (raio já somado aos aumentos); quem recebe é calculado pelo adaptador da cena (ADR-070) */
   declare auraSources: readonly SourcedEffect[];
   /** linhas de resistência/imunidade a dano de itens vestidos (somadas às defesas no combate) */ declare itemDefense: string;
+  /** 1.1.0: as mesmas linhas de defesa, por origem (nome do item/talento/habilidade), para a janela «Defesas de dano» listar de onde vem cada resistência/RD */ declare itemDefenseSources: { readonly name: string; readonly text: string }[];
   declare spellFx: readonly import("../engine/spells/spell-fx.js").AppliedFx[];
   /** AUT-2c/AUT-3 (ADR-059): penalidades de armadura, efeitos do livro disponíveis e situações ligadas (calculados, não gravados). */
   declare armor: ArmorEffects;
@@ -166,7 +167,7 @@ export class ConceptActorModel extends foundry.abstract.TypeDataModel {
     // Snapshot persistido: não aplica efeitos, não rola e não chama Document.update.
     const raw = this.toObject() as unknown as ActorData;
     this.passiveSources = []; this.passiveError = ""; this.passiveReplaced = [];
-    this.effectiveSize = raw.identity.size; this.traits = EMPTY_TRAITS; this.armor = NO_ARMOR; this.itemEffects = []; this.auraSources = []; this.itemDefense = ""; this.spellFx = []; this.bookEffects = []; this.activeSituations = new Set();
+    this.effectiveSize = raw.identity.size; this.traits = EMPTY_TRAITS; this.armor = NO_ARMOR; this.itemEffects = []; this.auraSources = []; this.itemDefense = ""; this.itemDefenseSources = []; this.spellFx = []; this.bookEffects = []; this.activeSituations = new Set();
     // F4-02 (ADR-043): bônus passivos dos itens entram pelo motor de modificadores da F2; falha aqui nunca derruba a ficha.
     const owner = (this as unknown as { parent: unknown }).parent as { id?: string | null; items?: { contents: { id: string; name: string; type: string; system: { category: string; passive?: unknown } }[] } } | null;
     // F5-01 (ADR-045): classe e raça/subtipo (itens do personagem) definem BBA/resistências base e modificadores de atributo.
@@ -237,7 +238,8 @@ export class ConceptActorModel extends foundry.abstract.TypeDataModel {
       const at = SIZES.indexOf(data.identity.size as never); this.effectiveSize = at >= 0 && step !== 0 ? SIZES[Math.max(0, Math.min(SIZES.length - 1, at + step))]! : data.identity.size;
       if (this.effectiveSize !== data.identity.size) (data as { identity: ActorData["identity"] }).identity = { ...data.identity, size: this.effectiveSize as ActorData["identity"]["size"] };
     }
-    this.itemDefense = fxItems.map(i => fillCls(itemAuto(i as never)?.effects ?? "", i.name)).filter(Boolean).join("\n");
+    this.itemDefenseSources = fxItems.map(i => ({ name: i.name, text: fillCls(itemAuto(i as never)?.effects ?? "", i.name) })).filter(s => s.text);
+    this.itemDefense = this.itemDefenseSources.map(s => s.text).join("\n");
     // ADR-070: condicionais de CA/ataque/iniciativa/PV ligadas na ficha (flag `condOn`) valem como efeitos sem condição
     const condOnRaw = (owner as unknown as { getFlag?(s: string, k: string): unknown } | null)?.getFlag?.("dnd-concept", "condOn"), condOn = new Set<string>(Array.isArray(condOnRaw) ? condOnRaw.filter((x): x is string => typeof x === "string") : []);
     const condApplied = this.itemEffects.map(e => e.when !== "" && e.target.kind === "stat" && condOn.has((e.itemId ?? e.source) + "|" + e.line) ? { ...e, when: "" } : e);

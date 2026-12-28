@@ -26,13 +26,13 @@ export function cloneExplanationData(input:unknown):unknown {
 }
 function validateCalculation(raw:unknown,budget:{nodes:number},path:string):Calculation {
  if(++budget.nodes>256)fail("explanation-limit",path,"Mais de 256 nós de cálculo.");
- const c=object(raw,path,["value","inputs","rule","pending","warnings","steps","modifierResolution","predicateResults","integrationIssues","base","sizeAdjustment","score","cap","aboveCap"],["value","inputs","rule","pending"]);
+ const c=object(raw,path,["value","inputs","rule","pending","warnings","steps","modifierResolution","predicateResults","integrationIssues","base","sizeAdjustment","score","cap","aboveCap","baseScore","baseValue"],["value","inputs","rule","pending"]);
  if(c.value!==null)integer(c.value,path);
  ruleReference(c.rule,path+".rule");
  for(const entry of list(c.inputs,path+".inputs",256)){const p=object(entry,path,["id","value","source"]);textValue(p.id,path);if(typeof p.source!=="string"||p.source.length>512)fail("input-source",path,"Fonte agregada inválida.");if(p.value!==null)integer(p.value,path);}
  list(c.pending,path+".pending",256).forEach(v=>textValue(v,path));if(c.warnings!==undefined)list(c.warnings,path+".warnings",256).forEach(v=>textValue(v,path));
  if(c.steps!==undefined)list(c.steps,path+".steps",256).forEach((s,i)=>validateCalculation(s,budget,`${path}.steps[${i}]`));
- for(const key of ["base","sizeAdjustment","score","cap"])if(Object.hasOwn(c,key)&&c[key]!==null)integer(c[key],path);
+ for(const key of ["base","sizeAdjustment","score","cap","baseScore","baseValue"])if(Object.hasOwn(c,key)&&c[key]!==null)integer(c[key],path);
  if(Object.hasOwn(c,"aboveCap")&&typeof c.aboveCap!=="boolean")fail("boolean",path,"Aviso de limite inválido.");
  if(c.modifierResolution!==undefined)modifierResult(c.modifierResolution,path+".resolution");
  if(c.predicateResults!==undefined)predicateResults(c.predicateResults);

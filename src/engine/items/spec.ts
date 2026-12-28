@@ -21,7 +21,7 @@ export const slugOf = (name: string): string => name.normalize("NFD").replace(/[
 
 import { isFormula } from "./formula.js";
 export const REACT_TRIGGERS: readonly string[] = ["dano", "critico", "brutal", "maciço", "pv-30", "pv-10", "cura", "falha-fort", "falha-ref", "falha-von", "sucesso-fort", "sucesso-ref", "sucesso-von", "morte"];
-const USE_KEYS = ["all", "heal", "stamina", "slot", "slotUpTo", "temp", "tempF", "spends", "summon", "cure", "fx", "note", "cast", "castAbility", "castPick", "castDraw", "cards", "grapple", "adjustObject", "conjureWeapon", "guideSaves", "regain", "slots", "dailyRoll", "revive", "keep", "dmg", "arm", "save", "spendsN", "selfHalf", "chance", "menu", "react", "absorb", "over", "cost", "count"];
+const USE_KEYS = ["all", "heal", "stamina", "slot", "slotUpTo", "temp", "tempF", "spends", "summon", "cure", "fx", "note", "cast", "castAbility", "castPick", "castDraw", "cards", "grapple", "adjustObject", "conjureWeapon", "guideSaves", "regain", "slots", "dailyRoll", "revive", "keep", "dmg", "arm", "save", "spendsN", "selfHalf", "chance", "menu", "react", "absorb", "over", "cost", "count", "baseUp"];
 /** Valida um UseFx vindo de texto/JSON (desconhecido → null). */
 export function cleanUse(raw: unknown): UseFx | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
@@ -45,6 +45,7 @@ export function cleanUse(raw: unknown): UseFx | null {
   if (o.react !== undefined) { if (!Array.isArray(o.react) || !o.react.length || o.react.length > 6 || !o.react.every(x => typeof x === "string" && REACT_TRIGGERS.includes(x))) return null; out.react = [...new Set(o.react as string[])]; }
   if (o.cost !== undefined) { if (!Number.isInteger(o.cost) || (o.cost as number) < 1 || (o.cost as number) > 9) return null; out.cost = o.cost as number; }
   if (o.count !== undefined) { if (!Number.isInteger(o.count) || (o.count as number) < 2 || (o.count as number) > 20) return null; out.count = o.count as number; }
+  if (o.baseUp !== undefined) { if (typeof o.baseUp !== "string" || !/^(str|dex|con|int|wis|cha):(\d{1,2}|\{v\})$/.test(o.baseUp)) return null; out.baseUp = o.baseUp; }   // 1.1.0: livro de atributo — soma N ao VALOR BASE (permanente)
   if (o.over !== undefined) { if (typeof o.over !== "string" || !/^[a-z0-9-]{2,80}$/.test(o.over)) return null; out.over = o.over; }
   if (o.absorb !== undefined) { const a = o.absorb as { types?: unknown; sources?: unknown; heal?: unknown }; if (typeof a !== "object" || a === null || Object.keys(a).some(k => !["types", "sources", "heal"].includes(k)) || !Array.isArray(a.types) || a.types.length > 8 || !a.types.every(x => typeof x === "string" && /^[a-z]{3,16}$/.test(x)) || (a.sources !== undefined && (!Array.isArray(a.sources) || !a.sources.every(x => x === "critico" || x === "brutal"))) || (a.heal !== undefined && typeof a.heal !== "boolean") || (!a.types.length && !(a.sources as unknown[] | undefined)?.length)) return null; out.absorb = { types: a.types as string[], ...(a.sources ? { sources: a.sources as string[] } : {}), ...(a.heal ? { heal: true } : {}) }; }
   if (o.selfHalf !== undefined) { if (o.selfHalf !== true) return null; out.selfHalf = true; }
@@ -133,7 +134,7 @@ export function parseTable(text: string): { readonly rows: readonly TableRow[]; 
     if (choiceText) spec.choices = expandChoiceMacros(choiceText.replace(/\s;;\s/g, "\n"));   // opções separadas por « ;; »
     if (uses) { if (!parseUses(uses)) { errors.push(`${name}: usos «${uses}» inválido`); continue; } spec.uses = uses; }
     if (fx) { const e = fx.split(/\s;\s/).join("\n"); const r = parseEffects(probe(e)); if (r.errors.length) { errors.push(`${name}: ${r.errors[0]}`); continue; } spec.effects = e; }
-    if (use) { let j: unknown; try { j = JSON.parse(probe(use)); } catch { errors.push(`${name}: uso não é JSON`); continue; } const u = cleanUse(j); if (!u) { errors.push(`${name}: uso inválido`); continue; } spec.use = { ...u, ...(u.fx ? { fx: { lines: (JSON.parse(use) as { fx: { lines: string } }).fx.lines, seconds: u.fx.seconds, ...(u.fx.rounds ? { rounds: u.fx.rounds } : {}) } } : {}) }; }
+    if (use) { let j: unknown; try { j = JSON.parse(probe(use)); } catch { errors.push(`${name}: uso não é JSON`); continue; } const u = cleanUse(j); if (!u) { errors.push(`${name}: uso inválido`); continue; } spec.use = { ...u, ...(u.fx ? { fx: { lines: (JSON.parse(use) as { fx: { lines: string } }).fx.lines, seconds: u.fx.seconds, ...(u.fx.rounds ? { rounds: u.fx.rounds } : {}) } } : {}), ...(u.baseUp ? { baseUp: (JSON.parse(use) as { baseUp: string }).baseUp } : {}) }; }
     if (ruleText) { if (!rulesFromText(ruleText)) { errors.push(`${name}: regras da arma inválidas`); continue; } spec.rules = ruleText; }
     if (note) spec.note = note.slice(0, 600);
     rows.push({ name, spec });

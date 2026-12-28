@@ -23,7 +23,8 @@ export const DOLL_SPOTS: readonly DollSpot[] = Object.freeze([
 /** Quantos itens equipados cabem em cada espaço. */
 export const slotCapacity = (slot: string): number => (slot === "fingers" ? 2 : slot === "trinket" ? 3 : 1);
 /** Espaço de um item (ou "" se não ocupa espaço do corpo). */
-export const slotOf = (i: { readonly bodySlot: string; readonly gearKind: string }): string => i.bodySlot || (i.gearKind === "armor" ? "body" : "");
+/** 1.1.0 (pedido de Lucas): todo escudo, mágico ou não, ocupa o antebraço ao ser equipado, mesmo que o item traga outro espaço. */
+export const slotOf = (i: { readonly bodySlot: string; readonly gearKind: string }): string => i.gearKind === "shield" ? "forearm" : i.bodySlot || (i.gearKind === "armor" ? "body" : "");
 export interface DollSlotView { readonly spot: DollSpot; readonly item: DollItem | null }
 export function dollOf(items: readonly DollItem[]): { slots: DollSlotView[]; filled: number; total: number; overflow: DollItem[] } {
   const used = new Map<string, number>(), overflow: DollItem[] = [];

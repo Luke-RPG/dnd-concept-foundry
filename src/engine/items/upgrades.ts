@@ -24,17 +24,22 @@ export function rarityFor(totalPo: number | null, magic: boolean): Rarity {
 export const refinementPrice = (target: UpgradeTarget, n: number): number | null => n >= 1 && n <= 5 ? REFINEMENT_PRICE_PO[target][n - 1] ?? null : n === 0 ? 0 : null;
 
 export interface UpgradeInput {
-  readonly target: UpgradeTarget; readonly baseName: string; readonly enhancement: number; readonly material: string;
+  readonly target: UpgradeTarget; readonly baseName: string; readonly enhancement: number; readonly material: string; /** 1.1.0: obra-prima separada do minério */ readonly masterwork?: boolean;
   readonly properties: readonly string[];
   /** nomes dos itens do mundo (pastas de propriedades), por id normalizado; sem item = usa o id */
   readonly propNames: ReadonlyMap<string, string>;
 }
 const MAT_PLAIN = /^obra-prima/i;
+/** 1.1.0: obra-prima é um campo próprio (pode vir junto com um minério). Itens antigos guardavam «Obra-prima» no campo do minério: aqui os dois são separados. */
+export function splitMaterial(material: string, masterwork: boolean): { masterwork: boolean; mineral: string } {
+  const m = material.trim(); return MAT_PLAIN.test(m) ? { masterwork: true, mineral: "" } : { masterwork, mineral: m };
+}
 /** «Espada Longa Obra-prima Flamejante Afiada +2» (padrão do livro: «Arco Longo Flamejante +5»). Apelido vence tudo. */
 export function composeName(i: UpgradeInput): string {
   const parts: string[] = [i.baseName.trim()];
-  const mat = i.material.replace(/\s*\((armas|armaduras e escudos)\)\s*$/i, "").trim();
-  if (mat) parts.push(MAT_PLAIN.test(mat) ? "Obra-prima" : `de ${mat}`);
+  const sm = splitMaterial(i.material, i.masterwork ?? false), mat = sm.mineral.replace(/\s*\((armas|armaduras e escudos)\)\s*$/i, "").trim();
+  if (sm.masterwork) parts.push("Obra-prima");
+  if (mat) parts.push(`de ${mat}`);
   const chosen = new Map<string, string>();   // por grupo de degraus, fica o mais alto
   const seen: string[] = [];
   for (const e of i.properties) {
@@ -75,7 +80,7 @@ export interface PriceParts { readonly label: string; readonly po: number | null
 export interface PriceInput {
   readonly basePo: number | null;
   /** o que o item já tinha ao ser aprimorado pela primeira vez (já incluso no valor base) */
-  readonly baseEnhancement: number; readonly baseMaterial: string;
+  readonly baseEnhancement: number; readonly baseMaterial: string; readonly baseMasterwork?: boolean; readonly masterwork?: boolean;
   readonly target: UpgradeTarget; readonly enhancement: number; readonly material: string; readonly mineralPo: ((name: string) => number | null);
   readonly properties: readonly { readonly entry: string; readonly po: number | null }[];
 }
@@ -87,9 +92,14 @@ export function priceOf(p: PriceInput): PriceResult {
     const now = refinementPrice(p.target, p.enhancement), was = refinementPrice(p.target, p.baseEnhancement), label = `Refinação +${p.enhancement}`;
     if (now === null || was === null) { pending.push(label); parts.push({ label, po: null }); } else { parts.push({ label, po: now - was }); total += now - was; }
   }
-  if (p.material !== p.baseMaterial) {
-    if (p.baseMaterial) { const old = p.mineralPo(p.baseMaterial); if (old !== null) { parts.push({ label: `sem ${p.baseMaterial}`, po: -old }); total -= old; } }
-    if (p.material) { const v = p.mineralPo(p.material); if (v === null) { pending.push(p.material); parts.push({ label: p.material, po: null }); } else { parts.push({ label: p.material, po: v }); total += v; } }
+  const cur = splitMaterial(p.material, p.masterwork ?? false), was = splitMaterial(p.baseMaterial, p.baseMasterwork ?? false);
+  if (cur.masterwork !== was.masterwork) {   // obra-prima: preço próprio, independente do minério
+    const v = p.mineralPo("Obra-prima");
+    if (v === null) { pending.push("Obra-prima"); parts.push({ label: "Obra-prima", po: null }); } else if (cur.masterwork) { parts.push({ label: "Obra-prima", po: v }); total += v; } else { parts.push({ label: "sem Obra-prima", po: -v }); total -= v; }
+  }
+  if (cur.mineral !== was.mineral) {
+    if (was.mineral) { const old = p.mineralPo(was.mineral); if (old !== null) { parts.push({ label: `sem ${was.mineral}`, po: -old }); total -= old; } }
+    if (cur.mineral) { const v = p.mineralPo(cur.mineral); if (v === null) { pending.push(cur.mineral); parts.push({ label: cur.mineral, po: null }); } else { parts.push({ label: cur.mineral, po: v }); total += v; } }
   }
   for (const pr of p.properties) { if (pr.po === null) { pending.push(pr.entry); parts.push({ label: pr.entry, po: null }); } else { parts.push({ label: pr.entry, po: pr.po }); total += pr.po; } }
   return { totalPo: total, pending, parts };

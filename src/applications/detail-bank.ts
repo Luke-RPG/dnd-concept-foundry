@@ -43,6 +43,17 @@ function spellEntry(item: { system: { spellData: SpellLike; profile?: { material
     proxies: [{ kind: "cast", label: L("DNDCONCEPT.Spell.Cast") }, { kind: "chat", label: L("DNDCONCEPT.ItemChat.Send") }, { kind: "edit", label: L("DNDCONCEPT.Spell.Detail.OpenFull") }] };
 }
 
+/** 1.1.0: dados básicos da magia como no livro (escola, círculo, execução, alcance, área, duração, teste, RM, componentes, dano) para a janela completa da magia. */
+export function spellBlockOf(item: { system: { spellData?: unknown; profile?: { materialText?: string } } }): DetailFact[] {
+  if (!item.system.spellData) return [];
+  const e = spellEntry(item as never, { id: "", name: "", img: "", category: "spell", descText: "", usesText: "", weightText: "", damageText: "", tagsText: "" }), s = e.spell!, D = (k: string): string => L("DNDCONCEPT.Spell.Detail." + k);
+  const out: DetailFact[] = []; add(out, D("SchoolCircle"), e.subtitle); add(out, D("Tradition"), e.chips.join(", "));
+  out.push(...e.facts);
+  add(out, D("Area"), s.area?.text ?? "");
+  add(out, D("Components"), s.components.filter(c => c.on).map(c => c.label).join(", ") + (s.materialText ? ` (${s.materialText})` : ""));
+  add(out, D("Damage"), s.damage);
+  return out;
+}
 type GearLike = { kind?: string; group?: string; material?: string; enhancement?: number; properties?: string; price?: string; rarity?: string; aura?: string; bodySlot?: string; weaponClass?: string; handed?: string; damageLarge?: string; rangeText?: string; throwText?: string; special?: string; mastery?: string; armorClass?: string; armorBonus?: number | null; maxDex?: number | null; checkPenalty?: number | null; spellFailure?: string; speedPenalty?: string; strengthReq?: number | null; effect?: string; charges?: number | null; chargesMax?: number | null };
 function gearEntry(item: { system: { gear?: GearLike; durability?: { hp: number | null; hpMax: number | null; hardness: number }; quantity?: number } }, row: DetailRow): DetailEntry {
   const g = item.system.gear ?? {}, GL = (k: string): string => L("DNDCONCEPT.Gear." + k), facts: DetailFact[] = [];

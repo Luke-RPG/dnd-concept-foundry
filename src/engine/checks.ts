@@ -2,6 +2,15 @@ import { ABILITIES, type AbilityId, type ActorData, type SkillData } from "../da
 import { deriveActor, type ActorDerived } from "./stats.js";
 import { approvedRule, rule, type RuleReference } from "./rules.js";
 import { calculation, input, sum, type Calculation } from "./calculation.js";
+import { bonusLines } from "./modifiers/breakdown.js";
+/** 1.1.0: o modificador do atributo vira «valor base» + o ganho dos bônus (cada tipo nomeado), para a rolagem mostrar de onde vem cada parte. */
+export function abilityParts(ability: AbilityId, calc: ActorDerived["abilities"][AbilityId]): CheckPart[] {
+  const labelKey = "DNDCONCEPT.Ability." + ability, total = calc.value!, base = calc.baseValue;
+  const lines = bonusLines(calc).filter(l => l.counted);
+  if (base === null || base === undefined || base === total || !lines.length) return [{ labelKey, value: total }];
+  const text = lines.map(l => `${l.value >= 0 ? "+" : ""}${l.value} ${l.typeLabel.toLowerCase()}: ${l.source}`).join("; ");
+  return [{ labelKey, value: base }, { labelKey: `Bônus no valor do atributo (${text})`, value: total - base, typeLabel: [...new Set(lines.map(l => l.typeLabel))].join(", ") }];
+}
 
 export type CheckDescriptor = { kind: "d20" } | { kind: "ability"; ability: AbilityId } |
   { kind: "save"; save: "fortitude" | "reflex" | "will" } | { kind: "initiative" } |
@@ -9,7 +18,7 @@ export type CheckDescriptor = { kind: "d20" } | { kind: "ability"; ability: Abil
 export const CHECK_MODES = ["normal", "advantage", "disadvantage"] as const;
 export type CheckMode = typeof CHECK_MODES[number];
 export interface CheckOptions { mode: CheckMode; situational: number; dc: number | null }
-export interface CheckPart { labelKey: string; value: number }
+export interface CheckPart { labelKey: string; value: number; /** 1.1.0: texto do tipo do bônus mostrado na rolagem (ex.: «Aprimoramento»); sem isso vale «Base». */ typeLabel?: string }
 export interface CheckSpec extends CheckOptions {
   kind: CheckDescriptor["kind"]; label: string; base: number; parts: CheckPart[];
   reference: RuleReference; calculation: Calculation; manualSkill: boolean;
@@ -41,7 +50,7 @@ export function makeCheck(data: ActorData, descriptor: CheckDescriptor, options:
     case "ability":
       if (!ABILITIES.includes(descriptor.ability)) throw new TypeError("DNDCONCEPT.ErrorAttribute");
       base = stats.abilities[descriptor.ability]; label = descriptor.ability;
-      parts = [{ labelKey: "DNDCONCEPT.Ability." + label, value: base.value! }]; break;
+      parts = abilityParts(descriptor.ability, stats.abilities[descriptor.ability]); break;
     case "save":
       if (!["fortitude", "reflex", "will"].includes(descriptor.save)) throw new TypeError("DNDCONCEPT.ErrorAttribute");
       base = stats[descriptor.save]; label = descriptor.save;
@@ -56,7 +65,7 @@ export function makeCheck(data: ActorData, descriptor: CheckDescriptor, options:
       if (!ABILITIES.includes(ability)) throw new TypeError("DNDCONCEPT.ErrorAttribute");
       base = skillCalculation({ ...skill, ability }, stats.abilities[ability]);
       label = skill.name;
-      parts = [{ labelKey: "DNDCONCEPT.Ranks", value: skill.ranks ?? 0 }, { labelKey: "DNDCONCEPT.Ability." + ability, value: stats.abilities[ability].value! },
+      parts = [{ labelKey: "DNDCONCEPT.Ranks", value: skill.ranks ?? 0 }, ...abilityParts(ability, stats.abilities[ability]),
         { labelKey: "DNDCONCEPT.ManualBonus", value: skill.base! }]; break;
     }
     default: throw new TypeError("DNDCONCEPT.ErrorRollKind");

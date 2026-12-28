@@ -3,9 +3,9 @@
  * Quem escreve é o dono do item (OWNER); nada aqui decide regra: o cálculo é do motor puro (`engine/items/upgrades`).
  */
 import { PROP_BY_ID, PROP_DEFS, type UpgradeTarget } from "../data/upgrade-catalog.js";
-import { autoOf, billable, composeName, formatPo, parsePo, priceOf, propLabel, propPricePo, describeRule, rarityFor, refinementPrice, slug, splitEntry, type Rarity } from "../engine/items/upgrades.js";
+import { autoOf, billable, composeName, formatPo, parsePo, priceOf, propLabel, propPricePo, describeRule, rarityFor, refinementPrice, slug, splitEntry, splitMaterial, type Rarity } from "../engine/items/upgrades.js";
 
-interface UpItem { id: string; name: string; isOwner: boolean; system: { gear?: { kind?: string; enhancement?: number; material?: string; price?: string; rarity?: string }; upgrades?: { nickname?: string; properties?: string[]; baseSet?: boolean; basePrice?: string; baseEnhancement?: number; baseMaterial?: string; baseRarity?: string } }; update(d: Record<string, unknown>): Promise<unknown> }
+interface UpItem { id: string; name: string; isOwner: boolean; system: { gear?: { kind?: string; enhancement?: number; material?: string; masterwork?: boolean; price?: string; rarity?: string }; upgrades?: { nickname?: string; properties?: string[]; baseSet?: boolean; basePrice?: string; baseEnhancement?: number; baseMaterial?: string; baseMasterwork?: boolean; baseRarity?: string } }; update(d: Record<string, unknown>): Promise<unknown> }
 interface WorldItem { id: string; name: string; folder?: { name?: string } | null; system: { gear?: { price?: string } } }
 export interface PropOpt { id: string; name: string; target: UpgradeTarget; po: number | null; itemName: string }
 export interface MinOpt { label: string; itemName: string; po: number | null; target: UpgradeTarget }
@@ -39,30 +39,31 @@ export function itemDisplayName(item: { name: string; system: UpItem["system"] }
   const u = item.system.upgrades, target = targetOf(item.system.gear?.kind); if (!target || !u) return item.name;
   if (u.nickname?.trim()) return u.nickname.trim();
   if (!u.baseSet) return item.name;
-  const enh = item.system.gear?.enhancement ?? 0, mat = item.system.gear?.material ?? "", props = u.properties ?? [];
-  return enh > 0 || mat || props.length ? composeName({ target, baseName: item.name, enhancement: enh, material: mat, properties: props, propNames: worldCatalog().names }) : item.name;
+  const enh = item.system.gear?.enhancement ?? 0, mat = item.system.gear?.material ?? "", mw = item.system.gear?.masterwork === true, props = u.properties ?? [];
+  return enh > 0 || mat || mw || props.length ? composeName({ target, baseName: item.name, enhancement: enh, material: mat, masterwork: mw, properties: props, propNames: worldCatalog().names }) : item.name;
 }
 export function composedName(item: { name: string; system: UpItem["system"] }): string {
   const target = targetOf(item.system.gear?.kind); if (!target) return item.name;
-  return composeName({ target, baseName: item.name, enhancement: item.system.gear?.enhancement ?? 0, material: item.system.gear?.material ?? "", properties: item.system.upgrades?.properties ?? [], propNames: worldCatalog().names });
+  return composeName({ target, baseName: item.name, enhancement: item.system.gear?.enhancement ?? 0, material: item.system.gear?.material ?? "", masterwork: item.system.gear?.masterwork === true, properties: item.system.upgrades?.properties ?? [], propNames: worldCatalog().names });
 }
 
 const stateOf = (item: UpItem) => {
   const s = item.system, u = s.upgrades ?? {};
-  return { enhancement: s.gear?.enhancement ?? 0, material: s.gear?.material ?? "", properties: [...(u.properties ?? [])], nickname: u.nickname ?? "",
-    baseSet: !!u.baseSet, basePrice: u.baseSet ? u.basePrice ?? "" : s.gear?.price ?? "", baseEnhancement: u.baseSet ? u.baseEnhancement ?? 0 : s.gear?.enhancement ?? 0, baseMaterial: u.baseSet ? u.baseMaterial ?? "" : s.gear?.material ?? "", baseRarity: u.baseSet ? u.baseRarity ?? "" : s.gear?.rarity ?? "" };
+  const cur = splitMaterial(s.gear?.material ?? "", s.gear?.masterwork === true), was = splitMaterial(u.baseSet ? u.baseMaterial ?? "" : s.gear?.material ?? "", u.baseSet ? u.baseMasterwork === true : s.gear?.masterwork === true);
+  return { enhancement: s.gear?.enhancement ?? 0, material: cur.mineral, masterwork: cur.masterwork, baseMasterwork: was.masterwork, properties: [...(u.properties ?? [])], nickname: u.nickname ?? "",
+    baseSet: !!u.baseSet, basePrice: u.baseSet ? u.basePrice ?? "" : s.gear?.price ?? "", baseEnhancement: u.baseSet ? u.baseEnhancement ?? 0 : s.gear?.enhancement ?? 0, baseMaterial: was.mineral, baseRarity: u.baseSet ? u.baseRarity ?? "" : s.gear?.rarity ?? "" };
 };
 const priceFor = (st: ReturnType<typeof stateOf>, target: UpgradeTarget, cat: Catalog) => priceOf({
-  basePo: parsePo(st.basePrice), baseEnhancement: st.baseEnhancement, baseMaterial: st.baseMaterial, target, enhancement: st.enhancement, material: st.material,
+  basePo: parsePo(st.basePrice), baseEnhancement: st.baseEnhancement, baseMaterial: st.baseMaterial, baseMasterwork: st.baseMasterwork, masterwork: st.masterwork, target, enhancement: st.enhancement, material: st.material,
   mineralPo: name => cat.minerals.find(m => m.label === name && m.target === target)?.po ?? null,
   properties: billable(st.properties).map(e => ({ entry: propLabel(e, cat.names), po: propPricePo(target, e) ?? cat.props.find(p => p.id === splitEntry(e).id)?.po ?? null }))
 });
-const changedFromBase = (st: ReturnType<typeof stateOf>): boolean => st.enhancement !== st.baseEnhancement || st.material !== st.baseMaterial || st.properties.length > 0;
+const changedFromBase = (st: ReturnType<typeof stateOf>): boolean => st.enhancement !== st.baseEnhancement || st.material !== st.baseMaterial || st.masterwork !== st.baseMasterwork || st.properties.length > 0;
 
 export interface UpgradeView {
   show: boolean; target: UpgradeTarget; baseName: string; composed: string; display: string; nickname: string; editable: boolean;
   enh: { n: number; label: string; active: boolean; price: string }[];
-  minerals: { label: string; active: boolean; price: string }[]; hasMineral: boolean;
+  minerals: { label: string; active: boolean; price: string }[]; hasMineral: boolean; masterwork: { active: boolean; price: string };
   current: { entry: string; label: string; auto: boolean; price: string; tierOk: boolean }[];
   simple: { id: string; label: string; auto: boolean }[];
   withParam: { id: string; label: string; paramLabel: string; kind: string; options: { id: string; label: string }[] }[];
@@ -81,7 +82,8 @@ export function upgradeView(item: UpItem): UpgradeView | null {
   const view: UpgradeView = {
     show: true, target, baseName: item.name, composed: composedName(item as never), display: itemDisplayName(item as never), nickname: st.nickname, editable: item.isOwner,
     enh: [0, 1, 2, 3, 4, 5].map(n => ({ n, label: n === 0 ? "—" : `+${n}`, active: st.enhancement === n, price: n === 0 ? "" : po(refinementPrice(target, n)) })),
-    minerals: cat.minerals.filter(m => m.target === target).map(m => ({ label: m.label, active: st.material === m.label, price: po(m.po) })), hasMineral: !!st.material,
+    masterwork: { active: st.masterwork, price: po(cat.minerals.find(m => m.label === "Obra-prima" && m.target === target)?.po ?? null) },
+    minerals: cat.minerals.filter(m => m.target === target && !/^obra-prima/i.test(m.label)).map(m => ({ label: m.label, active: st.material === m.label, price: po(m.po) })), hasMineral: !!st.material,
     current: st.properties.map(e => { const { id } = splitEntry(e); return { entry: e, label: propLabel(e, cat.names), auto: PROP_BY_ID.has(id) && !auto.manual.includes(e), price: po(propPricePo(target, e) ?? cat.props.find(p => p.id === id)?.po ?? null), tierOk: tierOk(id) }; }),
     simple: opts.filter(p => !PROP_BY_ID.get(p.id)?.param).map(p => ({ id: p.id, label: p.name, auto: PROP_BY_ID.has(p.id) })),
     withParam: opts.filter(p => PROP_BY_ID.get(p.id)?.param).map(p => { const pd = PROP_BY_ID.get(p.id)!.param!; return { id: p.id, label: p.name, paramLabel: pd.label, kind: pd.kind, options: p.id === "ruina" ? cat.subtypes.map(s => ({ id: s.id, label: s.label })) : [...(pd.options ?? [])] }; }),
@@ -99,9 +101,9 @@ async function commit(item: UpItem, next: Partial<ReturnType<typeof stateOf>>): 
   const pr = priceFor(st, target, cat), magic = st.enhancement > 0 || st.properties.length > 0, changed = changedFromBase(st);
   const price = changed && pr.totalPo !== null ? formatPo(pr.totalPo) : st.basePrice, rarity = changed ? (magic ? rarityFor(pr.totalPo, true) : st.baseRarity) : st.baseRarity;
   await item.update({
-    "system.gear.enhancement": st.enhancement, "system.gear.material": st.material, "system.gear.price": price, "system.gear.rarity": rarity,
+    "system.gear.enhancement": st.enhancement, "system.gear.material": st.material, "system.gear.masterwork": st.masterwork, "system.gear.price": price, "system.gear.rarity": rarity,
     "system.upgrades.nickname": st.nickname.slice(0, 64), "system.upgrades.properties": st.properties, "system.upgrades.baseSet": true, "system.upgrades.basePrice": st.basePrice,
-    "system.upgrades.baseEnhancement": st.baseEnhancement, "system.upgrades.baseMaterial": st.baseMaterial, "system.upgrades.baseRarity": st.baseRarity
+    "system.upgrades.baseEnhancement": st.baseEnhancement, "system.upgrades.baseMaterial": st.baseMaterial, "system.upgrades.baseMasterwork": st.baseMasterwork, "system.upgrades.baseRarity": st.baseRarity
   });
 }
 /** Ações da aba. `root`: elemento da ficha (para ler os campos de escolha). */
@@ -110,6 +112,7 @@ export async function runUpgradeAction(item: UpItem, el: HTMLElement, root: HTML
   const target = targetOf(item.system.gear?.kind); if (!target) return;
   const st = stateOf(item), a = el.dataset.action;
   if (a === "upgradeRefine") { const n = Number(el.dataset.value); if (Number.isInteger(n) && n >= 0 && n <= 5) await commit(item, { enhancement: n }); }
+  else if (a === "upgradeMasterwork") await commit(item, { masterwork: !st.masterwork });
   else if (a === "upgradeMineral") await commit(item, { material: el.dataset.value === "" ? "" : el.dataset.value ?? "" });
   else if (a === "upgradeNickname") { const v = (root.querySelector<HTMLInputElement>("[data-upgrade-nickname]")?.value ?? "").trim(); await commit(item, { nickname: v }); }
   else if (a === "upgradeRemove") await commit(item, { properties: st.properties.filter(e => e !== el.dataset.entry) });

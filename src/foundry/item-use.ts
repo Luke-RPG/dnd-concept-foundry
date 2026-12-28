@@ -290,6 +290,12 @@ export async function useItem(actorIn: unknown, itemId: string): Promise<void> {
       if (th.cond && await setCondition(who as never, th.cond, true, item.name, th.rounds * 6)) parts.push(ts("CondApplied", { name: who.name, cond: th.cond }));
       if (th.attr) { const dr = new foundry.dice.Roll(th.attr.dice, {}); await dr.evaluate(); rolls.push(dr); const n = dr.total ?? 0; await who.setFlag(NS, "spellFx", addFx(normalizeFx(who.getFlag(NS, "spellFx")), { id: foundry.utils.randomID(), spell: item.name, lines: th.attr.keys.map(k => `atributo:${k} -${n}`).join("\n"), endsAt: now() + th.attr.seconds, casterName: actor.name })); parts.push(ts("AttrDamaged", { name: who.name, n, keys: th.attr.keys.join("/").toUpperCase() })); } }
   }
+  if (rule.baseUp) {   // 1.1.0: livro de atributo — soma ao VALOR BASE, para sempre (o único jeito de item mudar a base)
+    const [ab, nTxt] = rule.baseUp.split(":") as [string, string], n = Number(nTxt), curBase = Number((actor.system as unknown as { abilities?: Record<string, { base?: number | null }> }).abilities?.[ab]?.base);
+    if (!Number.isSafeInteger(n) || !Number.isFinite(curBase)) return notify("warn", `${item.name}: preencha o valor base do atributo antes de ler o livro.`);
+    await actor.update({ [`system.abilities.${ab}.base`]: curBase + n });
+    parts.push(`${game.i18n.localize("DNDCONCEPT.Ability." + ab)}: valor base ${curBase} → ${curBase + n} (permanente).`);
+  }
   if (rule.fx) {
     const mine = slugOf(item.name), addRounds = plainFx(actor, "abilityRounds").filter(e => e.target.key === mine).reduce((a, e) => a + e.value, 0), addBonus = plainFx(actor, "abilityBonus").filter(e => e.target.key === mine).reduce((a, e) => a + e.value, 0), perLine = plainFx(actor, "abilityBonus").filter(e => e.target.key?.startsWith(mine + "@")).map(e => ({ tok: e.target.key!.slice(mine.length + 1), n: e.value })), addRd = plainFx(actor, "abilityRd").filter(e => e.target.key === mine).reduce((a, e) => a + e.value, 0);   // talentos que melhoram esta habilidade (ADR-070)
     const rounds0 = rule.fx.rounds ? formulaNumber(rule.fx.rounds, fctx) : null, rounds = rounds0 === null ? null : rounds0 + addRounds;

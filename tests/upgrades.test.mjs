@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { autoOf, billable, describeRule, coalesceRules, propPricePo, refinementPrice, composeName, formatPo, parsePo, priceOf, rarityFor } from '../.local-tests/compiled/engine/items/upgrades.js';
+import { autoOf, billable, describeRule, coalesceRules, propPricePo, refinementPrice, composeName, formatPo, parsePo, priceOf, rarityFor, splitMaterial } from '../.local-tests/compiled/engine/items/upgrades.js';
 import { itemAuto, mergeRules } from '../.local-tests/compiled/engine/items/automation.js';
 
 const names = new Map([["fortificacao", "Fortificação"], ["flamejante", "Flamejante"], ["afiada", "Afiada"], ["impactante-menor", "Impactante Menor"], ["impactante-maior", "Impactante Maior"], ["resistencia-a-energia", "Resistência a Energia"]]);
@@ -63,4 +63,16 @@ test('descrição em português mostra o tipo do dano', () => {
   assert.equal(describeRule("dados 1d6 fogo"), "+1d6 de dano (fogo)"); assert.equal(describeRule("dados 1d6 eletrico"), "+1d6 de dano (elétrico)");
   assert.equal(describeRule("dados 2d10 frio critico"), "+2d10 de dano (frio) no acerto crítico"); assert.equal(describeRule("ataque +2 alvo=mal"), "+2 no ataque contra mal");
   assert.equal(describeRule("margem 1"), "margem de crítico reduzida em 1 categoria"); assert.equal(describeRule("coisa estranha"), "coisa estranha");
+});
+
+test("1.1.0: obra-prima separada do minério — nome, preço e item antigo", () => {
+  assert.deepEqual(splitMaterial("Obra-prima (armas)", false), { masterwork: true, mineral: "" });
+  assert.deepEqual(splitMaterial("Aço Rubi (armas)", true), { masterwork: true, mineral: "Aço Rubi (armas)" });
+  assert.equal(composeName({ target: "weapon", baseName: "Espada Longa", enhancement: 0, material: "Aço Rubi (armas)", masterwork: true, properties: [], propNames: new Map() }), "Espada Longa Obra-prima de Aço Rubi");
+  assert.equal(composeName({ target: "weapon", baseName: "Espada Longa", enhancement: 0, material: "Obra-prima (armas)", properties: [], propNames: new Map() }), "Espada Longa Obra-prima");
+  const po = n => ({ "Obra-prima": 250, "Aço Rubi": 9000 })[n] ?? null;
+  const r = priceOf({ basePo: 15, baseEnhancement: 0, baseMaterial: "", baseMasterwork: false, target: "weapon", enhancement: 0, material: "Aço Rubi", masterwork: true, mineralPo: po, properties: [] });
+  assert.equal(r.totalPo, 15 + 250 + 9000);
+  const tirar = priceOf({ basePo: 15 + 250 + 9000, baseEnhancement: 0, baseMaterial: "Aço Rubi", baseMasterwork: true, target: "weapon", enhancement: 0, material: "Aço Rubi", masterwork: false, mineralPo: po, properties: [] });
+  assert.equal(tirar.totalPo, 15 + 9000);
 });

@@ -25,7 +25,7 @@ import { normalizeTag } from "../engine/combat/item-rules.js";
 import { combineMeta, metaByFeatName, metaExtraDamage, type MetaDef } from "../engine/spells/metamagic.js";
 import { clearedStates, reviveShareOf, spellReductionOf, statesOf } from "../engine/spells/fx-lines.js";
 import { addFx, normalizeFx, splitExpiredFx, removeFx, tempFormulaOf } from "../engine/spells/spell-fx.js";
-import { addActive, canSpend, normalizeActive, normalizeUsed, removeActive, slotSummary, spend, splitExpired, usedToFlag, type ActiveSpell } from "../engine/spells/state.js";
+import { addActive, canSpend, normalizeActive, normalizeSlotMax, normalizeUsed, usedFromCurrent, removeActive, slotSummary, spend, splitExpired, usedToFlag, type ActiveSpell } from "../engine/spells/state.js";
 import { buildTarget, combatRevision, neutralTarget, type WeaponSheet } from "../engine/combat/sheet-data.js";
 import type { PipelineTarget } from "../engine/combat/pipeline.js";
 import type { TokenPointer } from "../engine/combat/intent.js";
@@ -33,7 +33,7 @@ import { makeCheck, type CheckDescriptor } from "../engine/checks.js";
 import { skillKey, type ClassData } from "../engine/progression/class-table.js";
 import { forceAdjust, ineptAdjust } from "./progression.js";
 import { fxTextOf, viewOf } from "./combat-port.js";
-import { markUsed, ownBonusSlots, preparedOf, preparesSpells, slotBonusOf } from "./spell-prep.js";
+import { FLAG_PREPARED_USED, markUsed, ownBonusSlots, preparedOf, preparesSpells, slotBonusAuto, slotBonusOf, usedIdsOf, FLAG_SLOT_MAX } from "./spell-prep.js";
 import { renderSpellCard, type SpellRowView } from "./spell-card.js";
 import { imagemDoItem } from "./icon-frame.js";
 import { undoIconFor, commitHpOp, enqueue, isActiveGm, autoApplyOn, g, NS, refOf, canWrite, speakerOf, t, tokenOf, notify, type MessageLike, type RuntimeActor } from "./combat-runtime.js";
@@ -72,7 +72,7 @@ export function spellSheetData(actor: unknown) {
   const a = actor as Actor, cls = classOf(a), level = levelOf(a);
   const total = cls ? slotBonusOf(a as never, slotsAt(cls.system.classData, level)) : [], used = normalizeUsed(a.getFlag?.(NS, FLAG_USED));
   const ability = cls ? castAbilityOf(actor as never, cls as never) : "", mod = ability ? a.system.derived.abilities?.[ability]?.value ?? null : null;
-  const own = cls ? ownBonusSlots(a as never) : [], bonusText = own.map((n, c) => n > 0 && (total[c] ?? 0) > 0 ? `${c}º +${n}` : "").filter(Boolean).join(" · "), cannotCast = !!cls && (a.system.derived.abilities?.[ability]?.score ?? 99) <= 9 && !!ability;
+  const own = cls ? ownBonusSlots(a as never) : [], bonusText = own.map((n, c) => n > 0 && (total[c] ?? 0) > 0 ? `${c}º +${n}` : "").filter(Boolean).join(" · "), cannotCast = !!cls && ((a.system.derived.abilities?.[ability] as { baseScore?: number | null } | undefined)?.baseScore ?? 99) <= 9 && !!ability;
   return { bonusText, cannotCast, hasClass: !!cls, className: cls?.name ?? "", ability, abilityLabel: "DNDCONCEPT.Ability." + (ability || "int"), abilityMod: mod, abilityText: mod === null ? "—" : (mod >= 0 ? "+" : "−") + Math.abs(mod), level, slots: slotSummary(total, used).filter(s => s.total > 0), active: normalizeActive(a.getFlag?.(NS, FLAG_ACTIVE)) };
 }
 
@@ -557,6 +557,53 @@ export async function endActiveSpell(actorIn: unknown, id: string): Promise<void
   const actor = actorIn as Actor; try { requireOwner(actor); const list = normalizeActive(actor.getFlag(NS, FLAG_ACTIVE)); await actor.setFlag(NS, FLAG_ACTIVE, removeActive(list, id)); } catch (e) { notify("error", errText(e)); }
 }
 export async function restSpells(actorIn: unknown): Promise<void> { const actor = actorIn as Actor; if (typeof actor.unsetFlag === "function") await actor.unsetFlag(NS, FLAG_USED); }
+/** 1.1.0: recuperar espaços de magia à mão (algo fora de item e descanso devolveu espaços). `circle` = um círculo ou null = todos; `all` = todos os gastos do círculo, senão só 1. Também desmarca magias preparadas já conjuradas desse círculo. Dono da ficha ou Mestre. */
+export async function recoverSlots(actorIn: unknown, circle: number | null, all: boolean): Promise<void> {
+  const actor = actorIn as Actor;
+  try {
+    requireOwner(actor);
+    const used = normalizeUsed(actor.getFlag(NS, FLAG_USED)), next = [...used], circles = circle === null ? next.map((_, c) => c) : [circle];
+    const usedIds = usedIdsOf(actor as never), entries = preparedOf(actor as never); let ids = [...usedIds]; let recovered = 0;
+    for (const c of circles) {
+      const n = all || circle === null ? next[c] ?? 0 : Math.min(1, next[c] ?? 0); if (n <= 0 && !(all || circle === null)) continue;
+      next[c] = (next[c] ?? 0) - n; recovered += n;
+      const mine = entries.filter(e => e.circle === c && ids.includes(e.id)).map(e => e.id), free = all || circle === null ? mine : mine.slice(-n);
+      ids = ids.filter(id => !free.includes(id));
+    }
+    if (recovered === 0 && ids.length === usedIds.length) { notify("info", g().game.i18n.localize("DNDCONCEPT.Spell.RecoverNothing")); return; }
+    await actor.setFlag(NS, FLAG_USED, usedToFlag(next));
+    if (ids.length !== usedIds.length) await actor.setFlag(NS, FLAG_PREPARED_USED, ids);
+    notify("info", g().game.i18n.format(circle === null ? "DNDCONCEPT.Spell.RecoveredAll" : all ? "DNDCONCEPT.Spell.RecoveredCircle" : "DNDCONCEPT.Spell.RecoveredOne", { name: actor.name, n: circle ?? 0 }));
+  } catch (e) { notify("error", errText(e)); }
+}
+/** 1.1.0: janela para Mestre ou jogador corrigir à mão os espaços de magia: atual e máximo de cada círculo. Máximo igual ao automático volta a seguir a tabela. */
+export async function editSlots(actorIn: unknown): Promise<void> {
+  const actor = actorIn as Actor;
+  try {
+    requireOwner(actor);
+    const cls = classOf(actor), auto = cls ? slotBonusAuto(actor as never, slotsAt(cls.system.classData, levelOf(actor))) : [], manual = normalizeSlotMax(actor.getFlag(NS, FLAG_SLOT_MAX));
+    const total = cls ? slotBonusOf(actor as never, slotsAt(cls.system.classData, levelOf(actor))) : [], used = normalizeUsed(actor.getFlag(NS, FLAG_USED));
+    const circles = Array.from({ length: 10 }, (_, c) => c).filter(c => (total[c] ?? 0) > 0 || (auto[c] ?? 0) > 0 || c === 0 || manual[c] !== null || c <= Math.max(0, total.length - 1));
+    const row = (c: number) => `<tr><th scope="row">${esc(t("DNDCONCEPT.Spell.CircleN", { n: c }))}</th><td><input type="number" name="cur${c}" min="0" max="99" step="1" value="${Math.max(0, (total[c] ?? 0) - Math.min(used[c] ?? 0, total[c] ?? 0))}"></td><td><input type="number" name="max${c}" min="0" max="99" step="1" value="${total[c] ?? 0}"></td><td class="concept-note">${auto[c] !== undefined ? esc(t("DNDCONCEPT.Spell.SlotsAuto", { n: auto[c] ?? 0 })) : ""}</td></tr>`;
+    const content = `<p class="concept-note">${esc(t("DNDCONCEPT.Spell.SlotsEditHelp"))}</p><table class="concept-slot-edit"><thead><tr><th></th><th>${esc(t("DNDCONCEPT.Current"))}</th><th>${esc(t("DNDCONCEPT.Maximum"))}</th><th></th></tr></thead><tbody>${circles.map(row).join("")}</tbody></table>`;
+    const pick = await foundry.applications.api.DialogV2.wait({ window: { title: t("DNDCONCEPT.Spell.SlotsEditTitle") }, classes: ["dnd-concept"], modal: true, rejectClose: false, content, buttons: [
+      { action: "save", label: t("DNDCONCEPT.Save"), default: true, callback: (_e: Event, _b: HTMLElement, d: { element: HTMLElement }) => ({ kind: "save", vals: Object.fromEntries([...d.element.querySelectorAll<HTMLInputElement>("input[type=number]")].map(i => [i.name, Number(i.value)])) }) },
+      { action: "all", label: t("DNDCONCEPT.Spell.RecoverAll") }, { action: "cancel", label: t("DNDCONCEPT.Cancel") }] as never }) as { kind: string; vals: Record<string, number> } | string | null;
+    if (pick === "all") { await recoverSlots(actor, null, true); return; }
+    if (!pick || typeof pick === "string") return;
+    const flagMax: Record<string, number> = {}, nextUsed = [...used]; let ids = usedIdsOf(actor as never); const entries = preparedOf(actor as never);
+    for (const c of circles) {
+      const mx = Math.max(0, Math.min(99, Math.trunc(Number(pick.vals[`max${c}`]))) || 0), cur = Math.max(0, Math.min(mx, Math.trunc(Number(pick.vals[`cur${c}`])) || 0));
+      if (mx !== (auto[c] ?? 0)) flagMax[`c${c}`] = mx;
+      nextUsed[c] = usedFromCurrent(mx, cur);
+      if (nextUsed[c] === 0) ids = ids.filter(id => !entries.some(e => e.circle === c && e.id === id));
+    }
+    if (Object.keys(flagMax).length) await actor.setFlag(NS, FLAG_SLOT_MAX, flagMax); else await actor.unsetFlag(NS, FLAG_SLOT_MAX);
+    await actor.setFlag(NS, FLAG_USED, usedToFlag(nextUsed));
+    if (ids.length !== usedIdsOf(actor as never).length) await actor.setFlag(NS, FLAG_PREPARED_USED, ids);
+    notify("info", t("DNDCONCEPT.Spell.SlotsEdited", { name: actor.name }));
+  } catch (e) { notify("error", errText(e)); }
+}
 export async function concentrationCheck(actorIn: unknown): Promise<void> {
   const actor = actorIn as Actor;
   try {

@@ -64,6 +64,23 @@ function fxDefenseOf(actor: ActorLike): { resist: string; immune: string; rd: { 
   if (rd && /(^|[^a-z])(mal|bem)([^a-z]|$)/i.test(rd.except) && ((actor as unknown as { items?: { contents?: { name: string }[] } }).items?.contents ?? []).some(i => slugOf(i.name) === "dom-celestial")) rd = { amount: rd.amount + 2, except: rd.except };
   return { resist: ds.flatMap(x => x.resist.map(r => `${r.type}:${r.amount}`)).join(", "), immune: ds.flatMap(x => x.immune).join(", "), rd };
 }
+/** 1.1.0: defesas automáticas (RD, resistências, imunidades) da ficha, UMA linha por origem (item/talento/habilidade/magia ativa), para a janela «Defesas de dano» e o «Estado de combate». */
+export interface AutoDefenseRow { readonly kind: "rd" | "resist" | "immune"; readonly source: string; readonly text: string }
+const TYPE_LABEL: Readonly<Record<string, string>> = { fogo: "fogo", frio: "frio", eletrico: "eletricidade", acido: "ácido", sonico: "sônico", energia: "energia", necrotico: "necrótico", radiante: "radiante", veneno: "veneno", concussivo: "concussivo", cortante: "cortante", perfurante: "perfurante", magico: "mágico", prata: "prata", adamante: "adamante", mal: "mal", bem: "bem" };
+const typeLabel = (id: string): string => TYPE_LABEL[id] ?? id;
+export function autoDefenseRows(actor: ActorLike): AutoDefenseRow[] {
+  const now = (globalThis as unknown as { game?: { time?: { worldTime?: number } } }).game?.time?.worldTime ?? 0;
+  const spells = normalizeFx(actor.flags?.[SYSTEM_ID]?.spellFx).filter(f => !(typeof f.suppressedUntil === "number" && f.suppressedUntil > now)).map(f => ({ name: f.spell, text: f.lines }));
+  const items = ((actor.system as unknown as { itemDefenseSources?: { name: string; text: string }[] }).itemDefenseSources ?? []);
+  const out: AutoDefenseRow[] = [];
+  for (const s of [...items, ...spells]) {
+    const d = parseDefenseFx(scaleDefense(s.text, actor));
+    if (d.rd) out.push({ kind: "rd", source: s.name, text: `${d.rd.amount}/${d.rd.except ? typeLabel(d.rd.except) : "—"}` });
+    for (const r of d.resist) out.push({ kind: "resist", source: s.name, text: `${typeLabel(r.type)} ${r.amount}` });
+    for (const t of d.immune) out.push({ kind: "immune", source: s.name, text: typeLabel(t) });
+  }
+  return out;
+}
 /** Reservas de absorção dos itens da ficha (os usos restantes são os pontos). */
 function absorbOf(actor: ActorLike): ReturnType<typeof absorbPoolsOf> {
   const items = ((actor as unknown as { items?: { contents?: AbsorbItem[] } }).items?.contents ?? []); if (!items.length) return [];
@@ -71,6 +88,8 @@ function absorbOf(actor: ActorLike): ReturnType<typeof absorbPoolsOf> {
   const ctx = { mods: Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map(k => [k, ab[k]?.value ?? null])), level: (actor.system.identity?.level ?? null) as number | null, ranks: Object.fromEntries(Object.entries((actor.system as unknown as { skills?: Record<string, { ranks?: number | null }> }).skills ?? {}).map(([k, v]) => [k, Number(v?.ranks ?? 0) || 0])) };
   return absorbPoolsOf(items, ctx);
 }
+/** 1.1.0: o dano elétrico circula como «eletrico»; a janela de defesas antiga gravava «eletricidade», que nunca casava com o dano. */
+const normDef = (t: string): string => t.replace(/\beletricidade\b/gi, "eletrico");
 export function viewOf(actor: ActorLike): ActorCombatView {
   const d = actor.system.derived, c = actor.system.combat, fd = fxDefenseOf(actor), join = (a: string, b: string) => [a.trim(), b].filter(Boolean).join(", ");
   const slugs = new Set(((actor as unknown as { items?: { contents?: { name: string }[] } }).items?.contents ?? []).map(i => slugOf(i.name)));   // Ataque Brutal Aprimorado (3 faces) e Poderoso (2 dados)
@@ -78,7 +97,7 @@ export function viewOf(actor: ActorLike): ActorCombatView {
     bba: d.bba.value, armorAc: (Number((actor.system as unknown as { bases?: { armor?: number } }).bases?.armor) || 0) + (Number((actor.system as unknown as { bases?: { naturalArmor?: number } }).bases?.naturalArmor) || 0), ac: d.ac.value, touchAC: d.touchAC.value, fortitude: d.fortitude.value, conScore: d.abilities.con.score, strMod: d.abilities.str.value, dexMod: d.abilities.dex.value,
     combat: { absorb: absorbOf(actor), dead: c.dead, critImmune: c.critImmune, temp: c.temp.map(t => ({ sourceId: t.sourceId, amount: t.amount })), rdAmount: c.rdAmount > 0 || !fd.rd ? c.rdAmount : fd.rd.amount, rdExcept: c.rdAmount > 0 || !fd.rd ? c.rdExcept : fd.rd.except,
       rdExtra: [c.rdExtra ?? "", c.rdAmount > 0 && fd.rd ? `${fd.rd.amount}/${fd.rd.except ?? "-"}` : ""].filter(Boolean).join("; "),
-      immune: join(c.immune, fd.immune), vulnerable: c.vulnerable, resist: join(c.resist, fd.resist), extraAttacks: extraAttacksAt(actor.system.identity.level ?? null) + ((actor.system as unknown as { itemEffects?: { target: { kind: string; other?: string }; value: number; when: string }[] }).itemEffects ?? []).filter(e => e.target.kind === "other" && e.target.other === "extraAttack" && e.when === "").reduce((a, e) => a + e.value, 0), twoWeapon: c.twoWeapon } };
+      immune: normDef(join(c.immune, fd.immune)), vulnerable: normDef(c.vulnerable), resist: normDef(join(c.resist, fd.resist)), extraAttacks: extraAttacksAt(actor.system.identity.level ?? null) + ((actor.system as unknown as { itemEffects?: { target: { kind: string; other?: string }; value: number; when: string }[] }).itemEffects ?? []).filter(e => e.target.kind === "other" && e.target.other === "extraAttack" && e.when === "").reduce((a, e) => a + e.value, 0), twoWeapon: c.twoWeapon } };
 }
 export const ledgerOf = (actor: ActorLike): LedgerEntry[] => parseLedger(actor.flags?.[SYSTEM_ID]?.combatLedger ?? []);
 

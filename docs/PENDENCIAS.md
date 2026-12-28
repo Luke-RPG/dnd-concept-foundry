@@ -730,3 +730,18 @@ Leitura dos caps. 1 (p.10), 7 (p.346–355) e 8 (p.374–378) comparada com o c�
 - [x] Selo contra dano adulterado pelo jogador (S-01); dano em alvo Imenso; magia por item sem modificador; Explosões por multiplicador; «constructo»; magia pessoal mira o conjurador
 - [ ] Propriedades manuais de arma/armadura: avaliadas (esforço por item em 06-itens-e-aprimoramentos.md), não automatizadas
 - [ ] Achados P1/P2 abertos dos auditores: ver docs/revisao-final/ACHADOS.md e DECISOES-PENDENTES.md
+
+## 1.1.0 — pedidos de Lucas (27/12/2026) · ADR-088
+Testado no Foundry real (1.1.0 instalada, GM, atores `ZZ-*` já apagados) = ✔; só em teste automático = (T).
+- [x] 1. Valor base × bônus tipado: janela «Detalhes» do atributo (base, bônus com tipo e origem, total) ✔; rolagem mostra o tipo ✔; PV/estamina/graduações/espaços extras/pré-requisitos só pelo valor base (T; PV/estamina sem item ✔ no ator de teste); livros de atributo somam à base ✔ (Manual da Força +2: 10→12). [ ] detalhamento por tipo ainda não existe nas janelas de perícia e de CA/resistências (a soma por tipo já é feita no motor). cura do descanso longo e carga seguem com o total (decidido por Lucas).
+- [x] 2. Item guardado na mochila é desequipado sozinho; não se equipa de dentro ✔ (Mochila Extra-planar).
+- [x] 3. Botões − e + de quantidade nos itens guardados ✔.
+- [x] 4. Condições testadas ✔: as 54 condições aplicadas num ator de teste e comparadas com as linhas/regras da tabela (CA, ataque, resistências, perícias por grupo, iniciativa, deslocamento, PV máximo, perda de Destreza na CA); desvantagem/falha automática em Atordoado, Exausto I/III, Enfraquecido, Fascinado; eventos de início de turno (Sangrando, Atordoado, Confuso, Medo I/IV, Paralisado) rodados num combate de teste. Nenhuma falha encontrada. Não testado ao vivo: ataque sob Cego/Surdo (precisa de alvo), falha de conjuração (Trauma/Desajeitado/Estupefato — só teste automático).
+- [x] 5. Janela cheia da magia com escola/círculo, tempo, alcance, área, duração, resistência, RM, componentes e dano ✔ (Bola de Fogo).
+- [x] 6. Dados de vida em lote («todos de uma vez» / «um a um»), total e aceitar ✔ (nível 10).
+- [x] 7. PV máximo editável ✔ (achado e corrigido no teste real: o ajuste manual zerava o PV máximo quando havia talentos como Vitalidade).
+- [x] 8. Todo escudo equipado vai para o antebraço ✔ (Broquel).
+- [x] 9. Obra-prima separada do minério ✔ (obra-prima + Aço Rubi: nome «Obra-prima de Aço Rubi», 15+250+9.000 = 9.265 PO; achado e corrigido no teste real: o botão não respondia). [ ] o +1 de ataque da obra-prima só em teste automático.
+- [x] 10. Defesas automáticas (RD/resistência/imunidade) listadas na ficha e na janela «Defesas de dano», com a origem ✔; Draconato: a «Resistência Dracônica» é um **talento** (a raça só dá Parentesco Dracônico: +2 moral contra sono/paralisia/atordoamento e +1 racial em Fortitude, que já aparece); Tiefling, Eterno, Makuko (Casco de Tartaruga ganhou RD 3/concussivo), Bárbaro/Bruxo e talentos conferidos ✔; magias Aspecto de Lich, Carvalhoforme, Toque de Baal automatizadas (T); «eletricidade» à mão corrigida (T). [?] Proteção Contra Lâminas (resistência física), Esfera Protetiva (condicionada a Int ≥ 18), Estação das Chuvas/da Perda, General dos Mortos-Vivos (aura): à mão.
+- [x] 11. Itens/talentos com espaços de magia extras ✔ (Chapéu da Capacidade Mágica: Mago 5 passou de 4/3/2 para 5/4/3 nos círculos 1–3). Bracelete da Reserva Mágica: 0º ao 5º (truque tem espaço, decidido por Lucas).
+- [x] Extra: efeito escrito à mão que é só um pedaço da tabela viva cede à tabela, para a correção chegar aos mundos antigos ✔.

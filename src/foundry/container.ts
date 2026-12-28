@@ -23,7 +23,9 @@ export async function stowItem(actor: ActorDoc, itemId: string, containerId: str
   if (containerCapacity(item) !== null) { notify("warn", T("NoNesting", { name: item.name })); return false; }
   const add = contentsKg([{ quantity: item.system.quantity, weight: item.system.weight }]), now = contentsKg(contentsOf(actor, box.id).filter(i => i.id !== item.id).map(i => i.system));
   if (!fits(cap, now, add)) { notify("warn", T("Full", { name: box.name, cap })); return false; }
-  await item.setFlag(NS, CONTAINER_FLAG, box.id); notify("info", T("Stowed", { item: item.name, box: box.name })); return true;
+  await item.setFlag(NS, CONTAINER_FLAG, box.id);
+  if ((item.system as unknown as { passive?: { active?: string } }).passive?.active === "on") await (item as unknown as { update(d: object): Promise<unknown> }).update({ "system.passive.active": "off" });   // 1.1.0: dentro da mochila o item nunca fica equipado
+  notify("info", T("Stowed", { item: item.name, box: box.name })); return true;
 }
 export async function unstowItem(actor: ActorDoc, itemId: string): Promise<void> {
   if (!actor.isOwner) return notify("warn", game.i18n.localize("DNDCONCEPT.ErrorPermission"));

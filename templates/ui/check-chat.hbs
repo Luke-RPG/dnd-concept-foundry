@@ -5,7 +5,7 @@
   <details class="concept-check-more" name="concept-check-more"><summary>{{localize "DNDCONCEPT.Check.Details"}}</summary>
     <p class="concept-caption">{{localize modeLabel}} · {{reference}}</p>
     <p>{{localize "DNDCONCEPT.Dice"}}: {{dice}} · {{localize "DNDCONCEPT.KeptDie"}}: <strong>{{kept}}</strong></p>
-    <ul>{{#each parts}}<li>{{localize labelKey}}: {{value}}</li>{{/each}}</ul>
+    <ul>{{#each parts}}<li>{{localize labelKey}}{{#if typeLabel}} [{{typeLabel}}]{{/if}}: {{value}}</li>{{/each}}</ul>
     <p class="concept-roll-total">{{localize "DNDCONCEPT.Total"}} <strong>{{total}}</strong></p>
     {{#if manualSkill}}<p class="concept-note">{{localize "DNDCONCEPT.ManualSkillChatHelp"}}</p>{{/if}}
   </details>

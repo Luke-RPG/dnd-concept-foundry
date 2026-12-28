@@ -104,6 +104,7 @@ function parseSystem(raw: unknown, where: string, errors: string[]): ItemSystemD
       if (g.mastery !== undefined) out.gear.mastery = str(g.mastery, `${p}.mastery`, errors, 96);
       if (g.spellRef !== undefined) out.gear.spellRef = str(g.spellRef, `${p}.spellRef`, errors, 96);
       for (const k of ["charges", "chargesMax"] as const) if (g[k] !== undefined) out.gear[k] = g[k] === null ? null : int(g[k], `${p}.${k}`, errors, 0, 1000);
+      if (g.masterwork !== undefined) { if (typeof g.masterwork === "boolean") out.gear.masterwork = g.masterwork; else errors.push(`${p}.masterwork: esperado verdadeiro ou falso.`); }
       if (g.metal !== undefined) { if (typeof g.metal === "boolean") out.gear.metal = g.metal; else errors.push(`${p}.metal: esperado verdadeiro ou falso.`); }
       if (g.effect !== undefined) out.gear.effect = str(g.effect, `${p}.effect`, errors, 300);
       const nums = [["armorBonus", 0, 100], ["maxDex", 0, 100], ["checkPenalty", -100, 100], ["strengthReq", 0, 100]] as const;

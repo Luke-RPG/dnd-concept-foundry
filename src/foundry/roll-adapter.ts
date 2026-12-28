@@ -97,7 +97,7 @@ export async function rollActorCheck(actor: ConceptActorDocument, requested: Che
   });
   // F5-02: Forçar acumulado (−2 por falha no grupo) e inépcia entram como parte visível da rolagem (já preparados, não desligáveis aqui).
   const force = requested.kind === "skill" ? [...forceAdjust(actor, "skill", initialSpec.label), ...ineptAdjust(actor, requested.skillId)] : requested.kind === "save" ? forceAdjust(actor, "save", initialSpec.label) : [];
-  const baseParts = [...initialSpec.parts, ...force].map(p => ({ label: p.labelKey, typeLabel: "DNDCONCEPT.RollUi.TypeBase", value: p.value, valueText: (p.value >= 0 ? "+" : "") + p.value }));
+  const baseParts = [...initialSpec.parts, ...force].map(p => ({ label: p.labelKey, typeLabel: (p as { typeLabel?: string }).typeLabel ?? "DNDCONCEPT.RollUi.TypeBase", value: p.value, valueText: (p.value >= 0 ? "+" : "") + p.value }));
   const baseTotal = initialSpec.base + force.reduce((n, p) => n + p.value, 0);
   const typeName = (id: string): string => id ? game.i18n.localize("DNDCONCEPT.BonusType." + id) : game.i18n.localize("DNDCONCEPT.RollUi.TypeUntyped");
   const configured = game.settings.get("core", "messageMode");
@@ -136,7 +136,7 @@ export async function rollActorCheck(actor: ConceptActorDocument, requested: Che
     mode: values.mode as CheckMode, dc: integerInput(values.dc, true), situational: 0
   }, actor.system.derived);   // valores já calculados com classe, raça e itens (F4/F5); os dados crus ignorariam esses bônus
   if (force.length) { spec.base += force.reduce((n, p) => n + p.value, 0); spec.parts = [...spec.parts, ...force]; }
-  spec.situational = stacked.total; spec.parts = [...spec.parts, ...stacked.applied.map(m => ({ labelKey: m.label, value: m.value }))];
+  spec.situational = stacked.total; spec.parts = [...spec.parts, ...stacked.applied.map(m => ({ labelKey: m.label, value: m.value, typeLabel: typeName(m.bonusType) }))];
   const roll = new foundry.dice.Roll(checkFormula(spec.mode), { base: spec.base, situational: spec.situational });
   await roll.evaluate({ allowInteractive: messageMode !== "blind" });
   checkSession();

@@ -17,3 +17,11 @@ test("boneco: equipar mais um no mesmo espaço desequipa o mais antigo", () => {
   assert.deepEqual(crowdedBy({ id: "n", bodySlot: "fingers", gearKind: "accessory" }, [{ id: "a", bodySlot: "fingers", gearKind: "accessory" }, { id: "b", bodySlot: "fingers", gearKind: "accessory" }]), ["a"]);
   assert.deepEqual(crowdedBy({ id: "n", bodySlot: "", gearKind: "accessory" }, [{ id: "a", bodySlot: "head", gearKind: "accessory" }]), []);
 });
+test("1.1.0: todo escudo (mágico ou não) ocupa o antebraço, mesmo com outro espaço escolhido", () => {
+  assert.equal(slotOf({ bodySlot: "", gearKind: "shield" }), "forearm");
+  assert.equal(slotOf({ bodySlot: "hands", gearKind: "shield" }), "forearm");
+  assert.equal(slotOf({ bodySlot: "", gearKind: "armor" }), "body");
+  const sh = { id: "e1", name: "Escudo +1", img: "", equipped: true, bodySlot: "hands", gearKind: "shield", usesText: "", usesEmpty: false, hasUses: false };
+  const d = dollOf([sh]); assert.equal(d.slots.find(s => s.spot.slot === "forearm").item.id, "e1");
+  assert.deepEqual(crowdedBy({ id: "e2", bodySlot: "forearm", gearKind: "" }, [{ id: "e1", bodySlot: "hands", gearKind: "shield" }]), ["e1"]);
+});

@@ -3,7 +3,7 @@
  * As tabelas são ligadas ao nome normalizado do item (hipótese: o conteúdo importado não traz id estável); o campo `system.effects` do próprio item, se preenchido, sempre vence.
  * Puro.
  */
-import { autoOf, coalesceRules, fitRules } from "./upgrades.js";
+import { autoOf, coalesceRules, fitRules, splitMaterial } from "./upgrades.js";
 import { emptyRule, normalizeTag, RULE_SLOTS, type ItemRules } from "../combat/item-rules.js";
 import { ITEM_TABLE_TEXT } from "../../data/item-table.js";
 import { SKILL_CATALOG } from "../progression/skills.js";
@@ -35,7 +35,8 @@ const VARIANTS: ReadonlyMap<string, readonly { readonly needle: string; readonly
   return m;
 })();
 const BY_ID: ReadonlyMap<string, AutoSpec> = new Map([...TABLE.values()].map(s => [s.id!, s]));
-const withVariant = (spec: AutoSpec, v: string | null): AutoSpec => v === null ? spec : { ...spec, ...(spec.effects ? { effects: spec.effects.replace(/\{v\}/g, v) } : {}), ...(spec.use?.fx ? { use: { ...spec.use, fx: { ...spec.use.fx, lines: spec.use.fx.lines.replace(/\{v\}/g, v) } } } : {}) };
+const fillV = (use: UseFx, v: string): UseFx => ({ ...use, ...(use.fx ? { fx: { ...use.fx, lines: use.fx.lines.replace(/\{v\}/g, v) } } : {}), ...(use.baseUp ? { baseUp: use.baseUp.replace(/\{v\}/g, v) } : {}) });
+const withVariant = (spec: AutoSpec, v: string | null): AutoSpec => v === null ? spec : { ...spec, ...(spec.effects ? { effects: spec.effects.replace(/\{v\}/g, v) } : {}), ...(spec.use ? { use: fillV(spec.use, v) } : {}) };
 /** Especificação de tabela (nova, depois as tabelas antigas) para um nome; variante «+N» preenche «{v}». */
 export function tableSpec(name: string, id = "", desc = ""): AutoSpec | null {
   const k = normalizeTag(name); if (id && BY_ID.has(id)) return BY_ID.get(id)!;
@@ -53,13 +54,19 @@ export function tableSpec(name: string, id = "", desc = ""): AutoSpec | null {
 type AutoItem = { readonly name: string; readonly system: { readonly autoId?: string; readonly auto?: string; readonly description?: string; readonly effects?: string; readonly gear?: { readonly kind?: string; readonly material?: string; readonly enhancement?: number }; readonly weapon?: { readonly damageType?: string }; readonly upgrades?: { readonly properties?: readonly string[] } }; readonly flags?: Readonly<Record<string, unknown>> };
 /** Material especial escolhido na ficha do item (campo Material): suas regras/efeitos entram junto (ADR-070). */
 function materialSpec(item: AutoItem, armor: boolean): AutoSpec | null {
-  const m = (item.system.gear?.material ?? "").trim(); if (!m) return null;
-  return tableSpec(`${m} (${armor ? "armaduras e escudos" : "armas"})`);
+  // 1.1.0: obra-prima (campo próprio) e minério valem juntos; itens antigos com «Obra-prima» no campo do minério seguem iguais
+  const sm = splitMaterial(item.system.gear?.material ?? "", (item.system.gear as { masterwork?: boolean } | undefined)?.masterwork === true), where = armor ? "armaduras e escudos" : "armas";
+  const specs = [sm.masterwork ? tableSpec(`Obra-prima (${where})`) : null, sm.mineral ? tableSpec(`${sm.mineral} (${where})`) : null].filter((s): s is AutoSpec => !!s);
+  if (!specs.length) return null; if (specs.length === 1) return specs[0]!;
+  const rules = specs.map(s => s.rules ?? "").filter(Boolean).join(" ; "), effects = specs.map(s => s.effects ?? "").filter(Boolean).join("\n");
+  return { ...specs[0]!, ...(rules ? { rules } : {}), ...(effects ? { effects } : {}) };
 }
 export function itemAuto(item: AutoItem): ItemAuto | null {
   const own = parseAutoSpec(item.system.auto ?? ""), byTable = tableSpec(item.name, item.system.autoId ?? "", item.system.description ?? "");
   // a tabela do sistema é a fonte viva: automação gravada com o código da própria tabela acompanha as atualizações
-  const spec = own && byTable && own.id !== undefined && own.id === item.system.autoId && BY_ID.has(own.id) ? byTable : own ?? byTable;
+  // 1.1.0: variante «Nome +N» com o código gravado igual ao do próprio nome (ex.: Manual da Força +2) também segue a tabela, para as correções chegarem aos mundos antigos
+  const variantOwn = !!own && own.id === slugOf(item.name) && /\s\+\d+$/.test(item.name.trim());
+  const spec = own && byTable && own.id !== undefined && own.id === item.system.autoId && (BY_ID.has(own.id) || variantOwn) ? byTable : own ?? byTable;
   const manual = (item.system.effects ?? "").trim();
   const kind = item.system.gear?.kind ?? "", mat = materialSpec(item, kind === "armor" || kind === "shield");
   const target = kind === "weapon" ? "weapon" : kind === "armor" || kind === "shield" ? "armor" : null;
@@ -67,7 +74,10 @@ export function itemAuto(item: AutoItem): ItemAuto | null {
   const hasUp = !!up && (up.rules.length > 0 || up.effects.length > 0 || up.extraDice > 0 || up.manual.length > 0);
   if (!spec && !manual && !mat && !hasUp) return null;
   const base = specToItemAuto(spec ?? {}, item.system.autoId || slugOf(item.name));
-  const fx = [manual || base.effects, mat?.effects ?? "", ...(up?.effects ?? [])].filter(Boolean).join("\n");
+  // 1.1.0: efeitos escritos à mão que são só um PEDAÇO do que a tabela (viva) diz hoje — cópia antiga do catálogo — cedem à tabela, para as correções chegarem aos mundos antigos (ex.: Casco de Tartaruga ganhou a RD 3/concussivo)
+  const norm = (t: string): string[] => t.split(/\r?\n/).map(l => l.trim().replace(/\s+/g, " ")).filter(Boolean), tableLines = new Set(norm(base.effects));
+  const manualIsOld = !!manual && tableLines.size > 0 && own?.id !== undefined && own.id === item.system.autoId && BY_ID.has(own.id) && norm(manual).every(l => tableLines.has(l)) && norm(manual).length < tableLines.size;
+  const fx = [manual && !manualIsOld ? manual : base.effects, mat?.effects ?? "", ...(up?.effects ?? [])].filter(Boolean).join("\n");
   const allRules = [base.rules, mat?.rules ?? "", ...(up?.rules ?? [])].filter(Boolean).flatMap(t => t.split(/\s;\s/)), merged = hasUp ? coalesceRules(allRules) : allRules, fitted = fitRules(merged);
   const rules = fitted.fit.join(" ; "), droppedNote = fitted.dropped > 0 ? `${fitted.dropped} regra(s) de aprimoramento não couberam nos 4 espaços de regra: aplique à mão.` : "";
   const upNote = [...(up?.manual.length ? [`Propriedades sem automação (aplique à mão): ${up.manual.join(", ")}.`] : []), ...(up?.notes ?? []), droppedNote].filter(Boolean).join(" ");

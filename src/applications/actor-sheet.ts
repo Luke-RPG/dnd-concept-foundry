@@ -19,12 +19,13 @@ import { auditSkills, ineptPenaltyFor, skillGroupOf, FORCE_SAVE, FORCE_STATUS } 
 import { rollActorCheck } from "../foundry/roll-adapter.js";
 import { applyCondition, poolsFor, reloadUses, spendPool, useItem, usesFor } from "../foundry/item-use.js";
 import { itemAuto } from "../engine/items/automation.js";
-import { castSpell, concentrationCheck, endActiveSpell, endSpellEffect, spellSheetData } from "../foundry/spell-runtime.js";
+import { castSpell, editSlots, recoverSlots, concentrationCheck, endActiveSpell, endSpellEffect, spellSheetData } from "../foundry/spell-runtime.js";
 import type { CheckDescriptor } from "../engine/checks.js";
 import type { AbilityId, SkillData } from "../data/contracts.js";
 import type { ActorData } from "../data/contracts.js";
 import { choosePortrait, confirmSheetClose, discardSheetDraft, lockWhileSaving, resourceMeter, SheetState } from "./sheet-state.js";
-import { skillCalculation } from "../engine/checks.js";
+import { skillCalculation, abilityParts } from "../engine/checks.js";
+import { BONUS_TYPE_LABELS } from "../engine/modifiers/from-items.js";
 import { startWeaponAttack, type RuntimeActor } from "../foundry/combat-runtime.js";
 import { esc } from "../foundry/combat-card.js";
 import { inventoryGroup } from "../engine/content/gear.js";
@@ -33,6 +34,7 @@ import { crowdedBy, dollOf, type DollItem } from "../engine/items/equip-doll.js"
 import { carriedWeight, grapple, kgText, loadLimits, loadState } from "../engine/inventory/load.js";
 import { editSenses, sensesText } from "./senses-dialog.js";
 import { editDefenses } from "./defenses-dialog.js";
+import { autoDefenseRows } from "../foundry/combat-port.js";
 import { containerIdOf, stowItem, stowPick, unstowItem } from "../foundry/container.js";
 import { containerCapacity, contentsKg } from "../engine/inventory/container.js";
 import { addLanguage, chooseAlignment, chooseDeity, chooseSocial, editBackground, editSubtypes, openLanguage } from "./library-dialogs.js";
@@ -82,6 +84,7 @@ function fxRows(sys: { spellFx?: readonly { id: string; spell: string; lines: st
 import { statesOf } from "../engine/spells/fx-lines.js";
 import { fxTextOf } from "../foundry/combat-port.js";
 import { itemDisplayName } from "../foundry/upgrade-ui.js";
+import { bonusLines, statTipLines, tipHtml, UNTYPED_LABEL, type TipLine } from "../engine/modifiers/breakdown.js";
 /** Só exibição: perícias agrupadas por tipo (Físicas, Mentais, Sociais, Outras), mantendo a ordem de dentro de cada grupo; marca onde começa cada grupo para o título. */
 function groupSkills<T extends { name: string }>(rows: T[]): Array<T & { groupStart: string; groupKey: string; groupIcon: string }> {
   const order = ["physical", "mental", "social", "other"], key = (r: T): string => skillGroupOf(r.name) ?? "other";
@@ -241,7 +244,8 @@ export class ConceptActorSheet extends BaseSheet {
     const coinKeys = ["pp", "gp", "sp", "cp"] as const;
     const stat = (id: "ac" | "touchAC" | "bba" | "fortitude" | "reflex" | "will" | "initiative" | "speed", signed = false) => ({
       id, label: `DNDCONCEPT.Stat.${id}`, value: numberText(derived?.[id].value ?? null, signed),
-      pending: (derived?.[id].pending.length ?? 1) > 0, initiative: id === "initiative"
+      pending: (derived?.[id].pending.length ?? 1) > 0, initiative: id === "initiative",
+      tip: tipHtml(game.i18n.localize(`DNDCONCEPT.Stat.${id}`), statTipLines(derived?.[id], { plain: id === "speed" }), numberText(derived?.[id].value ?? null, signed))   // 1.1.0: dica com cada parcela e cada bônus com o tipo
     });
     const icons: Record<string, string> = { general: "fa-user", combat: "fa-shield-halved", skills: "fa-list-check", inventory: "fa-suitcase",
       features: "fa-star", spells: "fa-wand-magic-sparkles", effects: "fa-sun", biography: "fa-book-open" };
@@ -255,9 +259,11 @@ export class ConceptActorSheet extends BaseSheet {
         [game.i18n.localize(id === "ranks" ? "DNDCONCEPT.SkillMissingRanks" : "DNDCONCEPT.SkillMissingAdjustments")]);
       const fxBonus = stackModifiers(effectsFor(this.actor.system.itemEffects ?? [], { skillId: catalogSkill(skill.name)?.id ?? null }).filter(e => !e.advantage && e.when === "").map((e, n) => ({ id: "fx" + n, label: e.source, value: e.value, bonusType: e.bonusType, on: true }))).total;
       const force = skillGroupOf(skill.name);
+      const fxStack = stackModifiers(effectsFor(this.actor.system.itemEffects ?? [], { skillId: catalogSkill(skill.name)?.id ?? null }).filter(e => !e.advantage && e.when === "").map((e, n) => ({ id: "fx" + n, label: e.source, value: e.value, bonusType: e.bonusType, on: true })));
+      const tipLines: TipLine[] = [...(skill.ranks ? [{ label: game.i18n.localize("DNDCONCEPT.Ranks"), value: skill.ranks }] : []), ...abilityParts(skill.ability, modifier).map(p => ({ label: game.i18n.localize(p.labelKey) + (p.typeLabel ? ` [${p.typeLabel}]` : ""), value: p.value })), ...(skill.base ? [{ label: game.i18n.localize("DNDCONCEPT.ManualBonus"), value: skill.base }] : []), ...(ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks) ? [{ label: game.i18n.localize("DNDCONCEPT.Progress.Inept"), value: ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks) }] : []), ...fxStack.applied.map(m => ({ label: `${m.bonusType ? BONUS_TYPE_LABELS[m.bonusType] ?? m.bonusType : UNTYPED_LABEL} — ${m.label}`, value: m.value })), ...fxStack.suppressed.map(m => ({ label: `${m.bonusType ? BONUS_TYPE_LABELS[m.bonusType] ?? m.bonusType : UNTYPED_LABEL} — ${m.label}`, value: m.value, note: "não soma (outro do mesmo tipo é maior)", muted: true }))];
       const isClassSkill = prog.classKeys.includes(skillKey(skill.name));
       return { ...skill, isClassSkill, isTrained: isClassSkill || skill.trained === true, ranksShown: skill.ranks !== null, isInept: ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks) !== 0, ineptValue: ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks), forceGroup: force ? `DNDCONCEPT.Progress.Group.${force}` : "", abilityLabel: `DNDCONCEPT.AbilityShort.${skill.ability}`, abilityModifier: numberText(modifier.value, true),
-        total: numberText(result.value === null ? null : result.value + fxBonus + ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks), true), pendingReasons: [...new Set(reasons)] };
+        total: numberText(result.value === null ? null : result.value + fxBonus + ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks), true), pendingReasons: [...new Set(reasons)], tip: result.value === null ? "" : tipHtml(skill.name, tipLines, numberText(result.value + fxBonus + ineptPenaltyFor(saved.inept, skillGroupOf(skill.name), skill.ranks), true)) };
     };
     const slotItems = this.actor.items.contents.map(item => ({ id: item.id, name: itemDisplayName(item as never), img: item.img, category: item.system.category }));
     const classItem = slotItems.find(i => i.category === "class") ?? null, raceItems = slotItems.filter(i => i.category === "race");
@@ -277,13 +283,21 @@ export class ConceptActorSheet extends BaseSheet {
       defenses: [stat("ac"), stat("touchAC")],
       saves: [stat("fortitude", true), stat("reflex", true), stat("will", true)],
       sidebarStats: [stat("bba", true), stat("initiative", true), stat("speed")],
+      autoDefenses: autoDefenseRows(this.actor as never).map(r => ({ label: `${r.kind === "rd" ? "RD" : r.kind === "resist" ? "Resist." : "Imune"} ${r.text}`, source: r.source })),
       typeLabel: game.i18n.localize(`TYPES.Actor.${this.actor.type}`),
       abilities: ABILITIES.map(id => ({ id, label: `DNDCONCEPT.Ability.${id}`, short: `DNDCONCEPT.AbilityShort.${id}`, base: data.abilities[id].base, savedBase: saved.abilities[id].base,
         sizeAdjustment: numberText(derived?.abilities[id].sizeAdjustment ?? null, true), effective: numberText(derived?.abilities[id].score ?? null),
         modifier: numberText(derived?.abilities[id].value ?? null, true),
         cap: derived?.abilities[id].cap, aboveCap: derived?.abilities[id].aboveCap,
-        pending: (derived?.abilities[id].pending.length ?? 1) > 0 })),
+        pending: (derived?.abilities[id].pending.length ?? 1) > 0,
+        // 1.1.0: valor base separado dos bônus (cada um com o seu tipo) e o total
+        grantAdjust: data.abilities[id].base !== null && saved.abilities[id].base !== null && data.abilities[id].base !== saved.abilities[id].base ? numberText(data.abilities[id].base! - saved.abilities[id].base!, true) : "",
+        baseScore: numberText(derived?.abilities[id].baseScore ?? null), baseModifier: numberText(derived?.abilities[id].baseValue ?? null, true),
+        bonuses: bonusLines(derived?.abilities[id]).map(b => ({ source: b.source, typeLabel: b.typeLabel, valueText: (b.value >= 0 ? "+" : "") + b.value, counted: b.counted })),
+        hasBonuses: bonusLines(derived?.abilities[id]).length > 0 })),
       sizeOptions: ["", ...SIZES].map(id => ({ id, label: game.i18n.localize(`DNDCONCEPT.SizeLabel.${id || "unknown"}`), selected: data.identity.size === id })),
+      hpTip: tipHtml(game.i18n.localize("DNDCONCEPT.HP") + " · " + game.i18n.localize("DNDCONCEPT.Maximum"), statTipLines(derived?.hpMax, { plain: true }), numberText(derived?.hpMax.value ?? null)),
+      staminaTip: tipHtml(game.i18n.localize("DNDCONCEPT.Stamina") + " · " + game.i18n.localize("DNDCONCEPT.Maximum"), statTipLines(derived?.staminaMax, { plain: true, inputs: false }), numberText(derived?.staminaMax.value ?? null), game.i18n.localize("DNDCONCEPT.StaminaTipNote")),
       hpMax: numberText(derived?.hpMax.value ?? null), staminaMax: numberText(derived?.staminaMax.value ?? null),
       hpCon: numberText(derived?.hpCon.value ?? null, true), hpConExtra: numberText(derived?.hpConExtra.value ?? null, true),
       hitDiceCount: numberText(derived?.hitDice.value ?? null), hpSizePending: derived?.hpMax.warnings?.includes("sizeConPending"),
@@ -452,6 +466,8 @@ export class ConceptActorSheet extends BaseSheet {
       } else if (action === "itemToChat") { await sendItemToChat(this.actor.items.get(target.dataset.itemId ?? ""));
       } else if (action === "browseItems") { await browseItems(this.actor, (target.dataset.kind ?? "") as BrowseKind, target.dataset.slotKind);
       } else if (action === "openPreparation") { await openPreparation(this.actor as never);
+      } else if (action === "recoverSlot") { const c = target.dataset.circle ?? "all"; await recoverSlots(this.actor, c === "all" ? null : Number(c), target.dataset.mode === "all" || c === "all");
+      } else if (action === "editSlots") { await editSlots(this.actor);
       } else if (action === "concentration") { await concentrationCheck(this.actor);
       } else if (action === "spendPool") { await spendPool(this.actor, target.dataset.slug ?? "");
       } else if (action === "reloadPool") { const sp = { ...(((this.actor as unknown as FlagDoc).getFlag("dnd-concept", "poolSpent") ?? {}) as Record<string, number>) }; delete sp[target.dataset.slug ?? ""]; if (Object.keys(sp).length) await (this.actor as unknown as FlagDoc).setFlag("dnd-concept", "poolSpent", sp); else await (this.actor as unknown as FlagDoc).unsetFlag("dnd-concept", "poolSpent");
@@ -480,6 +496,7 @@ export class ConceptActorSheet extends BaseSheet {
         const item = this.actor.items.get(target.dataset.itemId ?? "");
         if (!item) return;
         const kind = item.system.gear?.kind, on = (item.system as unknown as { passive?: { active?: string } }).passive?.active === "on";
+        if (!on && String((item as unknown as { getFlag(s: string, k: string): unknown }).getFlag("dnd-concept", "container") ?? "")) return void ui.notifications.warn(game.i18n.localize("DNDCONCEPT.Container.NoEquipStowed"));   // 1.1.0: item guardado na mochila não se equipa
         if (!on && (kind === "armor" || kind === "shield")) {   // equipar uma armadura/escudo desequipa os outros do mesmo tipo (bônus do mesmo tipo não se somam)
           const others = this.actor.items.contents.filter(o => o.id !== item.id && o.system.gear?.kind === kind && (o.system as unknown as { passive?: { active?: string } }).passive?.active === "on");
           for (const o of others) await o.update({ "system.passive.active": "off" });
@@ -518,6 +535,15 @@ export class ConceptActorSheet extends BaseSheet {
         const current = this.actor.system.combat.temp;
         if (current.some(row => row.sourceId === sourceId)) throw new Error("DNDCONCEPT.Combat.TempDuplicate");
         await this.actor.update({ "system.combat.temp": [...current, { sourceId, amount }] });
+      } else if (action === "editHpMax") {   // 1.1.0: editar o PV máximo direto (vira um ajuste manual com origem; os dados de vida continuam valendo)
+        if (!this.actor.isOwner) return;
+        const dv = this.actor.system.derived, now = dv?.hpMax?.value ?? null, raw0 = this.actor.system.toObject() as unknown as ActorData;
+        const f = await foundry.applications.api.DialogV2.input({ window: { title: game.i18n.localize("DNDCONCEPT.HpMaxEditTitle") }, modal: true, rejectClose: false, ok: { label: game.i18n.localize("DNDCONCEPT.Save") },
+          content: `<div class="form-group"><label>${game.i18n.localize("DNDCONCEPT.HpMaxEditLabel")}</label><input type="number" name="max" step="1" min="1" value="${now ?? ""}" autofocus></div><p class="concept-note">${game.i18n.localize("DNDCONCEPT.HpMaxEditHelp")}</p>` }) as { max?: number | string } | null;
+        if (!f || dv === undefined) return;
+        const typed = Math.trunc(Number(f.max)); if (!Number.isSafeInteger(typed) || typed < 1) return void ui.notifications.warn(game.i18n.localize("DNDCONCEPT.ErrorInteger"));
+        const patch = hpPatch(dv, raw0, typed); if (raw0.hp.current === null) patch["system.hp.current"] = typed;
+        await this.actor.update(patch);
       } else if (action === "editTempHp") {
         const temp = this.actor.system.combat.temp; if (!temp.length) return;
         const pick = temp.find(r => r.sourceId === target.dataset.sourceId) ?? temp[0]!;
@@ -585,7 +611,7 @@ function progressionContext(actor: ConceptActorDocument, saved: ActorData, deriv
   const cls = items.find(i => i.system.category === "class"), level = saved.identity.level;
   const totals = level !== null && level >= 1 && level <= 20 ? grantTotals(level, { talentBonus: effectiveBonuses(races as never).total.talentBonus }) : null;
   const abilityId = cls?.system.classData?.skillPointsAbility ?? "int";
-  const audit = auditSkills({ level, skills: saved.skills, classData: cls?.system.classData, abilityMod: derived?.abilities[abilityId]?.value ?? null });
+  const audit = auditSkills({ level, skills: saved.skills, classData: cls?.system.classData, abilityMod: derived?.abilities[abilityId]?.baseValue ?? null });   // 1.1.0: graduações por nível só pelo valor base
   const nameOf = (id: string) => saved.skills.find(s => s.id === id)?.name ?? id;
   const force = forceStateOf(actor);
   const t = (k: string, d?: Record<string, unknown>) => d ? game.i18n.format("DNDCONCEPT.Progress." + k, d) : game.i18n.localize("DNDCONCEPT.Progress." + k);

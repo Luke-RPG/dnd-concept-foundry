@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';
+import {deriveActorWithModifiers as derive} from '../.local-tests/compiled/engine/modifiers/integration.js';
+import {deriveActor} from '../.local-tests/compiled/engine/stats.js';
+import {makeCheck} from '../.local-tests/compiled/engine/checks.js';
+import {bonusLines} from '../.local-tests/compiled/engine/modifiers/breakdown.js';
+import {itemAuto} from '../.local-tests/compiled/engine/items/automation.js';
+import {coreData,coreEntry as entry,coreOptions as option} from './fixtures/core.mjs';
+const withCon=(v,type='circumstance')=>derive(coreData(),option(entry('ability.con.score',v,type,'cinto')));
+test('BV-01 bônus de item fica separado do valor base: total 20, base 18',()=>{const r=withCon(2);assert.equal(r.abilities.con.baseScore,18);assert.equal(r.abilities.con.score,20);assert.equal(r.abilities.con.baseValue,4);assert.equal(r.abilities.con.value,5);});
+test('BV-02 PV, estamina e graduações usam só o valor base',()=>{const a=deriveActor(coreData()),b=withCon(6);assert.equal(b.abilities.con.value,a.abilities.con.value+3);assert.equal(b.hpMax.value,a.hpMax.value);assert.equal(b.hpCon.value,a.hpCon.value);assert.equal(b.staminaMax.value,a.staminaMax.value);});
+test('BV-03 a Fortitude (teste) usa o total, o bônus conta na rolagem',()=>{const a=deriveActor(coreData()),b=withCon(6);assert.equal(b.fortitude.value,a.fortitude.value+3);});
+test('BV-04 detalhamento lista cada bônus com tipo e valor',()=>{const r=withCon(2,'enhancement');const l=bonusLines(r.abilities.con);assert.equal(l.length,1);assert.deepEqual([l[0].type,l[0].typeLabel,l[0].value,l[0].counted],['enhancement','Aprimoramento',2,true]);});
+test('BV-05 mesmo tipo não soma duas vezes; o menor aparece como «não soma»',()=>{const r=derive(coreData(),option(entry('ability.con.score',2,'enhancement','a'),entry('ability.con.score',4,'enhancement','b')));assert.equal(r.abilities.con.score,22);const l=bonusLines(r.abilities.con);assert.equal(l.filter(x=>x.counted).length,1);assert.equal(l.filter(x=>!x.counted).length,1);});
+test('BV-06 rolagem de atributo mostra valor base e o bônus com o tipo',()=>{const d=coreData(),stats=withCon(4,'circumstance');const spec=makeCheck(d,{kind:'ability',ability:'con'},{mode:'normal',situational:0,dc:null},stats);assert.equal(spec.base,6);assert.equal(spec.parts.length,2);assert.equal(spec.parts[0].value,4);assert.equal(spec.parts[1].value,2);assert.match(spec.parts[1].typeLabel,/Circunstância/);assert.match(spec.parts[1].labelKey,/circunstância/);});
+test('BV-07 sem bônus a rolagem tem uma parte só',()=>{const spec=makeCheck(coreData(),{kind:'ability',ability:'con'},{mode:'normal',situational:0,dc:null});assert.equal(spec.parts.length,1);});
+test('BV-08 livro de atributo soma à base (não é bônus): Manual da Força +2',()=>{const a=itemAuto({name:'Manual da Força +2',system:{autoId:'manual-da-forca-2',auto:'{"id":"manual-da-forca-2","use":{"fx":{"lines":"atributo:for +2 inerente","seconds":null}}}',description:''}});assert.equal(a.use.baseUp,'str:2');assert.equal(a.use.fx,undefined);const b=itemAuto({name:'Manual do Carisma +5',system:{description:''}});assert.equal(b.use.baseUp,'cha:5');});

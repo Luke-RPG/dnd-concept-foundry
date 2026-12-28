@@ -68,7 +68,7 @@ export function parseEffects(text: string): { effects: ItemEffect[]; errors: str
     else if (/^dadoextra:[a-z0-9-]{2,60}$/.test(tgt)) target = { kind: "other", other: "abilityDiceAdd", key: tgt.slice(10) };   // «+1d4»: dado EXTRA somado ao dano/cura da habilidade
     else if (/^pvtemp:[a-z0-9-]{2,60}$/.test(tgt)) target = { kind: "other", other: "abilityTemp", key: tgt.slice(7) };   // «+N» nos PV temporários que a habilidade dá ao ser usada
     else if (/^rdmais:[a-z0-9-]{2,60}$/.test(tgt)) target = { kind: "other", other: "abilityRd", key: tgt.slice(7) };   // «+N» na RD que a habilidade dá ao ser usada
-    else if (/^espacos:[1-9]$/.test(tgt)) target = { kind: "other", other: "slotBonus", key: tgt.slice(8) };   // «espacos:2 +2»: +2 espaços diários do 2º círculo
+    else if (/^espacos:[0-9]$/.test(tgt)) target = { kind: "other", other: "slotBonus", key: tgt.slice(8) };   // «espacos:2 +2»: +2 espaços diários do 2º círculo
     else if (/^bonus:[a-z0-9-]{2,60}(@[a-z:-]{2,40})?$/.test(tgt)) target = { kind: "other", other: "abilityBonus", key: tgt.slice(6) };   // «bonus:hab@alvo +N»: só nas linhas que começam por «alvo» (soma ao positivo, aumenta o negativo)   // «+N» nos números positivos dos efeitos de outra habilidade
     else if (/^usos:[a-z0-9-]{2,60}$/.test(tgt)) target = { kind: "other", other: "extraUses", key: tgt.slice(5) };
     else if (tgt.startsWith("atributo:") && ABILITIES[tgt.slice(9)]) target = { kind: "ability", ability: ABILITIES[tgt.slice(9)]! };

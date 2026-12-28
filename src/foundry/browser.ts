@@ -43,7 +43,7 @@ function facetsFor(kind: BrowseKind): Facet[] {
   return [];
 }
 function prereqContext(actor: ActorLike): PrereqContext {
-  const abil: Record<string, number | null> = {}; for (const [k, v] of Object.entries(actor.system.derived?.abilities ?? {})) abil[k] = v?.score ?? null;
+  const abil: Record<string, number | null> = {}; for (const [k, v] of Object.entries(actor.system.derived?.abilities ?? {})) abil[k] = (v as { baseScore?: number | null } | undefined)?.baseScore ?? v?.score ?? null;   // 1.1.0: pré-requisito de talento pelo valor base (item não libera talento permanente)
   const ranks = new Map<string, number>(); for (const s of actor.system.skills ?? []) if (s.ranks !== null) ranks.set(norm(s.name).replace(/ /g, ""), s.ranks);
   const items = actor.items.contents;
   return { level: actor.system.identity?.level ?? null, bba: actor.system.derived?.bba?.value ?? null, abilities: abil, ranks,

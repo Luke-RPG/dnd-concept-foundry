@@ -39,3 +39,16 @@ export function splitExpired(list: readonly ActiveSpell[], now: number): { keep:
   for (const a of list) (a.endsAt !== null && now >= a.endsAt ? expired : keep).push(a); return { keep, expired };
 }
 export const removeActive = (list: readonly ActiveSpell[], id: string): ActiveSpell[] => list.filter(a => a.id !== id);
+
+/** 1.1.0: máximos de espaços digitados à mão (flag `spellSlotMax`, `cN`: número) por cima do que a tabela e os itens dão. */
+export function normalizeSlotMax(raw: unknown): (number | null)[] {
+  const out: (number | null)[] = Array(10).fill(null); if (typeof raw !== "object" || raw === null) return out;
+  for (let c = 0; c < 10; c++) { const v = (raw as Record<string, unknown>)[`c${c}`]; out[c] = typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= 99 ? v : null; }
+  return out;
+}
+export function applySlotMax(total: readonly number[], manual: readonly (number | null)[]): number[] {
+  const out = [...total]; while (out.length < 10 && manual.slice(out.length).some(v => v !== null)) out.push(0);
+  return out.map((t, c) => manual[c] ?? t);
+}
+/** Dois valores do diálogo (atual e máximo) viram o gasto: nunca negativo nem acima do máximo. */
+export const usedFromCurrent = (max: number, current: number): number => Math.max(0, Math.min(max, max - current));

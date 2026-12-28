@@ -7,8 +7,8 @@ const run=(selector,value,type='enhancement',d=coreData(),extra={})=>derive(d,op
 test('D01 sem opção equivale estruturalmente a F1',()=>assert.deepEqual(derive(coreData()),deriveActor(coreData())));
 test('D02 lote vazio equivale estruturalmente a F1',()=>assert.deepEqual(derive(coreData(),option()),deriveActor(coreData())));
 for(const [id,ability,value,expected] of [
- ['D03','str',4,{score:20,mod:5,fortitude:8,staminaMax:21,hpMax:40}],
- ['D04','con',4,{score:22,mod:6,fortitude:9,hpMax:50,staminaMax:24}],
+ ['D03','str',4,{score:20,mod:5,fortitude:8,staminaMax:20,hpMax:40}],
+ ['D04','con',4,{score:22,mod:6,fortitude:9,hpMax:40,staminaMax:20}],
  ['D05','dex',4,{score:18,mod:4,ac:14,touchAC:14,reflex:5,initiative:4}],
  ['D06','int',8,{score:18,mod:4,reflex:5,ac:12}],
  ['D07','wis',6,{score:18,mod:4,will:6,staminaMax:20}],
@@ -35,7 +35,8 @@ test('D25 apenas skillId indicado',()=>{const d=coreData();d.skills.push({...d.s
 test('D26 base manual não é reclassificada',()=>{const d=coreData();d.skills[0].base=1;assert.equal(check(d,skill,opts,option(contextual())).status,'pending');assert.equal(makeCheck(d,skill,opts).base,6);});
 test('D27 situacional sem política impede contexto; d20 preservado',()=>{assert.equal(check(coreData(),skill,{...opts,situational:1},option(contextual())).status,'pending');assert.deepEqual(check(coreData(),{kind:'d20'},{...opts,situational:1},option(contextual())).spec,makeCheck(coreData(),{kind:'d20'},{...opts,situational:1}));});
 test('D28 inativo não aplica bônus',()=>{const e=entry('ability.str.score',4);e.contribution.activation={state:'inactive',reason:'Manual'};const d=coreData(),r=derive(d,option(e));assert.equal(r.abilities.str.score,16);for(const key of ['fortitude','staminaMax','hpMax'])assert.equal(r[key].value,deriveActor(d)[key].value);});
-test('D29 CON pendente bloqueia somente dependentes',()=>{const r=run('ability.con.score',null);for(const key of ['fortitude','staminaMax','hpMax'])assert.equal(r[key].value,null);assert.equal(r.ac.value,12);assert.equal(r.bba.value,2);});
+test('D29 CON pendente bloqueia somente dependentes',()=>{const r=run('ability.con.score',null);assert.equal(r.fortitude.value,null);assert.equal(r.staminaMax.value,20);assert.equal(r.hpMax.value,40);   // 1.1.0: PV e estamina só pelo valor base
+assert.equal(r.ac.value,12);assert.equal(r.bba.value,2);});
 test('D30 CA pendente não bloqueia toque/PV',()=>{const r=run('ac',null);assert.equal(r.ac.value,null);assert.equal(r.touchAC.value,12);assert.equal(r.hpMax.value,40);});
 test('D31 null base não recebe zero fictício',()=>{const d=coreData();d.abilities.str.base=null;assert.equal(run('ability.str.score',4,'enhancement',d).abilities.str.score,null);});
 test('D32 determinismo e entrada congelada',()=>{const d=coreData(),e=[entry('ac',2,'morale','a'),entry('ac',4,'morale','b')],before=structuredClone({d,e});const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}};freeze(d);freeze(e);assert.deepEqual(derive(d,option(...e)),derive(d,option(...[...e].reverse())));assert.deepEqual({d,e},before);});
@@ -43,6 +44,6 @@ test('D33 sem prova de partição fica pendente',()=>{const e=entry('ac',2);dele
 test('D34 soma nova insegura produz erro explícito',()=>assert.throws(()=>run('ac',Number.MAX_SAFE_INTEGER,'luck'),/seguros/));
 test('D35 naturais e vantagem preservados',()=>{const e=entry('check.save',2,'luck','ctx',{check:{kind:'save',save:'fortitude'}});const r=check(coreData(),{kind:'save',save:'fortitude'},{...opts,dc:999,mode:'advantage'},option(e));assert.equal(resolveCheck(r.spec,[1,20]).automatic,true);assert.equal(resolveCheck(r.spec,[1,20]).outcome,'success');assert.equal(resolveCheck({...r.spec,mode:'normal'},[1]).outcome,'failure');});
 test('D36 contexto inativo e outro descritor não alteram consulta',()=>{const e=contextual();e.contribution.activation={state:'inactive',reason:'Manual'};e.partition='unknown';const d=coreData();d.skills[0].base=1;assert.equal(check(d,skill,{...opts,situational:1},option(e)).spec.base,6);assert.equal(check(d,{kind:'ability',ability:'str'},opts,option(contextual())).spec.base,3);});
-test('D37 grants e CON por nível uma vez',()=>{const d=coreData();d.hpMode='grants';d.hpGrants=[{id:'demo.grant',source:'Demo',origin:'level',level:5,count:5,faces:8,results:[8,4,4,4,4],policy:'explicit'}];const before=structuredClone(d);const r=run('ability.con.score',4,'enhancement',d);assert.equal(r.hpMax.value,54);assert.equal(r.hpCon.value,30);assert.deepEqual(d,before);});
+test('D37 grants e CON por nível uma vez',()=>{const d=coreData();d.hpMode='grants';d.hpGrants=[{id:'demo.grant',source:'Demo',origin:'level',level:5,count:5,faces:8,results:[8,4,4,4,4],policy:'explicit'}];const before=structuredClone(d);const r=run('ability.con.score',4,'enhancement',d);assert.equal(r.hpMax.value,44);assert.equal(r.hpCon.value,20);assert.deepEqual(d,before);});
 test('D38 BBA agregado bloqueia Estamina e preserva independentes',()=>{const d=coreData();d.direct.bbaOther=1;const r=run('bba',2,'morale',d);assert.equal(r.bba.value,null);assert.equal(r.staminaMax.value,null);assert.equal(r.ac.value,12);assert.equal(r.hpMax.value,40);});
 test('sujeito/contexto, duplicatas e predicado inválido rejeitados antes do filtro',()=>{for(const mutate of [e=>e.context.subjectId='other',e=>e.context.selector='fortitude',e=>e.predicate={op:'bad'}]){const e=entry('ac',2);mutate(e);assert.throws(()=>derive(coreData(),option(e)));}assert.throws(()=>derive(coreData(),option(entry('ac',2),entry('ac',3))));});

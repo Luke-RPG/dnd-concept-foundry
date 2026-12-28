@@ -57,7 +57,7 @@ function extend(data: ActorData, selector: StatSelector | `check.${string}`, bas
     if (needed.some(e => fields.some(key => data.bases[key] !== 0 && (e.contribution.bonusType === key || e.contribution.policy.mode !== "default")))) issue("manual-aggregate", "Componente manual tipado não pode ser combinado automaticamente com esta contribuição.");
   }
   const direct = selector === "bba" ? data.direct.bbaOther !== 0 || data.direct.bbaSubtype !== 0 :
-    ["fortitude", "reflex", "will"].includes(selector) ? data.direct[selector as "fortitude" | "reflex" | "will"] !== 0 : selector === "hpMax" ? data.direct.hpOther !== 0 : false;
+    ["fortitude", "reflex", "will"].includes(selector) ? data.direct[selector as "fortitude" | "reflex" | "will"] !== 0 : false;   // 1.1.0: o PV máximo editado à mão (direct.hpOther) é um ajuste simples por cima de tudo; não bloqueia mais os bônus de itens/talentos (Vitalidade etc.)
   if (needed.length && direct) issue("manual-aggregate", "Ajuste direto agregado exige política de transição antes de combinar novas contribuições.");
   const blocked = issues.length > 0 || resolution.status !== "resolved";
   const net = blocked ? null : resolution.value;

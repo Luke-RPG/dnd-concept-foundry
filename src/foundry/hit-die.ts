@@ -28,10 +28,16 @@ export function hitDieInfo(actor: ActorLike): HitDieInfo {
   return { faces, pending: pendingLevels(actor.system.identity.level, actor.system.hpGrants, count), mode: actor.system.hpMode, count };
 }
 interface Msg { id: string; flags?: Record<string, Record<string, unknown>>; update(d: Record<string, unknown>): Promise<unknown>; author?: { id: string } | null }
-type HdState = { actorId: string; actorName: string; level: number; faces: number; count?: number; rolls?: number[]; rolled: number | null; closed: boolean };
+type HdState = { actorId: string; actorName: string; level: number; faces: number; count?: number; rolls?: number[]; rolled: number | null; closed: boolean; /** 1.1.0: vários níveis de uma vez (personagem criado direto no nível 10) */ batch?: { level: number; rolls: number[] }[] };
 const stateOf = (m: Msg) => m.flags?.[NS]?.[FLAG] as HdState | undefined;
 const rollsOf = (s: HdState): number[] => s.rolls ?? (s.rolled === null ? [] : [s.rolled]);
+const batchHtml = (s: HdState, accepted: boolean): string => {
+  const n = s.count ?? 1, rows = (s.batch ?? []).map(b => ({ level: b.level, value: levelValue(b.level, s.faces, b.rolls, n), rolls: b.rolls })), total = rows.reduce((a, r) => a + r.value, 0);
+  const lines = rows.map(r => `<li>${esc(T("BatchLine", { level: r.level, dice: r.level === 1 ? T("FirstLevelShort", { faces: s.faces }) : `[${r.rolls.join(", ")}]`, value: r.value }))}</li>`).join("");
+  return `<div class="concept-strike concept-hitdie"><header class="concept-strike-head"><div><strong>${esc(T("BatchTitle", { from: rows[0]?.level ?? 0, to: rows[rows.length - 1]?.level ?? 0 }))}</strong><small>${esc(s.actorName)}</small></div></header><ul>${lines}</ul><p><strong>${esc(T("BatchTotal", { total }))}</strong></p>${accepted ? `<p><strong>${esc(T("AcceptedBatch", { value: total }))}</strong></p>` : s.closed ? "" : `<p class="concept-strike-actions"><button type="button" data-hitdie="accept">${esc(T("Accept"))}</button><button type="button" data-hitdie="reroll">${esc(T("Reroll"))}</button></p>`}</div>`;
+};
 const cardHtml = (s: HdState, accepted: boolean) => {
+  if (s.batch) return batchHtml(s, accepted);
   const n = s.count ?? 1, rolls = rollsOf(s), value = levelValue(s.level, s.faces, rolls, n), total = rolls.reduce((a, r) => a + r, 0);
   const line = (n > 1 ? `${n}d${s.faces}: ` : "") + (s.level === 1 ? T("FirstLevel", { faces: s.faces }) + (n > 1 ? ` ×${n} = ${value}` : "") : (n > 1 ? `[${rolls.join(", ")}] → ${value}` : T("Rolled", { faces: s.faces, rolled: rolls[0] ?? 0, value })) + (total !== value ? " " + T("MinHalf") : ""));
   return `<div class="concept-strike concept-hitdie"><header class="concept-strike-head"><div><strong>${esc(T("Title", { level: s.level }))}</strong><small>${esc(s.actorName)}</small></div></header><p>${esc(line)}</p>${accepted ? `<p><strong>${esc(T("Accepted", { value }))}</strong></p>` : s.closed ? "" : `<p class="concept-strike-actions"><button type="button" data-hitdie="accept">${esc(T("Accept"))}</button>${s.level === 1 ? "" : `<button type="button" data-hitdie="reroll">${esc(T("Reroll"))}</button>`}</p>`}</div>`;
@@ -42,19 +48,39 @@ async function post(actor: ActorLike, level: number, faces: number, count = 1): 
   const state: HdState = { actorId: actor.id, actorName: actor.name, level, faces, count, rolls, rolled: rolls[0] ?? null, closed: false };
   await g().CONFIG.ChatMessage.documentClass.create({ content: cardHtml(state, false), speaker: foundry.documents.ChatMessage.getSpeaker({ actor: actor as never }), flags: { [NS]: { [FLAG]: state } } });
 }
-/** Botão "Rolar dado de vida": trata o menor nível pendente. */
+/** Vários níveis de uma vez: um card só, com o total já somado (nível 1 vale o máximo; os outros rolam). */
+async function postBatch(actor: ActorLike, levels: number[], faces: number, count: number): Promise<void> {
+  const batch: { level: number; rolls: number[] }[] = [];
+  for (const lv of levels) { let rolls: number[] = []; if (lv > 1) { const r = new foundry.dice.Roll(`${count}d${faces}`, {}); await r.evaluate(); rolls = (((r as unknown as { terms: { results: { result: number }[] }[] }).terms[0])?.results ?? []).map(x => x.result); } batch.push({ level: lv, rolls }); }
+  const state: HdState = { actorId: actor.id, actorName: actor.name, level: levels[0]!, faces, count, rolled: null, closed: false, batch };
+  await g().CONFIG.ChatMessage.documentClass.create({ content: cardHtml(state, false), speaker: foundry.documents.ChatMessage.getSpeaker({ actor: actor as never }), flags: { [NS]: { [FLAG]: state } } });
+}
+/** Botão "Rolar dado de vida": trata o menor nível pendente; com mais de um pendente, pergunta se rola um a um ou todos de uma vez. */
 export async function rollHitDie(actor: ActorLike): Promise<void> {
   if (!actor.isOwner) return notify("warn", game.i18n.localize("DNDCONCEPT.ErrorPermission"));
   const info = hitDieInfo(actor); if (info.mode !== "grants") return notify("warn", T("NotGrantsMode"));
   if (info.faces === null) return notify("warn", T("NoRace")); const level = info.pending[0]; if (level === undefined) return notify("info", T("NonePending"));
+  if (info.pending.length > 1) {
+    const how = await foundry.applications.api.DialogV2.wait({ window: { title: T("HowTitle") }, modal: true, rejectClose: false, content: `<p>${esc(T("HowText", { n: info.pending.length }))}</p>`, buttons: [{ action: "all", label: T("HowAll"), default: true }, { action: "one", label: T("HowOne") }] }) as string | null;
+    if (!how) return;
+    if (how === "all") return postBatch(actor, info.pending, info.faces, info.count);
+  }
   await post(actor, level, info.faces, info.count);
 }
 async function onClick(m: Msg, what: "accept" | "reroll"): Promise<void> {
   const s = stateOf(m); if (!s || s.closed) return;
   const actor = (game as unknown as { actors: { get(id: string): unknown } }).actors.get(s.actorId) as ActorLike | undefined; if (!actor) return notify("error", tc("DNDCONCEPT.Combat.ActorMissing"));
   if (!actor.isOwner && !game.user?.isGM) return notify("warn", game.i18n.localize("DNDCONCEPT.ErrorPermission"));
-  if (what === "reroll") { await m.update({ "flags.dnd-concept.hitDie.closed": true, content: cardHtml({ ...s, closed: true }, false) }); return post(actor, s.level, s.faces, s.count ?? 1); }
+  if (what === "reroll") { await m.update({ "flags.dnd-concept.hitDie.closed": true, content: cardHtml({ ...s, closed: true }, false) }); return s.batch ? postBatch(actor, s.batch.map(b => b.level), s.faces, s.count ?? 1) : post(actor, s.level, s.faces, s.count ?? 1); }
   const info = hitDieInfo(actor), want = info.count;
+  if (s.batch) {   // aceitar todos os níveis do lote de uma vez
+    const still = pendingLevels(actor.system.identity.level, actor.system.hpGrants, want);
+    if (!s.batch.every(b => still.includes(b.level)) || (s.count ?? 1) !== want) { await m.update({ "flags.dnd-concept.hitDie.closed": true, content: cardHtml({ ...s, closed: true }, false) }); return notify("warn", T("AlreadyDone")); }
+    const grants = s.batch.map(b => levelGrant(foundry.utils.randomID(), b.level, s.faces, b.rolls, T("GrantSource", { level: b.level }), want)), lv = new Set(s.batch.map(b => b.level));
+    await actor.update({ "system.hpGrants": [...actor.system.hpGrants.filter(x => !(x.origin === "level" && x.level !== null && lv.has(x.level))), ...grants] });
+    await m.update({ "flags.dnd-concept.hitDie.closed": true, content: cardHtml({ ...s, closed: true }, true) });
+    return;
+  }
   if (!pendingLevels(actor.system.identity.level, actor.system.hpGrants, want).includes(s.level) || (s.count ?? 1) !== want) { await m.update({ "flags.dnd-concept.hitDie.closed": true, content: cardHtml({ ...s, closed: true }, false) }); return notify("warn", T("AlreadyDone")); }
   const grant = levelGrant(foundry.utils.randomID(), s.level, s.faces, rollsOf(s), T("GrantSource", { level: s.level }), want);
   await actor.update({ "system.hpGrants": [...actor.system.hpGrants.filter(x => !(x.origin === "level" && x.level === s.level)), grant] });   // trocar a quantidade de dados refaz o nível

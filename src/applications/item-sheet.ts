@@ -20,6 +20,7 @@ import { PASSIVE_SLOTS, PASSIVE_STATS } from "../engine/modifiers/from-items.js"
 import { LEVEL_KEYS, SKILL_ABILITIES } from "../engine/progression/class-table.js";
 import { AREA_SHAPES, ATTACK_KINDS, CAST_TIMES, DAMAGE_CATEGORIES, DURATION_KINDS, RANGES, SAVES, SAVE_EFFECTS, SCHOOLS, TRADITIONS } from "../engine/spells/spell-data.js";
 import { BONUS_TYPE_IDS } from "../engine/modifiers/catalog.js";
+import { spellBlockOf } from "./detail-bank.js";
 const moveText = (v: number | null): string => (v === null ? "" : `${v} m`);
 const spellOpts = (field: string, list: readonly string[], current: string | undefined) => list.map(id => ({ id, label: id === "" ? "DNDCONCEPT.Spell.Opt.none" : "DNDCONCEPT.Spell.Opt." + field + "." + id, selected: current === id }));
 const signed = (n: number) => (n >= 0 ? "+" : "−") + Math.abs(n);
@@ -142,7 +143,8 @@ export class ConceptItemSheet extends BaseSheet {
     const grantLines = grantsApply ? parseGrants(saved.grants ?? "").grants.map(g => { const it = findFeature(g.id); return it ? `- ${itemLink(it.id, it.name)} — ${game.i18n.format("DNDCONCEPT.Grants.AtLevel", { n: g.level })}` : `- ${game.i18n.localize("DNDCONCEPT.Grants.Missing")} (${g.id}@${g.level})`; }) : [];
     const grantsHtml = grantsApply ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(renderRichText(grantLines.join("\n") || game.i18n.localize("DNDCONCEPT.Grants.None")), { secrets: false }) : "";
     const effectsIssues = parseEffects(saved.effects ?? "").errors;
-    return { ...context, effectsIssues, descriptionHtml, linkNames, grantsApply, grantsHtml, tabs, item: { name: current.name, img: current.img }, formItem: { name: this.#snapshot.name, img: this.#snapshot.img }, system: data, saved, editing: this.isEditable && this.#state.editing,
+    const spellBlock = saved.category === "spell" ? spellBlockOf(current as never) : [];
+    return { ...context, spellBlock, effectsIssues, descriptionHtml, linkNames, grantsApply, grantsHtml, tabs, item: { name: current.name, img: current.img }, formItem: { name: this.#snapshot.name, img: this.#snapshot.img }, system: data, saved, editing: this.isEditable && this.#state.editing,
       categoryOptions: ["physical", "elemental", "other"].map(id => ({ id, label: "DNDCONCEPT.Combat.Category." + id, selected: data.weapon.damageCategory === id })),
       abilityOptions: ["str", "dex"].map(id => ({ id, label: "DNDCONCEPT.Ability." + id, selected: data.weapon.attackAbility === id })),
       damageAbilityOptions: ["none", "str", "str15"].map(id => ({ id, label: "DNDCONCEPT.Combat.DamageAbilityOption." + id, selected: (data.weapon.damageAbility ?? "none") === id })),
@@ -267,7 +269,7 @@ export class ConceptItemSheet extends BaseSheet {
     if (!this.#state.allow(this.isEditable) || this.#busy || this.#saving || this.#closing || event.detail > 1) return;
     if (target.dataset.action === "exportItem") { try { exportItemFile(this.item as never); } catch (e) { ui.notifications.error(e instanceof Error ? e.message : String(e)); } }
     else if (target.dataset.action === "makeScroll" || target.dataset.action === "makeWand") { void createSpellItem(this.item, target.dataset.action === "makeScroll" ? "scroll" : "wand").catch(e => ui.notifications.error(e instanceof Error ? e.message : String(e))); }
-    else if (/^upgrade(Refine|Mineral|Nickname|Remove|Add)$/.test(target.dataset.action ?? "")) { this.#busy = true; void runUpgradeAction(this.item as never, target, this.element).catch(e => ui.notifications.error(e instanceof Error ? e.message : String(e))).finally(() => { this.#busy = false; void this.render(); }); }
+    else if (/^upgrade(Refine|Masterwork|Mineral|Nickname|Remove|Add)$/.test(target.dataset.action ?? "")) { this.#busy = true; void runUpgradeAction(this.item as never, target, this.element).catch(e => ui.notifications.error(e instanceof Error ? e.message : String(e))).finally(() => { this.#busy = false; void this.render(); }); }
     else if (target.dataset.action === "toggleEdit") this.#state.toggle(this.element, this.isEditable);
     else if (target.dataset.action === "choosePortrait") {
       this.#busy = true;

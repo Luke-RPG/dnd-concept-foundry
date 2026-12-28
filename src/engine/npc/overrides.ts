@@ -33,7 +33,7 @@ export function hpPatch(d: ActorDerived, data: ActorData, typed: number): Patch 
   // sem dados de vida lançados, o PV máximo digitado vira o valor manual (com dados de vida lançados, vira só um ajuste e os dados continuam valendo)
   if (data.hpMode === "manual" || (d.hpMax.value === null && data.hpGrants.length === 0)) return { ...(data.hpMode === "manual" ? {} : { "system.hpMode": "manual" }), "system.bases.hp": shift(d.hpMax, value, data.hpMode === "manual" ? data.bases.hp : null, "hitDiceSum") };
   const next = (data.direct.hpOther ?? 0) + (d.hpMax.value === null ? value - sumOthers(d.hpMax, "direct.hpOther") : value - d.hpMax.value);
-  return { "system.direct.hpOther": next, "system.direct.hpOtherSource": data.direct.hpOtherSource.trim() || "Ajuste manual (NPC)" };
+  return { "system.direct.hpOther": next, "system.direct.hpOtherSource": data.direct.hpOtherSource.trim() || "Ajuste manual do PV máximo" };
 }
 export function savePatch(d: ActorDerived, data: ActorData, id: "fortitude" | "reflex" | "will", typed: number): Patch {
   return { [`system.bases.${id}`]: shift(d[id], whole(typed), data.bases[id], "base") };
